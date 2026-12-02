@@ -7,15 +7,20 @@
   <style>
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
-      --glass-card: rgba(235, 238, 242, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.55);
-      --btn-blue: rgba(82, 134, 189, 0.78);
-      --btn-blue-active: rgba(58, 108, 162, 0.92);
-      --btn-checkout: rgba(46, 139, 87, 0.84);
-      --btn-checkout-active: rgba(34, 110, 68, 0.95);
-      --text-dark: #1c242b;
-      --accent-green: #1ea84c;
-      --accent-red: #d9383a;
+      --glass-card: rgba(245, 247, 250, 0.34);
+      --glass-panel: rgba(245, 247, 250, 0.38);
+      --glass-header: rgba(245, 247, 250, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.45);
+      --btn-blue: rgba(82, 134, 189, 0.46);
+      --btn-blue-active: rgba(58, 108, 162, 0.72);
+      --btn-checkout: rgba(46, 139, 87, 0.50);
+      --btn-checkout-active: rgba(34, 110, 68, 0.76);
+      --btn-red: rgba(217, 56, 58, 0.58);
+      --btn-red-active: rgba(185, 28, 28, 0.82);
+      --text-dark: #111827;
+      --text-shadow-light: 0 1px 3px rgba(255, 255, 255, 0.85);
+      --accent-green: #148a3c;
+      --accent-red: #c92a2a;
     }
 
     * {
@@ -42,49 +47,79 @@
       background-repeat: no-repeat;
     }
 
+    /* Header */
     header {
-      background: rgba(245, 246, 248, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 10px 14px 8px;
-      text-align: center;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      background: var(--glass-header);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
+    }
+
+    .header-title-group {
+      text-align: left;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.3px;
+      text-shadow: var(--text-shadow-light);
     }
 
     .sub-stats {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #2b7a44;
-      margin-top: 2px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #14532d;
+      text-shadow: var(--text-shadow-light);
     }
 
+    .highscore-btn {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #111827;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+
+    .highscore-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Main */
     main {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px 14px;
-      gap: 10px;
+      padding: 10px 12px;
+      gap: 8px;
       overflow-y: auto;
     }
 
+    /* Scoreboard Card */
     .score-card {
       background: var(--glass-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       text-align: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
       flex-shrink: 0;
     }
 
@@ -93,8 +128,9 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.9rem;
-      font-weight: 700;
-      color: #34495e;
+      font-weight: 800;
+      color: #111827;
+      text-shadow: var(--text-shadow-light);
       margin-bottom: 2px;
     }
 
@@ -107,94 +143,102 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #2c3e50;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #111827;
     }
 
     .dart-dot.filled-hit {
-      background: var(--accent-green);
+      background: rgba(20, 138, 60, 0.85);
       color: #fff;
-      border-color: var(--accent-green);
+      border-color: rgba(20, 138, 60, 0.95);
     }
 
     .dart-dot.filled-miss {
-      background: #7f8c8d;
+      background: rgba(185, 28, 28, 0.82);
       color: #fff;
-      border-color: #7f8c8d;
+      border-color: rgba(185, 28, 28, 0.95);
     }
 
     .main-score {
-      font-size: 3.4rem;
-      font-weight: 800;
-      color: var(--accent-green);
-      line-height: 1.05;
-      margin: 4px 0;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+      font-size: 3.35rem;
+      font-weight: 900;
+      color: #0f7a32;
+      line-height: 1.04;
+      margin: 3px 0;
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
     }
 
     .score-details {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #222;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #111827;
+      text-shadow: var(--text-shadow-light);
     }
 
-    .checkout-hint {
+    .status-badge {
       display: inline-block;
       margin-top: 4px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(46, 139, 87, 0.2);
-      color: #166534;
-      font-size: 0.78rem;
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      color: #14532d;
+      font-size: 0.76rem;
+      font-weight: 800;
     }
 
+    .status-badge.redemption {
+      background: rgba(217, 119, 6, 0.35);
+      color: #78350f;
+    }
+
+    /* Keypad */
     .keypad-wrapper {
       display: flex;
       flex-direction: column;
       justify-content: center;
       flex: 1;
-      max-height: 275px;
+      max-height: 270px;
     }
 
     .keypad-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 9px;
       height: 100%;
     }
 
     .keypad-grid.checkout-mode {
       grid-template-columns: repeat(2, 1fr);
       overflow-y: auto;
-      max-height: 265px;
+      max-height: 260px;
       padding-right: 2px;
     }
 
     .dart-btn {
       background: var(--btn-blue);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       border-radius: 12px;
       color: #fff;
-      font-size: 1.12rem;
-      font-weight: 700;
-      padding: 12px 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      padding: 11px 8px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
       transition: transform 0.08s ease, background 0.12s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     }
 
     .dart-btn:active {
@@ -203,14 +247,14 @@
     }
 
     .dart-btn:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 1.04rem;
-      padding: 10px 6px;
+      font-size: 1.02rem;
+      padding: 9px 6px;
     }
 
     .dart-btn.checkout-btn:active {
@@ -218,25 +262,30 @@
     }
 
     .dart-btn.miss-btn {
-      background: rgba(95, 118, 145, 0.82);
+      background: var(--btn-red);
+    }
+
+    .dart-btn.miss-btn:active {
+      background: var(--btn-red-active);
     }
 
     .dart-btn small {
       font-size: 0.72rem;
-      font-weight: 500;
-      opacity: 0.92;
+      font-weight: 600;
+      opacity: 0.95;
       margin-top: 2px;
     }
 
+    /* Player Queue */
     .players-panel {
-      background: rgba(245, 247, 250, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: var(--glass-panel);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 8px 10px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
-      max-height: 155px;
+      padding: 7px 10px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+      max-height: 150px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -245,10 +294,11 @@
       display: grid;
       grid-template-columns: 1.6fr 0.8fr 1fr 0.8fr;
       font-size: 0.72rem;
-      font-weight: 700;
-      color: #5a6875;
+      font-weight: 800;
+      color: #1f2937;
+      text-shadow: var(--text-shadow-light);
       padding: 0 6px 4px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.14);
     }
 
     .players-header span:not(:first-child) {
@@ -259,17 +309,25 @@
       display: grid;
       grid-template-columns: 1.6fr 0.8fr 1fr 0.8fr;
       align-items: center;
-      padding: 6px 6px;
+      padding: 5px 6px;
       border-radius: 8px;
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: #111827;
+      text-shadow: var(--text-shadow-light);
       margin-top: 3px;
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .player-row.active-row {
-      background: rgba(30, 168, 76, 0.16);
-      border-left: 4px solid var(--accent-green);
-      font-weight: 800;
+      background: rgba(20, 138, 60, 0.34);
+      border-left: 4px solid #148a3c;
+      font-weight: 900;
+    }
+
+    .player-row.finished-row {
+      opacity: 0.72;
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .player-row span:not(:first-child) {
@@ -284,57 +342,61 @@
       padding-right: 4px;
     }
 
+    /* Footer */
     footer {
-      background: rgba(245, 246, 248, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 8px 12px;
+      background: var(--glass-header);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
 
     .footer-btn {
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.5);
       border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .btn-undo {
-      background: #e2e8f0;
-      color: #1e293b;
+      background: rgba(255, 255, 255, 0.55);
+      color: #111827;
     }
 
     .btn-undo:disabled {
-      opacity: 0.45;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
     .btn-new-game {
-      background: var(--accent-red);
+      background: rgba(217, 56, 58, 0.78);
       color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
 
     .version-tag {
-      font-size: 0.78rem;
-      color: #64748b;
-      font-weight: 600;
+      font-size: 0.76rem;
+      color: #111827;
+      font-weight: 700;
+      text-shadow: var(--text-shadow-light);
     }
 
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -347,27 +409,28 @@
     }
 
     .modal-box {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
       border-radius: 18px;
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
       max-height: 90vh;
       overflow-y: auto;
     }
 
     .modal-box h2 {
-      margin: 0 0 14px;
-      font-size: 1.3rem;
+      margin: 0 0 12px;
+      font-size: 1.25rem;
       text-align: center;
+      color: #111827;
     }
 
     .mode-selector {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .mode-btn {
@@ -383,15 +446,15 @@
 
     .mode-btn.selected {
       border-color: var(--accent-green);
-      background: rgba(30, 168, 76, 0.12);
-      color: #15803d;
+      background: rgba(20, 138, 60, 0.14);
+      color: #14532d;
     }
 
     .player-inputs {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .player-input-row {
@@ -426,33 +489,80 @@
       font-weight: 700;
       color: #334155;
       cursor: pointer;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .start-btn {
       width: 100%;
-      padding: 13px;
-      background: var(--accent-green);
+      padding: 12px;
+      background: #148a3c;
       color: #fff;
       border: none;
       border-radius: 12px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       cursor: pointer;
     }
 
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .choice-yes {
+      padding: 12px;
+      background: #148a3c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .choice-no {
+      padding: 12px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .highscore-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .highscore-table th, .highscore-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .highscore-table th:not(:first-child),
+    .highscore-table td:not(:first-child) {
+      text-align: right;
+    }
+
     .toast {
       position: fixed;
-      top: 64px;
+      top: 62px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      z-index: 90;
+      z-index: 95;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -466,8 +576,11 @@
 <body>
 
   <header>
-    <h1>Big20 | Dart-Trainer</h1>
-    <div class="sub-stats" id="headerInfo">Modus: 301 | Runde 1</div>
+    <div class="header-title-group">
+      <h1>Big20 | Dart-Trainer</h1>
+      <div class="sub-stats" id="headerInfo">Modus: 301 | Runde 1</div>
+    </div>
+    <button class="highscore-btn" onclick="openHighscoreModal()">&#127942; Highscore</button>
   </header>
 
   <div class="toast" id="toastMsg">Überworfen!</div>
@@ -484,7 +597,7 @@
       </div>
       <div class="main-score" id="mainScore">301</div>
       <div class="score-details" id="scoreDetails">Treffer: 0 von 0 &bull; Wurfqualität: –</div>
-      <div id="checkoutBadgeContainer"></div>
+      <div id="badgeContainer"></div>
     </section>
 
     <section class="keypad-wrapper">
@@ -506,12 +619,13 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.30</span>
+    <span class="version-tag">Big20 &bull; v3.40</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
   </footer>
 
+  <!-- Setup Modal -->
   <div class="modal-backdrop" id="setupModal">
     <div class="modal-box">
       <h2>Big20 – Neues Spiel</h2>
@@ -531,88 +645,173 @@
     </div>
   </div>
 
+  <!-- Weiteren Platz ausspielen? Modal (ab 3 Spielern) -->
+  <div class="modal-backdrop hidden" id="nextRankModal">
+    <div class="modal-box" style="text-align: center;">
+      <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
+      <p id="nextRankText" style="font-size: 0.92rem; color: #334155; margin: 0 0 8px; line-height: 1.45;"></p>
+      <div class="choice-row">
+        <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
+        <button class="choice-no" onclick="confirmPlayNextRank(false)">Nein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
   <div class="modal-backdrop hidden" id="winnerModal">
     <div class="modal-box" style="text-align: center;">
       <div style="font-size: 3rem; margin-bottom: 6px;">&#127942;</div>
       <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
-      <div id="winnerSummary" style="font-size: 0.92rem; color: #334155; margin-bottom: 18px; line-height: 1.5;"></div>
+      <div id="winnerSummary" style="font-size: 0.92rem; color: #334155; margin-bottom: 16px; line-height: 1.55;"></div>
       <button class="start-btn" onclick="openSetupModal()">Neues Spiel starten</button>
+    </div>
+  </div>
+
+  <!-- Highscore Modal -->
+  <div class="modal-backdrop hidden" id="highscoreModal">
+    <div class="modal-box">
+      <h2>&#127942; Big20 Highscore</h2>
+      <div id="highscoreContent"></div>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
+        <button class="start-btn" style="flex: 2;" onclick="closeHighscoreModal()">Schließen</button>
+      </div>
     </div>
   </div>
 
   <script>
     // --- Spielzustand ---
     let selectedMode = 301;
-    let players = [];
+    let players = []; // { id, name, score, totalDarts, totalHits, rank }
+    let activePoolIndices = []; // Indizes der Spieler, die aktuell noch um den nächsten freien Platz spielen
+    let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
     let roundNumber = 1;
     let turnDarts = [];
     let turnStartScore = 301;
     let historyStack = [];
     let isSwitchingTurn = false;
+
+    // Nachwurf-Zustand (Redemption)
+    // { candidatePlayerIndex, targetDartsCount, remainingPoolIndices, pendingRank }
+    let redemptionState = null;
+    let pendingNextRankDecision = null;
     let audioCtx = null;
 
-    // --- Haptik & Fail-Sound ---
-    function triggerHapticAndSound(hapticType) {
-      if (navigator.vibrate) {
-        switch (hapticType) {
+    // --- Sound-Engine (Web Audio API) ---
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.22) {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSoundForThrow(soundType) {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        switch (soundType) {
           case 'single20':
-            navigator.vibrate([65]);
+            // Dong: tiefer, warmer Glockenton
+            playTone(ctx, 220, 0, 0.34, 'triangle', 0.26);
+            playTone(ctx, 440, 0, 0.16, 'sine', 0.08);
             break;
+
           case 'double20':
           case 'bull':
-            navigator.vibrate([65, 55, 65]);
+            // Ding-Dong: hoher Ton gefolgt von tieferem Ton
+            playTone(ctx, 587.33, 0, 0.15, 'triangle', 0.22);     // D5 (Ding)
+            playTone(ctx, 392.00, 0.15, 0.32, 'triangle', 0.26);  // G4 (Dong)
             break;
+
           case 'triple20':
           case 'bullseye':
-            navigator.vibrate([65, 55, 65, 55, 65]);
+            // Fanfare: aufsteigender Dreiklang mit kräftigem Schlussakkord
+            playTone(ctx, 523.25, 0.00, 0.13, 'sawtooth', 0.15); // C5
+            playTone(ctx, 659.25, 0.12, 0.13, 'sawtooth', 0.15); // E5
+            playTone(ctx, 783.99, 0.24, 0.14, 'sawtooth', 0.16); // G5
+            playTone(ctx, 1046.50, 0.37, 0.42, 'triangle', 0.24); // C6
             break;
+
           case 'miss':
           case 'bust':
-            navigator.vibrate([280]);
-            break;
-          default:
-            navigator.vibrate([60]);
-            break;
-        }
-      }
+          default: {
+            // Tiefer Fail-Sound
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(84, now + 0.36);
 
-      if (hapticType === 'miss' || hapticType === 'bust') {
-        playFailSound();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+            break;
+          }
+        }
+      } catch (e) {
+        // Audio nicht verfügbar
       }
     }
 
-    function playFailSound() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(195, now);
-        osc.frequency.exponentialRampToValueAtTime(88, now + 0.36);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.39);
-      } catch (e) {
-        // Audio-Kontext nicht verfügbar
+    // --- Haptik ---
+    function triggerHaptic(hapticType) {
+      if (!navigator.vibrate) return;
+      switch (hapticType) {
+        case 'single20':
+          navigator.vibrate([65]);
+          break;
+        case 'double20':
+        case 'bull':
+          navigator.vibrate([65, 55, 65]);
+          break;
+        case 'triple20':
+        case 'bullseye':
+          navigator.vibrate([65, 55, 65, 55, 65]);
+          break;
+        case 'miss':
+        case 'bust':
+          navigator.vibrate([280]);
+          break;
+        default:
+          navigator.vibrate([60]);
+          break;
       }
+    }
+
+    function feedbackForThrow(type) {
+      triggerHaptic(type);
+      playSoundForThrow(type);
     }
 
     // --- Sprachausgabe (TTS) ---
@@ -642,9 +841,7 @@
           if (onDone) onDone();
         };
 
-        // Sicherheits-Fallback falls ein Gerät onend nicht zuverlässig feuert
-        const fallbackTimer = setTimeout(finishOnce, 2600);
-
+        const fallbackTimer = setTimeout(finishOnce, 3200);
         utterance.onend = finishOnce;
         utterance.onerror = finishOnce;
 
@@ -654,7 +851,90 @@
       }
     }
 
-    // --- Checkout-Kombinationen für Restsumme < 20 (mit Fokus auf einfache Zahlen) ---
+    // --- Highscore (localStorage) ---
+    function getHighscores() {
+      try {
+        return JSON.parse(localStorage.getItem('big20_highscores') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordHighscore(player, rank) {
+      const quality = player.totalDarts > 0
+        ? Math.round((player.totalHits / player.totalDarts) * 100)
+        : 0;
+
+      const list = getHighscores();
+      list.push({
+        name: player.name,
+        quality,
+        darts: player.totalDarts,
+        hits: player.totalHits,
+        mode: selectedMode,
+        rank,
+        date: new Date().toLocaleDateString('de-DE')
+      });
+
+      // Beste Ergebnisse zuerst: höhere Qualität, dann weniger Würfe, dann höherer Modus
+      list.sort((a, b) => {
+        if (b.quality !== a.quality) return b.quality - a.quality;
+        if (a.darts !== b.darts) return a.darts - b.darts;
+        return b.mode - a.mode;
+      });
+
+      const topList = list.slice(0, 15);
+      localStorage.setItem('big20_highscores', JSON.stringify(topList));
+    }
+
+    function openHighscoreModal() {
+      const list = getHighscores();
+      const container = document.getElementById('highscoreContent');
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#475569; font-size:0.9rem;">Noch keine Ergebnisse gespeichert.</p>`;
+      } else {
+        const rows = list.slice(0, 10).map((item, idx) => `
+          <tr>
+            <td><strong>#${idx + 1}</strong> ${escapeHtml(item.name)} <small style="color:#64748b;">(${item.mode})</small></td>
+            <td><strong>${item.quality} %</strong></td>
+            <td>${item.hits}/${item.darts}</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="highscore-table">
+            <thead>
+              <tr>
+                <th>Spieler</th>
+                <th>Quote</th>
+                <th>Treffer</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('highscoreModal').classList.remove('hidden');
+    }
+
+    function closeHighscoreModal() {
+      document.getElementById('highscoreModal').classList.add('hidden');
+    }
+
+    function resetHighscore() {
+      localStorage.removeItem('big20_highscores');
+      openHighscoreModal();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // --- Checkout-Kombinationen unter 20 ---
     function getCheckoutCombinationsUnder20(target, dartsLeft) {
       const combos = [];
       const seen = new Set();
@@ -668,12 +948,10 @@
         }
       };
 
-      // 1. Direkter einfacher Wurf (1 bis 19)
       if (target >= 1 && target <= 19) {
         addCombo(`${target}`, target, 1, 1);
       }
 
-      // 2. Einfache Kombinationen aus 2 Pfeilen (z. B. 15 -> 5 + 10, 10 + 5, 7 + 8)
       if (dartsLeft >= 2) {
         for (let a = 1; a <= Math.min(19, target - 1); a++) {
           const b = target - a;
@@ -683,7 +961,6 @@
         }
       }
 
-      // 3. Einfache Kombinationen aus 3 Pfeilen (z. B. 15 -> 5 + 5 + 5)
       if (dartsLeft >= 3) {
         for (let a = 1; a <= Math.min(18, target - 2); a++) {
           for (let b = 1; b <= Math.min(18, target - a - 1); b++) {
@@ -695,7 +972,6 @@
         }
       }
 
-      // 4. Ergänzend Doppel- / Triple-Werte (z. B. 18 -> D9 oder T6, 16 -> D8)
       for (let d = 1; d <= 9; d++) {
         if (d * 2 === target) {
           addCombo(`D${d}`, target, 1, 4);
@@ -715,7 +991,7 @@
       return combos;
     }
 
-    // --- Setup & Initialisierung ---
+    // --- Setup & Spielstart ---
     function initSetupInputs() {
       const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
       const container = document.getElementById('playerInputs');
@@ -754,7 +1030,10 @@
         window.speechSynthesis.cancel();
       }
       isSwitchingTurn = false;
+      redemptionState = null;
+      pendingNextRankDecision = null;
       document.getElementById('winnerModal').classList.add('hidden');
+      document.getElementById('nextRankModal').classList.add('hidden');
       document.getElementById('setupModal').classList.remove('hidden');
     }
 
@@ -766,35 +1045,45 @@
       if (names.length === 0) return;
       localStorage.setItem('big20_players', JSON.stringify(names));
 
-      players = names.map((name) => ({
+      players = names.map((name, idx) => ({
+        id: idx,
         name,
         score: selectedMode,
         totalDarts: 0,
-        totalHits: 0
+        totalHits: 0,
+        rank: null
       }));
 
-      currentPlayerIndex = 0;
+      activePoolIndices = players.map((_, idx) => idx);
+      currentRankToAssign = 1;
+      currentPlayerIndex = activePoolIndices[0];
       roundNumber = 1;
       turnDarts = [];
       turnStartScore = selectedMode;
       historyStack = [];
       isSwitchingTurn = false;
+      redemptionState = null;
+      pendingNextRankDecision = null;
 
       document.getElementById('setupModal').classList.add('hidden');
       document.getElementById('winnerModal').classList.add('hidden');
+      document.getElementById('nextRankModal').classList.add('hidden');
       renderAll();
     }
 
-    // --- Snapshot für Undo ---
+    // --- Snapshot & Undo ---
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
         players,
+        activePoolIndices,
+        currentRankToAssign,
         currentPlayerIndex,
         roundNumber,
         turnDarts,
-        turnStartScore
+        turnStartScore,
+        redemptionState
       }));
-      if (historyStack.length > 60) historyStack.shift();
+      if (historyStack.length > 70) historyStack.shift();
     }
 
     function undoLastAction() {
@@ -804,30 +1093,40 @@
       }
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
+      activePoolIndices = prev.activePoolIndices;
+      currentRankToAssign = prev.currentRankToAssign;
       currentPlayerIndex = prev.currentPlayerIndex;
       roundNumber = prev.roundNumber;
       turnDarts = prev.turnDarts;
       turnStartScore = prev.turnStartScore;
+      redemptionState = prev.redemptionState;
       renderAll();
     }
 
     // --- Wurfverarbeitung ---
-    function handleThrow(label, points, isHit, dartsUsed = 1, hapticType = 'single20') {
+    function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn) return;
 
       const player = players[currentPlayerIndex];
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      const dartsRemaining = 3 - dartsAlreadyThrown;
+      const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
 
-      if (dartsUsed > dartsRemaining) return;
+      // Im Nachwurf darf der Spieler maximal so viele Würfe machen, um auf targetDartsCount zu kommen
+      let maxAllowedInThisStep = dartsRemainingInTurn;
+      if (redemptionState) {
+        const neededToEqual = redemptionState.targetDartsCount - player.totalDarts;
+        maxAllowedInThisStep = Math.min(dartsRemainingInTurn, Math.max(0, neededToEqual));
+      }
+
+      if (dartsUsed > maxAllowedInThisStep || maxAllowedInThisStep <= 0) return;
 
       saveSnapshot();
 
       const newScore = player.score - points;
 
-      // Überworfen (< 0) -> zählt 0 Punkte in dieser Aufnahme, Aufnahme endet sofort
+      // Überworfen (< 0)
       if (newScore < 0) {
-        triggerHapticAndSound('bust');
+        feedbackForThrow('bust');
         showToast(`Überworfen! (${player.score} bleibt stehen)`);
 
         const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
@@ -835,22 +1134,26 @@
 
         player.score = turnStartScore;
         player.totalHits -= priorHitsInTurn;
-        const remainingToThree = 3 - priorDartsInTurn;
-        player.totalDarts += remainingToThree;
 
-        turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: remainingToThree });
-        renderAll();
+        let dartsConsumed = 3 - priorDartsInTurn;
+        if (redemptionState) {
+          const cap = redemptionState.targetDartsCount - player.totalDarts;
+          dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
+        }
+        player.totalDarts += dartsConsumed;
 
+        turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
         isSwitchingTurn = true;
         renderAll();
+
         speakGerman(`${player.name} hat 0 Punkte`, () => {
-          advanceToNextPlayerWithAnnouncement();
+          finishTurnAfterAnnouncement(0);
         });
         return;
       }
 
       // Regulärer Wurf
-      triggerHapticAndSound(hapticType);
+      feedbackForThrow(soundType);
       player.score = newScore;
       player.totalDarts += dartsUsed;
       if (isHit) {
@@ -859,36 +1162,91 @@
 
       turnDarts.push({ label, points, isHit, dartsUsed });
 
-      // Gewinnprüfung (exakt 0)
+      // Spieler erreicht exakt 0 Punkte!
       if (player.score === 0) {
         isSwitchingTurn = true;
         renderAll();
         speakGerman(`${player.name} hat ${points} Punkte`, () => {
-          isSwitchingTurn = false;
-          showWinner(player);
+          handlePlayerZeroScore(player);
         });
         return;
       }
 
-      // Prüfen ob 3 Darts der Aufnahme komplett sind
+      // Prüfen, ob Aufnahme beendet ist (entweder 3 Darts voll oder Nachwurf-Limit erreicht)
       const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      if (totalTurnDartsNow >= 3) {
+      const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
+
+      if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
         const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
         isSwitchingTurn = true;
         renderAll();
         speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
-          advanceToNextPlayerWithAnnouncement();
+          finishTurnAfterAnnouncement(turnPointsTotal);
         });
       } else {
         renderAll();
       }
     }
 
-    function advanceToNextPlayerWithAnnouncement() {
-      currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
-      if (currentPlayerIndex === 0) {
-        roundNumber++;
+    function handlePlayerZeroScore(player) {
+      // Fall A: Wir sind bereits in einem Nachwurf-Durchgang
+      if (redemptionState) {
+        const candidate = players[redemptionState.candidatePlayerIndex];
+        // Wenn der Nachwerfende mit weniger oder gleich vielen Würfen auf 0 kommt, übernimmt er die Führung
+        if (player.totalDarts <= candidate.totalDarts) {
+          redemptionState.candidatePlayerIndex = currentPlayerIndex;
+          redemptionState.targetDartsCount = player.totalDarts;
+        }
+        advanceRedemptionQueue();
+        return;
       }
+
+      // Fall B: Regulärer Wurf auf 0 -> prüfen, ob nachfolgende Spieler in dieser Runde noch weniger Würfe haben
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const remainingInRound = activePoolIndices.slice(posInPool + 1);
+      const playersWhoCanEqualize = remainingInRound.filter(
+        (idx) => players[idx].totalDarts < player.totalDarts
+      );
+
+      if (playersWhoCanEqualize.length > 0) {
+        redemptionState = {
+          candidatePlayerIndex: currentPlayerIndex,
+          targetDartsCount: player.totalDarts,
+          remainingPoolIndices: playersWhoCanEqualize,
+          pendingRank: currentRankToAssign
+        };
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        currentPlayerIndex = nextIdx;
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        renderAll();
+
+        speakGerman(`Nachwurf für ${players[currentPlayerIndex].name}`, () => {
+          isSwitchingTurn = false;
+          renderAll();
+        });
+      } else {
+        // Letzter Spieler der Runde oder niemand hat weniger Würfe -> Platz sofort vergeben
+        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign);
+      }
+    }
+
+    function finishTurnAfterAnnouncement() {
+      if (redemptionState) {
+        advanceRedemptionQueue();
+        return;
+      }
+
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const isLastInRound = posInPool === activePoolIndices.length - 1;
+
+      if (isLastInRound) {
+        roundNumber++;
+        currentPlayerIndex = activePoolIndices[0];
+      } else {
+        currentPlayerIndex = activePoolIndices[posInPool + 1];
+      }
+
       turnDarts = [];
       turnStartScore = players[currentPlayerIndex].score;
       renderAll();
@@ -900,24 +1258,130 @@
       });
     }
 
+    function advanceRedemptionQueue() {
+      if (redemptionState && redemptionState.remainingPoolIndices.length > 0) {
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        currentPlayerIndex = nextIdx;
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        renderAll();
+
+        speakGerman(`Nachwurf für ${players[currentPlayerIndex].name}`, () => {
+          isSwitchingTurn = false;
+          renderAll();
+        });
+      } else {
+        const winnerIdx = redemptionState.candidatePlayerIndex;
+        const rankAssigned = redemptionState.pendingRank;
+        redemptionState = null;
+        finalizeRankAssignment(winnerIdx, rankAssigned);
+      }
+    }
+
+    function finalizeRankAssignment(playerIdx, rankAssigned) {
+      const winner = players[playerIdx];
+      winner.rank = rankAssigned;
+      recordHighscore(winner, rankAssigned);
+
+      const quality = winner.totalDarts > 0
+        ? Math.round((winner.totalHits / winner.totalDarts) * 100)
+        : 0;
+
+      const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
+
+      // Verbleibende Spieler ohne Platzierung ermitteln
+      const remainingPlayers = activePoolIndices.filter((idx) => idx !== playerIdx);
+      activePoolIndices = remainingPlayers;
+
+      // Wenn 3 oder mehr Spieler gestartet sind und noch mindestens 2 Spieler übrig sind:
+      // Abfrage, ob der nächste Platz ausgespielt werden soll
+      if (players.length >= 3 && remainingPlayers.length >= 2) {
+        const nextRank = rankAssigned + 1;
+        pendingNextRankDecision = {
+          winner,
+          quality,
+          nextRank,
+          remainingPlayers
+        };
+
+        const askText = `${announcement}. Soll Platz ${nextRank} ausgespielt werden?`;
+        speakGerman(askText, () => {
+          isSwitchingTurn = false;
+          document.getElementById('nextRankTitle').textContent = `Platz ${rankAssigned} vergeben!`;
+          document.getElementById('nextRankText').innerHTML = `
+            <strong>${escapeHtml(winner.name)}</strong> belegt Platz ${rankAssigned} (${winner.totalDarts} Würfe, ${quality} % Trefferquote).<br><br>
+            Soll <strong>Platz ${nextRank}</strong> ausgespielt werden?
+          `;
+          document.getElementById('nextRankModal').classList.remove('hidden');
+        });
+      } else {
+        // Spielende (bei 2 Spielern oder wenn nur noch 1 Spieler übrig ist)
+        if (remainingPlayers.length === 1) {
+          const lastIdx = remainingPlayers[0];
+          players[lastIdx].rank = rankAssigned + 1;
+          recordHighscore(players[lastIdx], rankAssigned + 1);
+        }
+
+        speakGerman(announcement, () => {
+          isSwitchingTurn = false;
+          showFinalWinnerModal(winner, quality);
+        });
+      }
+    }
+
+    function confirmPlayNextRank(playNext) {
+      document.getElementById('nextRankModal').classList.add('hidden');
+      const decision = pendingNextRankDecision;
+      pendingNextRankDecision = null;
+      if (!decision) return;
+
+      if (playNext) {
+        currentRankToAssign = decision.nextRank;
+        currentPlayerIndex = activePoolIndices[0];
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        renderAll();
+
+        const starter = players[currentPlayerIndex];
+        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran`, () => {
+          isSwitchingTurn = false;
+          renderAll();
+        });
+      } else {
+        showFinalWinnerModal(decision.winner, decision.quality);
+      }
+    }
+
+    function showFinalWinnerModal(winner, quality) {
+      const standingsHtml = [...players]
+        .sort((a, b) => {
+          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
+          if (a.rank !== null) return -1;
+          if (b.rank !== null) return 1;
+          return a.score - b.score;
+        })
+        .map((p) => {
+          const q = p.totalDarts > 0 ? Math.round((p.totalHits / p.totalDarts) * 100) : 0;
+          const rankLabel = p.rank ? `Platz ${p.rank}` : `Rest ${p.score}`;
+          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${p.totalDarts} Würfe, ${q} %)</div>`;
+        })
+        .join('');
+
+      document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
+      document.getElementById('winnerSummary').innerHTML = `
+        <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${winner.totalDarts}</strong> Würfen.<br>
+        Trefferquote: <strong>${quality} %</strong>
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin:12px 0;">
+        <div style="text-align:left; font-size:0.86rem;">${standingsHtml}</div>
+      `;
+      document.getElementById('winnerModal').classList.remove('hidden');
+    }
+
     function showToast(text) {
       const toast = document.getElementById('toastMsg');
       toast.textContent = text;
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 1800);
-    }
-
-    function showWinner(player) {
-      const quality = player.totalDarts > 0
-        ? Math.round((player.totalHits / player.totalDarts) * 100)
-        : 0;
-      document.getElementById('winnerTitle').textContent = `${player.name} gewinnt!`;
-      document.getElementById('winnerSummary').innerHTML = `
-        Modus: <strong>${selectedMode}</strong><br>
-        Geworfene Pfeile: <strong>${player.totalDarts}</strong><br>
-        Treffer: <strong>${player.totalHits}</strong> &bull; Wurfqualität: <strong>${quality} %</strong>
-      `;
-      document.getElementById('winnerModal').classList.remove('hidden');
     }
 
     // --- Rendering ---
@@ -929,8 +1393,12 @@
         ? Math.round((active.totalHits / active.totalDarts) * 100)
         : null;
 
-      document.getElementById('headerInfo').textContent = `Modus: ${selectedMode} | Runde ${roundNumber}`;
-      document.getElementById('activePlayerLabel').textContent = `${active.name} ist dran`;
+      const rankInfo = players.length >= 3 ? ` | Um Platz ${currentRankToAssign}` : '';
+      document.getElementById('headerInfo').textContent = `Modus: ${selectedMode} | Runde ${roundNumber}${rankInfo}`;
+
+      document.getElementById('activePlayerLabel').textContent =
+        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+
       document.getElementById('mainScore').textContent = active.score;
       document.getElementById('scoreDetails').textContent =
         `Treffer: ${active.totalHits} von ${active.totalDarts} • Wurfqualität: ${quality !== null ? quality + ' %' : '–'}`;
@@ -944,7 +1412,11 @@
         }
       });
 
-      for (let i = 0; i < 3; i++) {
+      const maxDots = redemptionState
+        ? Math.max(1, Math.min(3, redemptionState.targetDartsCount - (active.totalDarts - turnDarts.reduce((s, x) => s + x.dartsUsed, 0))))
+        : 3;
+
+      for (let i = 0; i < maxDots; i++) {
         const dot = document.createElement('div');
         dot.className = 'dart-dot';
         if (expandedDarts[i]) {
@@ -957,21 +1429,31 @@
       }
 
       const keypad = document.getElementById('keypadGrid');
-      const badgeContainer = document.getElementById('checkoutBadgeContainer');
+      const badgeContainer = document.getElementById('badgeContainer');
       keypad.innerHTML = '';
 
       const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      const dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
+      let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
+      if (redemptionState) {
+        const needed = redemptionState.targetDartsCount - active.totalDarts;
+        dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
+      }
+
+      if (redemptionState) {
+        badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf-Option (${dartsLeft} ${dartsLeft === 1 ? 'Pfeil' : 'Pfeile'} max.)</span>`;
+      } else if (active.score < 20 && active.score > 0) {
+        badgeContainer.innerHTML = `<span class="status-badge">Checkout unter 20 (${dartsLeft} ${dartsLeft === 1 ? 'Pfeil' : 'Pfeile'} übrig)</span>`;
+      } else {
+        badgeContainer.innerHTML = '';
+      }
 
       if (active.score < 20 && active.score > 0) {
         keypad.classList.add('checkout-mode');
-        badgeContainer.innerHTML = `<span class="checkout-hint">Checkout unter 20 (${dartsLeft} ${dartsLeft === 1 ? 'Pfeil' : 'Pfeile'} übrig)</span>`;
-
         const combos = getCheckoutCombinationsUnder20(active.score, dartsLeft);
         combos.forEach((combo) => {
           const btn = document.createElement('button');
           btn.className = 'dart-btn checkout-btn';
-          btn.disabled = isSwitchingTurn;
+          btn.disabled = isSwitchingTurn || combo.dartsUsed > dartsLeft;
           btn.innerHTML = `
             <span>${combo.label}</span>
             <small>${combo.dartsUsed === 1 ? '1 Pfeil' : combo.dartsUsed + ' Pfeile'} &bull; Finish</small>
@@ -988,15 +1470,13 @@
         keypad.appendChild(missBtn);
       } else {
         keypad.classList.remove('checkout-mode');
-        badgeContainer.innerHTML = '';
-
         const standardButtons = [
-          { label: 'Triple-20', points: 60, isHit: true, haptic: 'triple20' },
-          { label: 'Bulls Eye', points: 50, isHit: true, haptic: 'bullseye' },
-          { label: 'Doppel-20', points: 40, isHit: true, haptic: 'double20' },
-          { label: 'Bull', points: 25, isHit: true, haptic: 'bull' },
-          { label: 'Single-20', points: 20, isHit: true, haptic: 'single20' },
-          { label: '0', points: 0, isHit: false, haptic: 'miss' }
+          { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20' },
+          { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye' },
+          { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20' },
+          { label: 'Bull', points: 25, isHit: true, sound: 'bull' },
+          { label: 'Single-20', points: 20, isHit: true, sound: 'single20' },
+          { label: '0', points: 0, isHit: false, sound: 'miss' }
         ];
 
         standardButtons.forEach((item) => {
@@ -1004,31 +1484,38 @@
           btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''}`;
           btn.disabled = isSwitchingTurn;
           btn.textContent = item.label;
-          btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.haptic);
+          btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
           keypad.appendChild(btn);
         });
       }
 
+      // Rotierende Spielerliste (Aktiver Spieler oben, danach Nachfolger)
       const listContainer = document.getElementById('playerList');
       listContainer.innerHTML = '';
 
+      const orderedIndices = [];
       for (let offset = 0; offset < players.length; offset++) {
-        const idx = (currentPlayerIndex + offset) % players.length;
+        orderedIndices.push((currentPlayerIndex + offset) % players.length);
+      }
+
+      orderedIndices.forEach((idx, pos) => {
         const p = players[idx];
         const pQuality = p.totalDarts > 0
           ? Math.round((p.totalHits / p.totalDarts) * 100) + ' %'
           : '0 %';
 
+        const isCurrent = idx === currentPlayerIndex;
         const row = document.createElement('div');
-        row.className = `player-row ${offset === 0 ? 'active-row' : ''}`;
+        row.className = `player-row ${isCurrent ? 'active-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+        const statusTag = p.rank ? ` (P${p.rank})` : '';
         row.innerHTML = `
-          <span class="player-name-cell">${offset === 0 ? '&#9654; ' : ''}${p.name}</span>
+          <span class="player-name-cell">${isCurrent ? '&#9654; ' : ''}${escapeHtml(p.name)}${statusTag}</span>
           <span>${p.score}</span>
           <span>${p.totalDarts}</span>
           <span>${pQuality}</span>
         `;
         listContainer.appendChild(row);
-      }
+      });
 
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
