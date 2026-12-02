@@ -11,7 +11,7 @@
       --glass-border: rgba(255, 255, 255, 0.55);
       --btn-blue: rgba(82, 134, 189, 0.78);
       --btn-blue-active: rgba(58, 108, 162, 0.92);
-      --btn-checkout: rgba(46, 139, 87, 0.82);
+      --btn-checkout: rgba(46, 139, 87, 0.84);
       --btn-checkout-active: rgba(34, 110, 68, 0.95);
       --text-dark: #1c242b;
       --accent-green: #1ea84c;
@@ -42,7 +42,6 @@
       background-repeat: no-repeat;
     }
 
-    /* Header */
     header {
       background: rgba(245, 246, 248, 0.88);
       backdrop-filter: blur(10px);
@@ -67,7 +66,6 @@
       margin-top: 2px;
     }
 
-    /* Main Content */
     main {
       flex: 1;
       display: flex;
@@ -78,7 +76,6 @@
       overflow-y: auto;
     }
 
-    /* Scoreboard Card */
     .score-card {
       background: var(--glass-card);
       backdrop-filter: blur(12px);
@@ -152,13 +149,12 @@
       margin-top: 4px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(46, 139, 87, 0.18);
+      background: rgba(46, 139, 87, 0.2);
       color: #166534;
       font-size: 0.78rem;
       font-weight: 700;
     }
 
-    /* Button Grid */
     .keypad-wrapper {
       display: flex;
       flex-direction: column;
@@ -206,9 +202,14 @@
       background: var(--btn-blue-active);
     }
 
+    .dart-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 1rem;
+      font-size: 1.04rem;
       padding: 10px 6px;
     }
 
@@ -223,11 +224,10 @@
     .dart-btn small {
       font-size: 0.72rem;
       font-weight: 500;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
     }
 
-    /* Player Queue List */
     .players-panel {
       background: rgba(245, 247, 250, 0.84);
       backdrop-filter: blur(12px);
@@ -284,7 +284,6 @@
       padding-right: 4px;
     }
 
-    /* Footer */
     footer {
       background: rgba(245, 246, 248, 0.92);
       backdrop-filter: blur(10px);
@@ -331,7 +330,6 @@
       font-weight: 600;
     }
 
-    /* Modal (Setup & Winner) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -443,7 +441,6 @@
       cursor: pointer;
     }
 
-    /* Toast Notification */
     .toast {
       position: fixed;
       top: 64px;
@@ -476,14 +473,13 @@
   <div class="toast" id="toastMsg">Überworfen!</div>
 
   <main>
-    <!-- Aktueller Spieler & Restpunkte -->
     <section class="score-card">
       <div class="active-player-banner">
         <span id="activePlayerLabel">Spieler 1 ist dran</span>
         <div class="dart-dots" id="dartDots">
-          <div class="dart-dot">-</div>
-          <div class="dart-dot">-</div>
-          <div class="dart-dot">-</div>
+          <div class="dart-dot">1</div>
+          <div class="dart-dot">2</div>
+          <div class="dart-dot">3</div>
         </div>
       </div>
       <div class="main-score" id="mainScore">301</div>
@@ -491,12 +487,10 @@
       <div id="checkoutBadgeContainer"></div>
     </section>
 
-    <!-- Dynamisches Eingabefeld -->
     <section class="keypad-wrapper">
       <div class="keypad-grid" id="keypadGrid"></div>
     </section>
 
-    <!-- Rotierende Spielerliste -->
     <section class="players-panel">
       <div class="players-header">
         <span>Spieler</span>
@@ -512,13 +506,12 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; Multiplayer</span>
+    <span class="version-tag">Big20 &bull; v3.30</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
   </footer>
 
-  <!-- Setup Modal -->
   <div class="modal-backdrop" id="setupModal">
     <div class="modal-box">
       <h2>Big20 – Neues Spiel</h2>
@@ -538,7 +531,6 @@
     </div>
   </div>
 
-  <!-- Winner Modal -->
   <div class="modal-backdrop hidden" id="winnerModal">
     <div class="modal-box" style="text-align: center;">
       <div style="font-size: 3rem; margin-bottom: 6px;">&#127942;</div>
@@ -554,98 +546,173 @@
     let players = [];
     let currentPlayerIndex = 0;
     let roundNumber = 1;
-    let turnDarts = []; // Array von { label, points, isHit, dartsUsed }
+    let turnDarts = [];
     let turnStartScore = 301;
     let historyStack = [];
     let isSwitchingTurn = false;
+    let audioCtx = null;
 
-    // --- Single-Dart-Wertetabelle für Checkout-Berechnung (< 60) ---
-    function getSingleDartOptions() {
-      const opts = [];
-      for (let i = 20; i >= 1; i--) {
-        opts.push({ label: `${i}`, val: i, weight: 1 });
+    // --- Haptik & Fail-Sound ---
+    function triggerHapticAndSound(hapticType) {
+      if (navigator.vibrate) {
+        switch (hapticType) {
+          case 'single20':
+            navigator.vibrate([65]);
+            break;
+          case 'double20':
+          case 'bull':
+            navigator.vibrate([65, 55, 65]);
+            break;
+          case 'triple20':
+          case 'bullseye':
+            navigator.vibrate([65, 55, 65, 55, 65]);
+            break;
+          case 'miss':
+          case 'bust':
+            navigator.vibrate([280]);
+            break;
+          default:
+            navigator.vibrate([60]);
+            break;
+        }
       }
-      for (let i = 20; i >= 1; i--) {
-        opts.push({ label: `D${i}`, val: i * 2, weight: 2 });
+
+      if (hapticType === 'miss' || hapticType === 'bust') {
+        playFailSound();
       }
-      for (let i = 19; i >= 1; i--) { // T20 ist 60, hier nur < 60
-        opts.push({ label: `T${i}`, val: i * 3, weight: 3 });
-      }
-      opts.push({ label: `Bull`, val: 25, weight: 2 });
-      opts.push({ label: `Bulls Eye`, val: 50, weight: 3 });
-      return opts;
     }
 
-    const SINGLE_DART_OPTIONS = getSingleDartOptions();
-
-    /**
-     * Berechnet sinnvolle Checkout-Kombinationen für einen Restwert < 60
-     * in Abhängigkeit der verbleibenden Darts (1, 2 oder 3).
-     */
-    function getCheckoutCombinations(target, dartsLeft) {
-      const results = [];
-      const seenKeys = new Set();
-
-      // 1-Dart-Finishes
-      if (dartsLeft >= 1) {
-        for (const d1 of SINGLE_DART_OPTIONS) {
-          if (d1.val === target) {
-            const key = d1.label;
-            if (!seenKeys.has(key)) {
-              seenKeys.add(key);
-              results.push({ label: d1.label, points: target, dartsUsed: 1 });
-            }
-          }
+    function playFailSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
         }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.exponentialRampToValueAtTime(88, now + 0.36);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.39);
+      } catch (e) {
+        // Audio-Kontext nicht verfügbar
+      }
+    }
+
+    // --- Sprachausgabe (TTS) ---
+    function speakGerman(text, onDone) {
+      if (!('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
       }
 
-      // 2-Dart-Finishes (bevorzugt hohe Single-Vorbereitung + Rest)
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'de-DE';
+        utterance.rate = 1.02;
+
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('de'));
+        if (deVoice) {
+          utterance.voice = deVoice;
+        }
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          if (onDone) onDone();
+        };
+
+        // Sicherheits-Fallback falls ein Gerät onend nicht zuverlässig feuert
+        const fallbackTimer = setTimeout(finishOnce, 2600);
+
+        utterance.onend = finishOnce;
+        utterance.onerror = finishOnce;
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
+    // --- Checkout-Kombinationen für Restsumme < 20 (mit Fokus auf einfache Zahlen) ---
+    function getCheckoutCombinationsUnder20(target, dartsLeft) {
+      const combos = [];
+      const seen = new Set();
+
+      const addCombo = (label, points, dartsUsed, priority) => {
+        if (dartsUsed > dartsLeft) return;
+        const key = `${dartsUsed}:${label}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combos.push({ label, points, dartsUsed, priority });
+        }
+      };
+
+      // 1. Direkter einfacher Wurf (1 bis 19)
+      if (target >= 1 && target <= 19) {
+        addCombo(`${target}`, target, 1, 1);
+      }
+
+      // 2. Einfache Kombinationen aus 2 Pfeilen (z. B. 15 -> 5 + 10, 10 + 5, 7 + 8)
       if (dartsLeft >= 2) {
-        const preferredFirst = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 25];
-        for (const v1 of preferredFirst) {
-          const rem = target - v1;
-          if (rem <= 0) continue;
-          const d1Label = v1 === 25 ? 'Bull' : `${v1}`;
-          for (const d2 of SINGLE_DART_OPTIONS) {
-            if (d2.val === rem) {
-              // Duplikate vermeiden (z. B. 5 + 10 und 10 + 5 nur einmal als klare Route)
-              const comboSorted = [d1Label, d2.label].sort().join('+');
-              if (!seenKeys.has(comboSorted)) {
-                seenKeys.add(comboSorted);
-                results.push({
-                  label: `${d1Label} + ${d2.label}`,
-                  points: target,
-                  dartsUsed: 2
-                });
-              }
+        for (let a = 1; a <= Math.min(19, target - 1); a++) {
+          const b = target - a;
+          if (b >= 1 && b <= 19) {
+            addCombo(`${a} + ${b}`, target, 2, 2);
+          }
+        }
+      }
+
+      // 3. Einfache Kombinationen aus 3 Pfeilen (z. B. 15 -> 5 + 5 + 5)
+      if (dartsLeft >= 3) {
+        for (let a = 1; a <= Math.min(18, target - 2); a++) {
+          for (let b = 1; b <= Math.min(18, target - a - 1); b++) {
+            const c = target - a - b;
+            if (c >= 1 && c <= 19) {
+              addCombo(`${a} + ${b} + ${c}`, target, 3, 3);
             }
           }
         }
       }
 
-      // 3-Dart-Finishes (falls Rest mit 3 Darts sinnvoll zerlegbar, z. B. 3x 5 bei 15 oder 20 + 20 + 19 bei 59)
-      if (dartsLeft === 3) {
-        const starters = [20, 19, 18, 15, 10, 5];
-        for (const v1 of starters) {
-          for (const v2 of starters) {
-            const rem = target - v1 - v2;
-            if (rem > 0 && rem <= 20) {
-              const parts = [`${v1}`, `${v2}`, `${rem}`];
-              const comboSorted = [...parts].sort().join('+');
-              if (!seenKeys.has(comboSorted)) {
-                seenKeys.add(comboSorted);
-                results.push({
-                  label: parts.join(' + '),
-                  points: target,
-                  dartsUsed: 3
-                });
-              }
-            }
-          }
+      // 4. Ergänzend Doppel- / Triple-Werte (z. B. 18 -> D9 oder T6, 16 -> D8)
+      for (let d = 1; d <= 9; d++) {
+        if (d * 2 === target) {
+          addCombo(`D${d}`, target, 1, 4);
+        }
+      }
+      for (let t = 1; t <= 6; t++) {
+        if (t * 3 === target) {
+          addCombo(`T${t}`, target, 1, 5);
         }
       }
 
-      return results;
+      combos.sort((x, y) => {
+        if (x.priority !== y.priority) return x.priority - y.priority;
+        return x.dartsUsed - y.dartsUsed;
+      });
+
+      return combos;
     }
 
     // --- Setup & Initialisierung ---
@@ -683,6 +750,10 @@
     }
 
     function openSetupModal() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSwitchingTurn = false;
       document.getElementById('winnerModal').classList.add('hidden');
       document.getElementById('setupModal').classList.remove('hidden');
     }
@@ -728,6 +799,9 @@
 
     function undoLastAction() {
       if (historyStack.length === 0 || isSwitchingTurn) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
       currentPlayerIndex = prev.currentPlayerIndex;
@@ -738,7 +812,7 @@
     }
 
     // --- Wurfverarbeitung ---
-    function handleThrow(label, points, isHit, dartsUsed = 1) {
+    function handleThrow(label, points, isHit, dartsUsed = 1, hapticType = 'single20') {
       if (isSwitchingTurn) return;
 
       const player = players[currentPlayerIndex];
@@ -753,24 +827,30 @@
 
       // Überworfen (< 0) -> zählt 0 Punkte in dieser Aufnahme, Aufnahme endet sofort
       if (newScore < 0) {
+        triggerHapticAndSound('bust');
         showToast(`Überworfen! (${player.score} bleibt stehen)`);
-        // Bisherige Treffer der aktuellen Aufnahme als Fehlwürfe umwerten, Punkte zurücksetzen
+
         const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
         const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
 
         player.score = turnStartScore;
         player.totalHits -= priorHitsInTurn;
-        // Alle 3 Pfeile der Aufnahme als geworfene Darts zählen (0 Punkte)
         const remainingToThree = 3 - priorDartsInTurn;
         player.totalDarts += remainingToThree;
 
         turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: remainingToThree });
         renderAll();
-        scheduleNextPlayer();
+
+        isSwitchingTurn = true;
+        renderAll();
+        speakGerman(`${player.name} hat 0 Punkte`, () => {
+          advanceToNextPlayerWithAnnouncement();
+        });
         return;
       }
 
       // Regulärer Wurf
+      triggerHapticAndSound(hapticType);
       player.score = newScore;
       player.totalDarts += dartsUsed;
       if (isHit) {
@@ -778,33 +858,46 @@
       }
 
       turnDarts.push({ label, points, isHit, dartsUsed });
-      renderAll();
 
       // Gewinnprüfung (exakt 0)
       if (player.score === 0) {
-        showWinner(player);
+        isSwitchingTurn = true;
+        renderAll();
+        speakGerman(`${player.name} hat ${points} Punkte`, () => {
+          isSwitchingTurn = false;
+          showWinner(player);
+        });
         return;
       }
 
       // Prüfen ob 3 Darts der Aufnahme komplett sind
       const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       if (totalTurnDartsNow >= 3) {
-        scheduleNextPlayer();
+        const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
+        isSwitchingTurn = true;
+        renderAll();
+        speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
+          advanceToNextPlayerWithAnnouncement();
+        });
+      } else {
+        renderAll();
       }
     }
 
-    function scheduleNextPlayer() {
-      isSwitchingTurn = true;
-      setTimeout(() => {
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
-        if (currentPlayerIndex === 0) {
-          roundNumber++;
-        }
-        turnDarts = [];
-        turnStartScore = players[currentPlayerIndex].score;
+    function advanceToNextPlayerWithAnnouncement() {
+      currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+      if (currentPlayerIndex === 0) {
+        roundNumber++;
+      }
+      turnDarts = [];
+      turnStartScore = players[currentPlayerIndex].score;
+      renderAll();
+
+      const nextPlayer = players[currentPlayerIndex];
+      speakGerman(`${nextPlayer.name} ist dran`, () => {
         isSwitchingTurn = false;
         renderAll();
-      }, 550);
+      });
     }
 
     function showToast(text) {
@@ -836,16 +929,12 @@
         ? Math.round((active.totalHits / active.totalDarts) * 100)
         : null;
 
-      // Header
       document.getElementById('headerInfo').textContent = `Modus: ${selectedMode} | Runde ${roundNumber}`;
-
-      // Score Card
       document.getElementById('activePlayerLabel').textContent = `${active.name} ist dran`;
       document.getElementById('mainScore').textContent = active.score;
       document.getElementById('scoreDetails').textContent =
         `Treffer: ${active.totalHits} von ${active.totalDarts} • Wurfqualität: ${quality !== null ? quality + ' %' : '–'}`;
 
-      // Dart Dots (3 Slots)
       const dotsContainer = document.getElementById('dartDots');
       dotsContainer.innerHTML = '';
       const expandedDarts = [];
@@ -867,7 +956,6 @@
         dotsContainer.appendChild(dot);
       }
 
-      // Keypad (Standard vs. Checkout < 60)
       const keypad = document.getElementById('keypadGrid');
       const badgeContainer = document.getElementById('checkoutBadgeContainer');
       keypad.innerHTML = '';
@@ -875,51 +963,52 @@
       const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       const dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
 
-      if (active.score < 60 && active.score > 0) {
+      if (active.score < 20 && active.score > 0) {
         keypad.classList.add('checkout-mode');
-        badgeContainer.innerHTML = `<span class="checkout-hint">Checkout-Modus (${dartsLeft} ${dartsLeft === 1 ? 'Pfeil' : 'Pfeile'} übrig)</span>`;
+        badgeContainer.innerHTML = `<span class="checkout-hint">Checkout unter 20 (${dartsLeft} ${dartsLeft === 1 ? 'Pfeil' : 'Pfeile'} übrig)</span>`;
 
-        const combos = getCheckoutCombinations(active.score, dartsLeft);
+        const combos = getCheckoutCombinationsUnder20(active.score, dartsLeft);
         combos.forEach((combo) => {
           const btn = document.createElement('button');
           btn.className = 'dart-btn checkout-btn';
+          btn.disabled = isSwitchingTurn;
           btn.innerHTML = `
             <span>${combo.label}</span>
-            <small>${combo.dartsUsed === 1 ? '1 Dart' : combo.dartsUsed + ' Darts'} &bull; Finish</small>
+            <small>${combo.dartsUsed === 1 ? '1 Pfeil' : combo.dartsUsed + ' Pfeile'} &bull; Finish</small>
           `;
-          btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed);
+          btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, 'single20');
           keypad.appendChild(btn);
         });
 
-        // Fehlwurf-Taste (0) immer verfügbar halten
         const missBtn = document.createElement('button');
         missBtn.className = 'dart-btn miss-btn';
+        missBtn.disabled = isSwitchingTurn;
         missBtn.innerHTML = `<span>0</span><small>Fehlwurf</small>`;
-        missBtn.onclick = () => handleThrow('0', 0, false, 1);
+        missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
         keypad.appendChild(missBtn);
       } else {
         keypad.classList.remove('checkout-mode');
         badgeContainer.innerHTML = '';
 
         const standardButtons = [
-          { label: 'Triple-20', points: 60, isHit: true },
-          { label: 'Bulls Eye', points: 50, isHit: true },
-          { label: 'Doppel-20', points: 40, isHit: true },
-          { label: 'Bull', points: 25, isHit: true },
-          { label: 'Single-20', points: 20, isHit: true },
-          { label: '0', points: 0, isHit: false }
+          { label: 'Triple-20', points: 60, isHit: true, haptic: 'triple20' },
+          { label: 'Bulls Eye', points: 50, isHit: true, haptic: 'bullseye' },
+          { label: 'Doppel-20', points: 40, isHit: true, haptic: 'double20' },
+          { label: 'Bull', points: 25, isHit: true, haptic: 'bull' },
+          { label: 'Single-20', points: 20, isHit: true, haptic: 'single20' },
+          { label: '0', points: 0, isHit: false, haptic: 'miss' }
         ];
 
         standardButtons.forEach((item) => {
           const btn = document.createElement('button');
           btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''}`;
+          btn.disabled = isSwitchingTurn;
           btn.textContent = item.label;
-          btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1);
+          btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.haptic);
           keypad.appendChild(btn);
         });
       }
 
-      // Rotierende Spielerliste (Aktiver Spieler oben, danach Nachfolger in Reihenfolge)
       const listContainer = document.getElementById('playerList');
       listContainer.innerHTML = '';
 
@@ -941,11 +1030,9 @@
         listContainer.appendChild(row);
       }
 
-      // Undo-Button Status
-      document.getElementById('undoBtn').disabled = historyStack.length === 0;
+      document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
 
-    // Startbildschirm beim Laden öffnen
     initSetupInputs();
   </script>
 </body>
