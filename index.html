@@ -15,16 +15,17 @@
       --glass-panel: rgba(245, 247, 250, 0.24);
       --glass-header: rgba(245, 247, 250, 0.30);
       --glass-border: rgba(255, 255, 255, 0.44);
-      --btn-blue: rgba(59, 130, 246, 0.42);
-      --btn-blue-active: rgba(37, 99, 235, 0.74);
-      --btn-checkout: rgba(22, 163, 74, 0.46);
-      --btn-checkout-active: rgba(21, 128, 61, 0.78);
+      --btn-green: rgba(22, 163, 74, 0.46);
+      --btn-green-active: rgba(21, 128, 61, 0.78);
+      --btn-checkout: rgba(22, 163, 74, 0.54);
+      --btn-checkout-active: rgba(21, 128, 61, 0.84);
       --btn-red: rgba(220, 38, 38, 0.52);
       --btn-red-active: rgba(185, 28, 28, 0.80);
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.78);
       --accent-green: #148a3c;
       --accent-red: #c92a2a;
+      --square-size: min(258px, 68vw);
     }
 
     * {
@@ -234,15 +235,15 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) verankert */
+    /* Echtes Quadrat (Höhe = Breite) exakt auf Bildmitte (50% / 50%) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 6;
-      width: min(264px, 68vw);
-      aspect-ratio: 1 / 1;
+      width: var(--square-size);
+      height: var(--square-size);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -252,7 +253,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
       width: 100%;
       height: 100%;
     }
@@ -264,14 +265,14 @@
     }
 
     .dart-btn {
-      background: var(--btn-blue);
+      background: var(--btn-green);
       border: 1px solid rgba(255, 255, 255, 0.58);
-      border-radius: 10px;
+      border-radius: 9px;
       color: #fff;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       letter-spacing: 0.2px;
-      line-height: 1.15;
-      padding: 5px 4px;
+      line-height: 1.1;
+      padding: 3px 4px;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       transition: transform 0.08s ease, background 0.12s ease;
@@ -280,12 +281,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+      min-height: 0;
     }
 
     .dart-btn:active {
       transform: scale(0.96);
-      background: var(--btn-blue-active);
+      background: var(--btn-green-active);
     }
 
     .dart-btn:disabled {
@@ -295,8 +297,8 @@
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.84rem;
-      padding: 7px 5px;
+      font-size: 0.82rem;
+      padding: 6px 4px;
     }
 
     .dart-btn.checkout-btn:active {
@@ -312,7 +314,7 @@
     }
 
     .dart-btn small {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       opacity: 0.95;
       margin-top: 2px;
     }
@@ -657,7 +659,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.52</span>
+    <span class="version-tag">Big20 &bull; v3.53</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -695,7 +697,7 @@
     </div>
   </div>
 
-  <!-- Winner Modal -->
+  <!-- Winner / Endstand Modal -->
   <div class="modal-backdrop hidden" id="winnerModal">
     <div class="modal-box" style="text-align: center;">
       <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
@@ -881,7 +883,7 @@
       }
     }
 
-    // --- Highscore (nur der jeweils beste Eintrag pro Spieler) ---
+    // --- Highscore ---
     function isBetterScore(candidate, existing) {
       if (!existing) return true;
       if (candidate.quality !== existing.quality) return candidate.quality > existing.quality;
@@ -1324,6 +1326,23 @@
       }
     }
 
+    function autoAssignRemainingZeroPlayers(startRank, poolIndices) {
+      const sorted = [...poolIndices].sort((a, b) => {
+        const pa = players[a];
+        const pb = players[b];
+        if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
+        const qa = pa.totalDarts > 0 ? pa.totalHits / pa.totalDarts : 0;
+        const qb = pb.totalDarts > 0 ? pb.totalHits / pb.totalDarts : 0;
+        return qb - qa;
+      });
+      sorted.forEach((idx, offset) => {
+        const assigned = startRank + offset;
+        players[idx].rank = assigned;
+        recordHighscore(players[idx], assigned);
+      });
+      activePoolIndices = [];
+    }
+
     function finalizeRankAssignment(playerIdx, rankAssigned) {
       const winner = players[playerIdx];
       winner.rank = rankAssigned;
@@ -1338,8 +1357,10 @@
       const remainingPlayers = activePoolIndices.filter((idx) => idx !== playerIdx);
       activePoolIndices = remainingPlayers;
 
-      if (players.length >= 3 && remainingPlayers.length >= 2) {
-        const nextRank = rankAssigned + 1;
+      const nextRank = rankAssigned + 1;
+      const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
+
+      if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
         pendingNextRankDecision = {
           winner,
           quality,
@@ -1360,8 +1381,10 @@
       } else {
         if (remainingPlayers.length === 1) {
           const lastIdx = remainingPlayers[0];
-          players[lastIdx].rank = rankAssigned + 1;
-          recordHighscore(players[lastIdx], rankAssigned + 1);
+          players[lastIdx].rank = nextRank;
+          recordHighscore(players[lastIdx], nextRank);
+        } else if (remainingPlayers.length >= 2 && !hasOpenPointsToPlay) {
+          autoAssignRemainingZeroPlayers(nextRank, remainingPlayers);
         }
 
         speakGerman(announcement, () => {
