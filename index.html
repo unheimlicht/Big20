@@ -254,7 +254,7 @@
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
       font-size: 1.02rem;
-      padding: 9px 6px;
+      padding: 10px 6px;
     }
 
     .dart-btn.checkout-btn:active {
@@ -619,7 +619,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.40</span>
+    <span class="version-tag">Big20 &bull; v3.41</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -682,8 +682,8 @@
   <script>
     // --- Spielzustand ---
     let selectedMode = 301;
-    let players = []; // { id, name, score, totalDarts, totalHits, rank }
-    let activePoolIndices = []; // Indizes der Spieler, die aktuell noch um den nächsten freien Platz spielen
+    let players = [];
+    let activePoolIndices = [];
     let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
     let roundNumber = 1;
@@ -692,8 +692,6 @@
     let historyStack = [];
     let isSwitchingTurn = false;
 
-    // Nachwurf-Zustand (Redemption)
-    // { candidatePlayerIndex, targetDartsCount, remainingPoolIndices, pendingRank }
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
@@ -736,31 +734,27 @@
 
         switch (soundType) {
           case 'single20':
-            // Dong: tiefer, warmer Glockenton
             playTone(ctx, 220, 0, 0.34, 'triangle', 0.26);
             playTone(ctx, 440, 0, 0.16, 'sine', 0.08);
             break;
 
           case 'double20':
           case 'bull':
-            // Ding-Dong: hoher Ton gefolgt von tieferem Ton
-            playTone(ctx, 587.33, 0, 0.15, 'triangle', 0.22);     // D5 (Ding)
-            playTone(ctx, 392.00, 0.15, 0.32, 'triangle', 0.26);  // G4 (Dong)
+            playTone(ctx, 587.33, 0, 0.15, 'triangle', 0.22);
+            playTone(ctx, 392.00, 0.15, 0.32, 'triangle', 0.26);
             break;
 
           case 'triple20':
           case 'bullseye':
-            // Fanfare: aufsteigender Dreiklang mit kräftigem Schlussakkord
-            playTone(ctx, 523.25, 0.00, 0.13, 'sawtooth', 0.15); // C5
-            playTone(ctx, 659.25, 0.12, 0.13, 'sawtooth', 0.15); // E5
-            playTone(ctx, 783.99, 0.24, 0.14, 'sawtooth', 0.16); // G5
-            playTone(ctx, 1046.50, 0.37, 0.42, 'triangle', 0.24); // C6
+            playTone(ctx, 523.25, 0.00, 0.13, 'sawtooth', 0.15);
+            playTone(ctx, 659.25, 0.12, 0.13, 'sawtooth', 0.15);
+            playTone(ctx, 783.99, 0.24, 0.14, 'sawtooth', 0.16);
+            playTone(ctx, 1046.50, 0.37, 0.42, 'triangle', 0.24);
             break;
 
           case 'miss':
           case 'bust':
           default: {
-            // Tiefer Fail-Sound
             const now = ctx.currentTime;
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -779,9 +773,7 @@
             break;
           }
         }
-      } catch (e) {
-        // Audio nicht verfügbar
-      }
+      } catch (e) {}
     }
 
     // --- Haptik ---
@@ -876,15 +868,13 @@
         date: new Date().toLocaleDateString('de-DE')
       });
 
-      // Beste Ergebnisse zuerst: höhere Qualität, dann weniger Würfe, dann höherer Modus
       list.sort((a, b) => {
         if (b.quality !== a.quality) return b.quality - a.quality;
         if (a.darts !== b.darts) return a.darts - b.darts;
         return b.mode - a.mode;
       });
 
-      const topList = list.slice(0, 15);
-      localStorage.setItem('big20_highscores', JSON.stringify(topList));
+      localStorage.setItem('big20_highscores', JSON.stringify(list.slice(0, 15)));
     }
 
     function openHighscoreModal() {
@@ -934,59 +924,42 @@
       }[m]));
     }
 
-    // --- Checkout-Kombinationen unter 20 ---
-    function getCheckoutCombinationsUnder20(target, dartsLeft) {
+    // --- Schlanke Checkout-Kombinationen unter 20 ---
+    // Zeigt nur den direkten Zahlwert, sowie Doppel-<Zahl/2> (falls gerade)
+    // und Triple-<Zahl/3> (falls durch 3 teilbar) - z. B. bei 11 nur "11", bei 12 "12", "Doppel-6", "Triple-4".
+    function getCheckoutCombinationsUnder20(target) {
       const combos = [];
-      const seen = new Set();
+      if (target < 1 || target >= 20) return combos;
 
-      const addCombo = (label, points, dartsUsed, priority) => {
-        if (dartsUsed > dartsLeft) return;
-        const key = `${dartsUsed}:${label}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          combos.push({ label, points, dartsUsed, priority });
-        }
-      };
-
-      if (target >= 1 && target <= 19) {
-        addCombo(`${target}`, target, 1, 1);
-      }
-
-      if (dartsLeft >= 2) {
-        for (let a = 1; a <= Math.min(19, target - 1); a++) {
-          const b = target - a;
-          if (b >= 1 && b <= 19) {
-            addCombo(`${a} + ${b}`, target, 2, 2);
-          }
-        }
-      }
-
-      if (dartsLeft >= 3) {
-        for (let a = 1; a <= Math.min(18, target - 2); a++) {
-          for (let b = 1; b <= Math.min(18, target - a - 1); b++) {
-            const c = target - a - b;
-            if (c >= 1 && c <= 19) {
-              addCombo(`${a} + ${b} + ${c}`, target, 3, 3);
-            }
-          }
-        }
-      }
-
-      for (let d = 1; d <= 9; d++) {
-        if (d * 2 === target) {
-          addCombo(`D${d}`, target, 1, 4);
-        }
-      }
-      for (let t = 1; t <= 6; t++) {
-        if (t * 3 === target) {
-          addCombo(`T${t}`, target, 1, 5);
-        }
-      }
-
-      combos.sort((x, y) => {
-        if (x.priority !== y.priority) return x.priority - y.priority;
-        return x.dartsUsed - y.dartsUsed;
+      combos.push({
+        label: `${target}`,
+        sub: '1 Pfeil • Finish',
+        points: target,
+        dartsUsed: 1,
+        sound: 'single20'
       });
+
+      if (target % 2 === 0) {
+        const half = target / 2;
+        combos.push({
+          label: `Doppel-${half}`,
+          sub: '1 Pfeil • Finish',
+          points: target,
+          dartsUsed: 1,
+          sound: 'double20'
+        });
+      }
+
+      if (target % 3 === 0) {
+        const third = target / 3;
+        combos.push({
+          label: `Triple-${third}`,
+          sub: '1 Pfeil • Finish',
+          points: target,
+          dartsUsed: 1,
+          sound: 'triple20'
+        });
+      }
 
       return combos;
     }
@@ -1111,7 +1084,6 @@
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
 
-      // Im Nachwurf darf der Spieler maximal so viele Würfe machen, um auf targetDartsCount zu kommen
       let maxAllowedInThisStep = dartsRemainingInTurn;
       if (redemptionState) {
         const neededToEqual = redemptionState.targetDartsCount - player.totalDarts;
@@ -1124,7 +1096,6 @@
 
       const newScore = player.score - points;
 
-      // Überworfen (< 0)
       if (newScore < 0) {
         feedbackForThrow('bust');
         showToast(`Überworfen! (${player.score} bleibt stehen)`);
@@ -1147,12 +1118,11 @@
         renderAll();
 
         speakGerman(`${player.name} hat 0 Punkte`, () => {
-          finishTurnAfterAnnouncement(0);
+          finishTurnAfterAnnouncement();
         });
         return;
       }
 
-      // Regulärer Wurf
       feedbackForThrow(soundType);
       player.score = newScore;
       player.totalDarts += dartsUsed;
@@ -1162,7 +1132,6 @@
 
       turnDarts.push({ label, points, isHit, dartsUsed });
 
-      // Spieler erreicht exakt 0 Punkte!
       if (player.score === 0) {
         isSwitchingTurn = true;
         renderAll();
@@ -1172,7 +1141,6 @@
         return;
       }
 
-      // Prüfen, ob Aufnahme beendet ist (entweder 3 Darts voll oder Nachwurf-Limit erreicht)
       const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
 
@@ -1181,7 +1149,7 @@
         isSwitchingTurn = true;
         renderAll();
         speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
-          finishTurnAfterAnnouncement(turnPointsTotal);
+          finishTurnAfterAnnouncement();
         });
       } else {
         renderAll();
@@ -1189,10 +1157,8 @@
     }
 
     function handlePlayerZeroScore(player) {
-      // Fall A: Wir sind bereits in einem Nachwurf-Durchgang
       if (redemptionState) {
         const candidate = players[redemptionState.candidatePlayerIndex];
-        // Wenn der Nachwerfende mit weniger oder gleich vielen Würfen auf 0 kommt, übernimmt er die Führung
         if (player.totalDarts <= candidate.totalDarts) {
           redemptionState.candidatePlayerIndex = currentPlayerIndex;
           redemptionState.targetDartsCount = player.totalDarts;
@@ -1201,7 +1167,6 @@
         return;
       }
 
-      // Fall B: Regulärer Wurf auf 0 -> prüfen, ob nachfolgende Spieler in dieser Runde noch weniger Würfe haben
       const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
       const remainingInRound = activePoolIndices.slice(posInPool + 1);
       const playersWhoCanEqualize = remainingInRound.filter(
@@ -1226,7 +1191,6 @@
           renderAll();
         });
       } else {
-        // Letzter Spieler der Runde oder niemand hat weniger Würfe -> Platz sofort vergeben
         finalizeRankAssignment(currentPlayerIndex, currentRankToAssign);
       }
     }
@@ -1289,12 +1253,9 @@
 
       const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
 
-      // Verbleibende Spieler ohne Platzierung ermitteln
       const remainingPlayers = activePoolIndices.filter((idx) => idx !== playerIdx);
       activePoolIndices = remainingPlayers;
 
-      // Wenn 3 oder mehr Spieler gestartet sind und noch mindestens 2 Spieler übrig sind:
-      // Abfrage, ob der nächste Platz ausgespielt werden soll
       if (players.length >= 3 && remainingPlayers.length >= 2) {
         const nextRank = rankAssigned + 1;
         pendingNextRankDecision = {
@@ -1315,7 +1276,6 @@
           document.getElementById('nextRankModal').classList.remove('hidden');
         });
       } else {
-        // Spielende (bei 2 Spielern oder wenn nur noch 1 Spieler übrig ist)
         if (remainingPlayers.length === 1) {
           const lastIdx = remainingPlayers[0];
           players[lastIdx].rank = rankAssigned + 1;
@@ -1449,16 +1409,16 @@
 
       if (active.score < 20 && active.score > 0) {
         keypad.classList.add('checkout-mode');
-        const combos = getCheckoutCombinationsUnder20(active.score, dartsLeft);
+        const combos = getCheckoutCombinationsUnder20(active.score);
         combos.forEach((combo) => {
           const btn = document.createElement('button');
           btn.className = 'dart-btn checkout-btn';
-          btn.disabled = isSwitchingTurn || combo.dartsUsed > dartsLeft;
+          btn.disabled = isSwitchingTurn;
           btn.innerHTML = `
             <span>${combo.label}</span>
-            <small>${combo.dartsUsed === 1 ? '1 Pfeil' : combo.dartsUsed + ' Pfeile'} &bull; Finish</small>
+            <small>${combo.sub}</small>
           `;
-          btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, 'single20');
+          btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
           keypad.appendChild(btn);
         });
 
@@ -1489,7 +1449,6 @@
         });
       }
 
-      // Rotierende Spielerliste (Aktiver Spieler oben, danach Nachfolger)
       const listContainer = document.getElementById('playerList');
       listContainer.innerHTML = '';
 
@@ -1498,7 +1457,7 @@
         orderedIndices.push((currentPlayerIndex + offset) % players.length);
       }
 
-      orderedIndices.forEach((idx, pos) => {
+      orderedIndices.forEach((idx) => {
         const p = players[idx];
         const pQuality = p.totalDarts > 0
           ? Math.round((p.totalHits / p.totalDarts) * 100) + ' %'
