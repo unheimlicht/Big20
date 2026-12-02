@@ -15,11 +15,11 @@
       --glass-panel: rgba(245, 247, 250, 0.24);
       --glass-header: rgba(245, 247, 250, 0.30);
       --glass-border: rgba(255, 255, 255, 0.44);
-      --btn-blue: rgba(59, 130, 246, 0.44);
+      --btn-blue: rgba(59, 130, 246, 0.42);
       --btn-blue-active: rgba(37, 99, 235, 0.74);
-      --btn-checkout: rgba(22, 163, 74, 0.48);
+      --btn-checkout: rgba(22, 163, 74, 0.46);
       --btn-checkout-active: rgba(21, 128, 61, 0.78);
-      --btn-red: rgba(220, 38, 38, 0.54);
+      --btn-red: rgba(220, 38, 38, 0.52);
       --btn-red-active: rgba(185, 28, 28, 0.80);
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.78);
@@ -48,7 +48,7 @@
       flex-direction: column;
       background-image: var(--bg-image);
       background-size: cover;
-      background-position: center center;
+      background-position: 50% 50%;
       background-repeat: no-repeat;
     }
 
@@ -130,7 +130,7 @@
       text-shadow: var(--text-shadow-light);
     }
 
-    /* Main Bereich mit absoluter Zentrierung auf Dartscheibe */
+    /* Main Bereich */
     main {
       position: relative;
       flex: 1;
@@ -141,7 +141,7 @@
       overflow: hidden;
     }
 
-    /* Scoreboard Card (oben, sehr transparent) */
+    /* Scoreboard Card (oben) */
     .score-card {
       position: relative;
       z-index: 5;
@@ -234,15 +234,15 @@
       color: #78350f;
     }
 
-    /* Keypad zentriert auf den Mittelpunkt der Dartscheibe */
+    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) verankert */
     .keypad-wrapper {
-      position: absolute;
-      top: 41%;
+      position: fixed;
+      top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 6;
-      width: 100%;
-      max-width: 274px;
+      width: min(264px, 68vw);
+      aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -251,12 +251,14 @@
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 6px;
       width: 100%;
+      height: 100%;
     }
 
     .keypad-grid.checkout-mode {
-      max-height: 185px;
+      grid-template-rows: auto;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -266,10 +268,10 @@
       border: 1px solid rgba(255, 255, 255, 0.58);
       border-radius: 10px;
       color: #fff;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       letter-spacing: 0.2px;
       line-height: 1.15;
-      padding: 8px 6px;
+      padding: 5px 4px;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       transition: transform 0.08s ease, background 0.12s ease;
@@ -293,7 +295,7 @@
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       padding: 7px 5px;
     }
 
@@ -310,7 +312,7 @@
     }
 
     .dart-btn small {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       opacity: 0.95;
       margin-top: 2px;
     }
@@ -655,7 +657,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.51</span>
+    <span class="version-tag">Big20 &bull; v3.52</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
