@@ -11,19 +11,20 @@
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      --glass-card: rgba(245, 247, 250, 0.15);
-      --glass-panel: rgba(245, 247, 250, 0.24);
-      --glass-header: rgba(245, 247, 250, 0.30);
-      --glass-border: rgba(255, 255, 255, 0.44);
-      --btn-green: rgba(22, 163, 74, 0.46);
-      --btn-green-active: rgba(21, 128, 61, 0.78);
-      --btn-checkout: rgba(22, 163, 74, 0.54);
-      --btn-checkout-active: rgba(21, 128, 61, 0.84);
-      --btn-red: rgba(220, 38, 38, 0.52);
+      --glass-card: rgba(240, 246, 255, 0.16);
+      --glass-panel: rgba(240, 246, 255, 0.25);
+      --glass-header: rgba(240, 246, 255, 0.32);
+      --glass-border: rgba(255, 255, 255, 0.46);
+      --btn-blue: rgba(37, 99, 235, 0.48);
+      --btn-blue-active: rgba(29, 78, 216, 0.78);
+      --btn-checkout: rgba(2, 132, 199, 0.52);
+      --btn-checkout-active: rgba(3, 105, 161, 0.82);
+      --btn-red: rgba(220, 38, 38, 0.54);
       --btn-red-active: rgba(185, 28, 28, 0.80);
       --text-dark: #0f172a;
-      --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.78);
-      --accent-green: #148a3c;
+      --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
+      --accent-blue: #1d4ed8;
+      --accent-blue-deep: #1e3a8a;
       --accent-red: #c92a2a;
       --square-size: min(194px, 51vw);
     }
@@ -87,7 +88,7 @@
     .sub-stats {
       font-size: 0.8rem;
       line-height: 1.25;
-      color: #14532d;
+      color: var(--accent-blue-deep);
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
     }
@@ -123,7 +124,7 @@
     .hs-btn-sub {
       font-size: 0.74rem;
       line-height: 1.15;
-      color: #14532d;
+      color: var(--accent-blue-deep);
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -192,9 +193,9 @@
     }
 
     .dart-dot.filled-hit {
-      background: rgba(20, 138, 60, 0.84);
+      background: rgba(29, 78, 216, 0.85);
       color: #fff;
-      border-color: rgba(20, 138, 60, 0.95);
+      border-color: rgba(29, 78, 216, 0.98);
     }
 
     .dart-dot.filled-miss {
@@ -205,7 +206,7 @@
 
     .main-score {
       font-size: 3.1rem;
-      color: #0f7a32;
+      color: var(--accent-blue);
       line-height: 1.0;
       margin: 2px 0;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
@@ -223,9 +224,9 @@
       margin-top: 4px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      color: #14532d;
+      background: rgba(219, 234, 254, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      color: var(--accent-blue-deep);
       font-size: 0.76rem;
       text-shadow: var(--text-shadow-light);
     }
@@ -235,7 +236,7 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld (~3x3 cm, ca. 25% kleiner) exakt auf Bildmitte (50% / 50%) */
+    /* Quadratisches Tastenfeld (~3x3 cm) exakt auf Bildmitte (50% / 50%) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -265,7 +266,7 @@
     }
 
     .dart-btn {
-      background: var(--btn-green);
+      background: var(--btn-blue);
       border: 1px solid rgba(255, 255, 255, 0.58);
       border-radius: 8px;
       color: #fff;
@@ -285,14 +286,21 @@
       min-height: 0;
     }
 
-    .dart-btn:active {
+    .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
-      background: var(--btn-green-active);
+      background: var(--btn-blue-active);
     }
 
     .dart-btn:disabled {
-      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .dart-btn.locked-by-score {
+      background: rgba(148, 163, 184, 0.36);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: rgba(241, 245, 249, 0.68);
+      opacity: 0.52;
+      box-shadow: none;
     }
 
     .dart-btn.checkout-btn {
@@ -301,7 +309,7 @@
       padding: 5px 4px;
     }
 
-    .dart-btn.checkout-btn:active {
+    .dart-btn.checkout-btn:active:not(:disabled) {
       background: var(--btn-checkout-active);
     }
 
@@ -309,7 +317,7 @@
       background: var(--btn-red);
     }
 
-    .dart-btn.miss-btn:active {
+    .dart-btn.miss-btn:active:not(:disabled) {
       background: var(--btn-red-active);
     }
 
@@ -361,8 +369,8 @@
     }
 
     .player-row.active-row {
-      background: rgba(20, 138, 60, 0.32);
-      border-left: 3px solid #148a3c;
+      background: rgba(37, 99, 235, 0.28);
+      border-left: 3px solid var(--accent-blue);
     }
 
     .player-row.finished-row {
@@ -482,9 +490,9 @@
     }
 
     .mode-btn.selected {
-      border-color: var(--accent-green);
-      background: rgba(20, 138, 60, 0.14);
-      color: #14532d;
+      border-color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--accent-blue-deep);
     }
 
     .player-inputs {
@@ -532,12 +540,16 @@
     .start-btn {
       width: 100%;
       padding: 11px;
-      background: #148a3c;
+      background: var(--accent-blue);
       color: #fff;
       border: none;
       border-radius: 10px;
       font-size: 0.98rem;
       cursor: pointer;
+    }
+
+    .start-btn:active {
+      background: var(--accent-blue-deep);
     }
 
     .choice-row {
@@ -549,7 +561,7 @@
 
     .choice-yes {
       padding: 10px;
-      background: #148a3c;
+      background: var(--accent-blue);
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -659,7 +671,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.60</span>
+    <span class="version-tag">Big20 &bull; v3.70</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -722,6 +734,7 @@
 
   <script>
     // --- Spielzustand ---
+    const MAX_DART_POINTS = 60; // Triple-20 = 100%
     let selectedMode = 301;
     let players = [];
     let activePoolIndices = [];
@@ -733,17 +746,32 @@
     let historyStack = [];
     let isSwitchingTurn = false;
 
-    // redemptionState:
-    // {
-    //   candidatePlayerIndex,
-    //   targetDartsCount,
-    //   remainingPoolIndices,
-    //   completedRedemptionIndices, // Spieler, die ihren Nachwurf bereits hatten
-    //   pendingRank
-    // }
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
+
+    // --- Quotenberechnung relativ zu Triple-20 (60 Punkte = 100%) ---
+    function getDartRelativeQuality(points) {
+      const clamped = Math.max(0, Math.min(MAX_DART_POINTS, Number(points) || 0));
+      return (clamped / MAX_DART_POINTS) * 100;
+    }
+
+    function getPlayerQualityPercent(player) {
+      if (!player || player.totalDarts <= 0) return null;
+      const sumQuality = typeof player.qualitySum === 'number'
+        ? player.qualitySum
+        : (player.totalHits || 0) * 100;
+      return Math.round(sumQuality / player.totalDarts);
+    }
+
+    function addDartsToPlayerStats(player, pointsPerDart, dartsCount) {
+      const dartRelQuality = getDartRelativeQuality(pointsPerDart);
+      player.totalDarts += dartsCount;
+      player.qualitySum = (player.qualitySum || 0) + dartRelQuality * dartsCount;
+      if (pointsPerDart > 0) {
+        player.totalHits += dartsCount;
+      }
+    }
 
     // --- Sound-Engine (Web Audio API) ---
     function ensureAudioContext() {
@@ -923,9 +951,7 @@
     }
 
     function recordHighscore(player, rank) {
-      const quality = player.totalDarts > 0
-        ? Math.round((player.totalHits / player.totalDarts) * 100)
-        : 0;
+      const quality = getPlayerQualityPercent(player) ?? 0;
 
       const candidate = {
         name: player.name.trim(),
@@ -1111,12 +1137,16 @@
       if (names.length === 0) return;
       localStorage.setItem('big20_players', JSON.stringify(names));
 
+      // Fanfare + kurzes haptisches Feedback beim Spielstart
+      feedbackForThrow('triple20');
+
       players = names.map((name, idx) => ({
         id: idx,
         name,
         score: selectedMode,
         totalDarts: 0,
         totalHits: 0,
+        qualitySum: 0,
         rank: null
       }));
 
@@ -1195,33 +1225,36 @@
 
         const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
         const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
+        const priorQualitySumInTurn = turnDarts.reduce(
+          (sum, d) => sum + getDartRelativeQuality(d.dartsUsed > 0 ? d.points / d.dartsUsed : 0) * d.dartsUsed,
+          0
+        );
 
         player.score = turnStartScore;
         player.totalHits -= priorHitsInTurn;
+        player.qualitySum = Math.max(0, (player.qualitySum || 0) - priorQualitySumInTurn);
 
         let dartsConsumed = 3 - priorDartsInTurn;
         if (redemptionState) {
           const cap = redemptionState.targetDartsCount - player.totalDarts;
           dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
         }
-        player.totalDarts += dartsConsumed;
+        addDartsToPlayerStats(player, 0, dartsConsumed);
 
         turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
         isSwitchingTurn = true;
         renderAll();
 
         speakGerman(`${player.name} hat 0 Punkte`, () => {
-          finishTurnAfterAnnouncement(0);
+          finishTurnAfterAnnouncement();
         });
         return;
       }
 
       feedbackForThrow(soundType);
       player.score = newScore;
-      player.totalDarts += dartsUsed;
-      if (isHit) {
-        player.totalHits += dartsUsed;
-      }
+      const perDartPoints = dartsUsed > 0 ? points / dartsUsed : 0;
+      addDartsToPlayerStats(player, perDartPoints, dartsUsed);
 
       turnDarts.push({ label, points, isHit, dartsUsed });
 
@@ -1242,11 +1275,20 @@
         isSwitchingTurn = true;
         renderAll();
         speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
-          finishTurnAfterAnnouncement(turnPointsTotal);
+          finishTurnAfterAnnouncement();
         });
       } else {
         renderAll();
       }
+    }
+
+    function isBetterRedemptionChallenger(challenger, currentBest) {
+      if (challenger.totalDarts !== currentBest.totalDarts) {
+        return challenger.totalDarts < currentBest.totalDarts;
+      }
+      const qChallenger = getPlayerQualityPercent(challenger) ?? 0;
+      const qBest = getPlayerQualityPercent(currentBest) ?? 0;
+      return qChallenger > qBest;
     }
 
     function handlePlayerZeroScore(player) {
@@ -1255,7 +1297,7 @@
         if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
           redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
         }
-        if (player.totalDarts <= candidate.totalDarts) {
+        if (isBetterRedemptionChallenger(player, candidate)) {
           redemptionState.candidatePlayerIndex = currentPlayerIndex;
           redemptionState.targetDartsCount = player.totalDarts;
         }
@@ -1350,8 +1392,8 @@
         const pa = players[a];
         const pb = players[b];
         if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
-        const qa = pa.totalDarts > 0 ? pa.totalHits / pa.totalDarts : 0;
-        const qb = pb.totalDarts > 0 ? pb.totalHits / pb.totalDarts : 0;
+        const qa = getPlayerQualityPercent(pa) ?? 0;
+        const qb = getPlayerQualityPercent(pb) ?? 0;
         return qb - qa;
       });
       sorted.forEach((idx, offset) => {
@@ -1368,10 +1410,13 @@
           if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
           if (a.rank !== null) return -1;
           if (b.rank !== null) return 1;
-          return a.score - b.score;
+          const qa = getPlayerQualityPercent(a) ?? 0;
+          const qb = getPlayerQualityPercent(b) ?? 0;
+          if (a.score !== b.score) return a.score - b.score;
+          return qb - qa;
         })
         .map((p) => {
-          const q = p.totalDarts > 0 ? Math.round((p.totalHits / p.totalDarts) * 100) : 0;
+          const q = getPlayerQualityPercent(p) ?? 0;
           const rankLabel = p.rank ? `Platz ${p.rank}` : `Rest ${p.score}`;
           return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${p.totalDarts}W, ${q}%)</div>`;
         })
@@ -1383,10 +1428,7 @@
       winner.rank = rankAssigned;
       recordHighscore(winner, rankAssigned);
 
-      const quality = winner.totalDarts > 0
-        ? Math.round((winner.totalHits / winner.totalDarts) * 100)
-        : 0;
-
+      const quality = getPlayerQualityPercent(winner) ?? 0;
       const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
 
       // Alle herausfiltern, die den Platz gewonnen haben ODER bereits ihren Nachwurf hatten
@@ -1482,9 +1524,7 @@
       updateHighscoreButtonLabel();
 
       const active = players[currentPlayerIndex];
-      const quality = active.totalDarts > 0
-        ? Math.round((active.totalHits / active.totalDarts) * 100)
-        : null;
+      const quality = getPlayerQualityPercent(active);
 
       const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
       document.getElementById('headerInfo').textContent = `${selectedMode} | R${roundNumber}${rankInfo}`;
@@ -1534,13 +1574,15 @@
 
       if (redemptionState) {
         badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
-      } else if (active.score < 20 && active.score > 0) {
-        badgeContainer.innerHTML = `<span class="status-badge">Checkout &lt; 20 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+      } else if (active.score <= 19 && active.score > 0) {
+        badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+      } else if (active.score <= 59 && active.score >= 20) {
+        badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
       } else {
         badgeContainer.innerHTML = '';
       }
 
-      if (active.score < 20 && active.score > 0) {
+      if (active.score <= 19 && active.score > 0) {
         keypad.classList.add('checkout-mode');
         const combos = getCheckoutCombinationsUnder20(active.score);
         combos.forEach((combo) => {
@@ -1563,19 +1605,20 @@
         keypad.appendChild(missBtn);
       } else {
         keypad.classList.remove('checkout-mode');
+        const s = active.score;
         const standardButtons = [
-          { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20' },
-          { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye' },
-          { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20' },
-          { label: 'Bull', points: 25, isHit: true, sound: 'bull' },
-          { label: 'Single-20', points: 20, isHit: true, sound: 'single20' },
-          { label: '0', points: 0, isHit: false, sound: 'miss' }
+          { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
+          { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
+          { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
+          { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
+          { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
+          { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
         ];
 
         standardButtons.forEach((item) => {
           const btn = document.createElement('button');
-          btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''}`;
-          btn.disabled = isSwitchingTurn;
+          btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
+          btn.disabled = isSwitchingTurn || item.locked;
           btn.textContent = item.label;
           btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
           keypad.appendChild(btn);
@@ -1592,9 +1635,8 @@
 
       orderedIndices.forEach((idx) => {
         const p = players[idx];
-        const pQuality = p.totalDarts > 0
-          ? Math.round((p.totalHits / p.totalDarts) * 100) + '%'
-          : '0%';
+        const pQuality = getPlayerQualityPercent(p);
+        const qualityText = pQuality !== null ? pQuality + '%' : '0%';
 
         const isCurrent = idx === currentPlayerIndex;
         const row = document.createElement('div');
@@ -1604,7 +1646,7 @@
           <span class="player-name-cell">${isCurrent ? '▶ ' : ''}${escapeHtml(p.name)}${statusTag}</span>
           <span>${p.score}</span>
           <span>${p.totalDarts}</span>
-          <span>${pQuality}</span>
+          <span>${qualityText}</span>
         `;
         listContainer.appendChild(row);
       });
