@@ -15,16 +15,17 @@
       --glass-panel: rgba(240, 246, 255, 0.25);
       --glass-header: rgba(240, 246, 255, 0.32);
       --glass-border: rgba(255, 255, 255, 0.46);
-      --btn-blue: rgba(37, 99, 235, 0.48);
-      --btn-blue-active: rgba(29, 78, 216, 0.78);
-      --btn-checkout: rgba(2, 132, 199, 0.52);
-      --btn-checkout-active: rgba(3, 105, 161, 0.82);
-      --btn-red: rgba(220, 38, 38, 0.54);
-      --btn-red-active: rgba(185, 28, 28, 0.80);
+      --btn-blue: rgba(37, 99, 235, 0.28);
+      --btn-blue-active: rgba(29, 78, 216, 0.56);
+      --btn-checkout: rgba(2, 132, 199, 0.30);
+      --btn-checkout-active: rgba(3, 105, 161, 0.58);
+      --btn-red: rgba(220, 38, 38, 0.32);
+      --btn-red-active: rgba(185, 28, 28, 0.58);
+      --wallpaper-blue: #4d6b8a;
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
-      --accent-blue: #1d4ed8;
-      --accent-blue-deep: #1e3a8a;
+      --accent-blue: #4d6b8a;
+      --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
       --square-size: min(194px, 51vw);
     }
@@ -183,7 +184,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.32);
       border: 1px solid rgba(15, 23, 42, 0.35);
       display: flex;
       align-items: center;
@@ -193,20 +194,20 @@
     }
 
     .dart-dot.filled-hit {
-      background: rgba(29, 78, 216, 0.85);
+      background: rgba(77, 107, 138, 0.68);
       color: #fff;
-      border-color: rgba(29, 78, 216, 0.98);
+      border-color: rgba(54, 79, 107, 0.9);
     }
 
     .dart-dot.filled-miss {
-      background: rgba(185, 28, 28, 0.82);
+      background: rgba(220, 38, 38, 0.52);
       color: #fff;
-      border-color: rgba(185, 28, 28, 0.95);
+      border-color: rgba(185, 28, 28, 0.8);
     }
 
     .main-score {
       font-size: 3.1rem;
-      color: var(--accent-blue);
+      color: var(--wallpaper-blue);
       line-height: 1.0;
       margin: 2px 0;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
@@ -224,15 +225,15 @@
       margin-top: 4px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(219, 234, 254, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(219, 234, 254, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       color: var(--accent-blue-deep);
       font-size: 0.76rem;
       text-shadow: var(--text-shadow-light);
     }
 
     .status-badge.redemption {
-      background: rgba(245, 158, 11, 0.40);
+      background: rgba(245, 158, 11, 0.32);
       color: #78350f;
     }
 
@@ -267,28 +268,30 @@
 
     .dart-btn {
       background: var(--btn-blue);
-      border: 1px solid rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.56);
       border-radius: 8px;
-      color: #fff;
+      color: #0f172a;
       font-size: 0.72rem;
       letter-spacing: 0.1px;
       line-height: 1.08;
       padding: 2px 3px;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       transition: transform 0.08s ease, background 0.12s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+      text-shadow: var(--text-shadow-light);
       min-height: 0;
     }
 
     .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
       background: var(--btn-blue-active);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
     }
 
     .dart-btn:disabled {
@@ -296,10 +299,10 @@
     }
 
     .dart-btn.locked-by-score {
-      background: rgba(148, 163, 184, 0.36);
+      background: rgba(148, 163, 184, 0.22);
       border-color: rgba(255, 255, 255, 0.35);
-      color: rgba(241, 245, 249, 0.68);
-      opacity: 0.52;
+      color: rgba(15, 23, 42, 0.42);
+      opacity: 0.55;
       box-shadow: none;
     }
 
@@ -311,6 +314,7 @@
 
     .dart-btn.checkout-btn:active:not(:disabled) {
       background: var(--btn-checkout-active);
+      color: #fff;
     }
 
     .dart-btn.miss-btn {
@@ -319,11 +323,12 @@
 
     .dart-btn.miss-btn:active:not(:disabled) {
       background: var(--btn-red-active);
+      color: #fff;
     }
 
     .dart-btn small {
       font-size: 0.54rem;
-      opacity: 0.95;
+      opacity: 0.92;
       margin-top: 1px;
     }
 
@@ -426,9 +431,9 @@
     }
 
     .btn-new-game {
-      background: rgba(220, 38, 38, 0.75);
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      background: rgba(220, 38, 38, 0.55);
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
     }
 
     .version-tag {
@@ -491,7 +496,7 @@
 
     .mode-btn.selected {
       border-color: var(--accent-blue);
-      background: rgba(37, 99, 235, 0.14);
+      background: rgba(77, 107, 138, 0.16);
       color: var(--accent-blue-deep);
     }
 
@@ -671,7 +676,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.70</span>
+    <span class="version-tag">Big20 &bull; v3.71</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1137,7 +1142,6 @@
       if (names.length === 0) return;
       localStorage.setItem('big20_players', JSON.stringify(names));
 
-      // Fanfare + kurzes haptisches Feedback beim Spielstart
       feedbackForThrow('triple20');
 
       players = names.map((name, idx) => ({
@@ -1326,7 +1330,7 @@
         renderAll();
 
         const nextP = players[currentPlayerIndex];
-        speakGerman(`Nachwurf für ${nextP.name}. Dein Restwert beträgt ${nextP.score} Punkte`, () => {
+        speakGerman(`${nextP.name} ist dran. Der Restwert beträgt ${nextP.score}.`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1359,7 +1363,7 @@
       renderAll();
 
       const nextPlayer = players[currentPlayerIndex];
-      speakGerman(`${nextPlayer.name} ist dran. Dein Restwert beträgt ${nextPlayer.score} Punkte`, () => {
+      speakGerman(`${nextPlayer.name} ist dran. Der Restwert beträgt ${nextPlayer.score}.`, () => {
         isSwitchingTurn = false;
         renderAll();
       });
@@ -1374,7 +1378,7 @@
         renderAll();
 
         const nextP = players[currentPlayerIndex];
-        speakGerman(`Nachwurf für ${nextP.name}. Dein Restwert beträgt ${nextP.score} Punkte`, () => {
+        speakGerman(`${nextP.name} ist dran. Der Restwert beträgt ${nextP.score}.`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1431,7 +1435,6 @@
       const quality = getPlayerQualityPercent(winner) ?? 0;
       const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
 
-      // Alle herausfiltern, die den Platz gewonnen haben ODER bereits ihren Nachwurf hatten
       const remainingPlayers = activePoolIndices.filter(
         (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
       );
@@ -1490,7 +1493,7 @@
         renderAll();
 
         const starter = players[currentPlayerIndex];
-        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran. Dein Restwert beträgt ${starter.score} Punkte`, () => {
+        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran. Der Restwert beträgt ${starter.score}.`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
