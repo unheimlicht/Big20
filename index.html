@@ -25,7 +25,7 @@
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.78);
       --accent-green: #148a3c;
       --accent-red: #c92a2a;
-      --square-size: min(258px, 68vw);
+      --square-size: min(194px, 51vw);
     }
 
     * {
@@ -235,7 +235,7 @@
       color: #78350f;
     }
 
-    /* Echtes Quadrat (Höhe = Breite) exakt auf Bildmitte (50% / 50%) */
+    /* Quadratisches Tastenfeld (~3x3 cm, ca. 25% kleiner) exakt auf Bildmitte (50% / 50%) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -253,7 +253,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
       width: 100%;
       height: 100%;
     }
@@ -267,12 +267,12 @@
     .dart-btn {
       background: var(--btn-green);
       border: 1px solid rgba(255, 255, 255, 0.58);
-      border-radius: 9px;
+      border-radius: 8px;
       color: #fff;
-      font-size: 0.86rem;
-      letter-spacing: 0.2px;
-      line-height: 1.1;
-      padding: 3px 4px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1px;
+      line-height: 1.08;
+      padding: 2px 3px;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       transition: transform 0.08s ease, background 0.12s ease;
@@ -297,8 +297,8 @@
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.82rem;
-      padding: 6px 4px;
+      font-size: 0.7rem;
+      padding: 5px 4px;
     }
 
     .dart-btn.checkout-btn:active {
@@ -314,9 +314,9 @@
     }
 
     .dart-btn small {
-      font-size: 0.62rem;
+      font-size: 0.54rem;
       opacity: 0.95;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     /* Player Queue (unten) */
@@ -659,7 +659,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.53</span>
+    <span class="version-tag">Big20 &bull; v3.60</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -685,10 +685,11 @@
     </div>
   </div>
 
-  <!-- Weiteren Platz ausspielen? Modal (ab 3 Spielern) -->
+  <!-- Siegertabelle & Weiteren Platz ausspielen? Modal -->
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
+      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#1e293b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:10px;"></div>
       <p id="nextRankText" style="font-size: 0.9rem; color: #334155; margin: 0 0 8px; line-height: 1.45;"></p>
       <div class="choice-row">
         <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
@@ -732,6 +733,14 @@
     let historyStack = [];
     let isSwitchingTurn = false;
 
+    // redemptionState:
+    // {
+    //   candidatePlayerIndex,
+    //   targetDartsCount,
+    //   remainingPoolIndices,
+    //   completedRedemptionIndices, // Spieler, die ihren Nachwurf bereits hatten
+    //   pendingRank
+    // }
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
@@ -873,7 +882,7 @@
           if (onDone) onDone();
         };
 
-        const fallbackTimer = setTimeout(finishOnce, 3200);
+        const fallbackTimer = setTimeout(finishOnce, 3800);
         utterance.onend = finishOnce;
         utterance.onerror = finishOnce;
 
@@ -1202,7 +1211,7 @@
         renderAll();
 
         speakGerman(`${player.name} hat 0 Punkte`, () => {
-          finishTurnAfterAnnouncement();
+          finishTurnAfterAnnouncement(0);
         });
         return;
       }
@@ -1233,7 +1242,7 @@
         isSwitchingTurn = true;
         renderAll();
         speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
-          finishTurnAfterAnnouncement();
+          finishTurnAfterAnnouncement(turnPointsTotal);
         });
       } else {
         renderAll();
@@ -1243,6 +1252,9 @@
     function handlePlayerZeroScore(player) {
       if (redemptionState) {
         const candidate = players[redemptionState.candidatePlayerIndex];
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
         if (player.totalDarts <= candidate.totalDarts) {
           redemptionState.candidatePlayerIndex = currentPlayerIndex;
           redemptionState.targetDartsCount = player.totalDarts;
@@ -1262,6 +1274,7 @@
           candidatePlayerIndex: currentPlayerIndex,
           targetDartsCount: player.totalDarts,
           remainingPoolIndices: playersWhoCanEqualize,
+          completedRedemptionIndices: [],
           pendingRank: currentRankToAssign
         };
         const nextIdx = redemptionState.remainingPoolIndices.shift();
@@ -1270,17 +1283,21 @@
         turnStartScore = players[currentPlayerIndex].score;
         renderAll();
 
-        speakGerman(`Nachwurf für ${players[currentPlayerIndex].name}`, () => {
+        const nextP = players[currentPlayerIndex];
+        speakGerman(`Nachwurf für ${nextP.name}. Dein Restwert beträgt ${nextP.score} Punkte`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
       } else {
-        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign);
+        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
       }
     }
 
     function finishTurnAfterAnnouncement() {
       if (redemptionState) {
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
         advanceRedemptionQueue();
         return;
       }
@@ -1300,7 +1317,7 @@
       renderAll();
 
       const nextPlayer = players[currentPlayerIndex];
-      speakGerman(`${nextPlayer.name} ist dran`, () => {
+      speakGerman(`${nextPlayer.name} ist dran. Dein Restwert beträgt ${nextPlayer.score} Punkte`, () => {
         isSwitchingTurn = false;
         renderAll();
       });
@@ -1314,15 +1331,17 @@
         turnStartScore = players[currentPlayerIndex].score;
         renderAll();
 
-        speakGerman(`Nachwurf für ${players[currentPlayerIndex].name}`, () => {
+        const nextP = players[currentPlayerIndex];
+        speakGerman(`Nachwurf für ${nextP.name}. Dein Restwert beträgt ${nextP.score} Punkte`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
       } else {
         const winnerIdx = redemptionState.candidatePlayerIndex;
         const rankAssigned = redemptionState.pendingRank;
+        const finishedRedemptionList = redemptionState.completedRedemptionIndices || [];
         redemptionState = null;
-        finalizeRankAssignment(winnerIdx, rankAssigned);
+        finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
       }
     }
 
@@ -1343,7 +1362,23 @@
       activePoolIndices = [];
     }
 
-    function finalizeRankAssignment(playerIdx, rankAssigned) {
+    function buildStandingsHtml() {
+      return [...players]
+        .sort((a, b) => {
+          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
+          if (a.rank !== null) return -1;
+          if (b.rank !== null) return 1;
+          return a.score - b.score;
+        })
+        .map((p) => {
+          const q = p.totalDarts > 0 ? Math.round((p.totalHits / p.totalDarts) * 100) : 0;
+          const rankLabel = p.rank ? `Platz ${p.rank}` : `Rest ${p.score}`;
+          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${p.totalDarts}W, ${q}%)</div>`;
+        })
+        .join('');
+    }
+
+    function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
       const winner = players[playerIdx];
       winner.rank = rankAssigned;
       recordHighscore(winner, rankAssigned);
@@ -1354,7 +1389,10 @@
 
       const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
 
-      const remainingPlayers = activePoolIndices.filter((idx) => idx !== playerIdx);
+      // Alle herausfiltern, die den Platz gewonnen haben ODER bereits ihren Nachwurf hatten
+      const remainingPlayers = activePoolIndices.filter(
+        (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
+      );
       activePoolIndices = remainingPlayers;
 
       const nextRank = rankAssigned + 1;
@@ -1371,9 +1409,9 @@
         const askText = `${announcement}. Soll Platz ${nextRank} ausgespielt werden?`;
         speakGerman(askText, () => {
           isSwitchingTurn = false;
-          document.getElementById('nextRankTitle').textContent = `Platz ${rankAssigned} vergeben!`;
+          document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
+          document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
           document.getElementById('nextRankText').innerHTML = `
-            <strong>${escapeHtml(winner.name)}</strong> belegt Platz ${rankAssigned} (${winner.totalDarts} Würfe, ${quality}% Quote).<br><br>
             Soll <strong>Platz ${nextRank}</strong> ausgespielt werden?
           `;
           document.getElementById('nextRankModal').classList.remove('hidden');
@@ -1381,8 +1419,10 @@
       } else {
         if (remainingPlayers.length === 1) {
           const lastIdx = remainingPlayers[0];
-          players[lastIdx].rank = nextRank;
-          recordHighscore(players[lastIdx], nextRank);
+          if (players[lastIdx].rank === null) {
+            players[lastIdx].rank = nextRank;
+            recordHighscore(players[lastIdx], nextRank);
+          }
         } else if (remainingPlayers.length >= 2 && !hasOpenPointsToPlay) {
           autoAssignRemainingZeroPlayers(nextRank, remainingPlayers);
         }
@@ -1408,7 +1448,7 @@
         renderAll();
 
         const starter = players[currentPlayerIndex];
-        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran`, () => {
+        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran. Dein Restwert beträgt ${starter.score} Punkte`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1418,26 +1458,12 @@
     }
 
     function showFinalWinnerModal(winner, quality) {
-      const standingsHtml = [...players]
-        .sort((a, b) => {
-          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
-          if (a.rank !== null) return -1;
-          if (b.rank !== null) return 1;
-          return a.score - b.score;
-        })
-        .map((p) => {
-          const q = p.totalDarts > 0 ? Math.round((p.totalHits / p.totalDarts) * 100) : 0;
-          const rankLabel = p.rank ? `Platz ${p.rank}` : `Rest ${p.score}`;
-          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${p.totalDarts}W, ${q}%)</div>`;
-        })
-        .join('');
-
       document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
       document.getElementById('winnerSummary').innerHTML = `
         <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${winner.totalDarts}</strong> Würfen.<br>
         Trefferquote: <strong>${quality}%</strong>
         <hr style="border:none; border-top:1px solid #e2e8f0; margin:10px 0;">
-        <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${standingsHtml}</div>
+        <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
       `;
       document.getElementById('winnerModal').classList.remove('hidden');
     }
