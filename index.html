@@ -24,10 +24,14 @@
       --wallpaper-blue: #4d6b8a;
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
+      --btn-text-halo:
+        0 0 4px rgba(255, 255, 255, 0.98),
+        0 0 9px rgba(255, 255, 255, 0.92),
+        0 1px 2px rgba(255, 255, 255, 0.95);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
-      --square-size: min(194px, 51vw);
+      --square-size: min(165px, 43vw);
     }
 
     * {
@@ -237,7 +241,7 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld (~3x3 cm) exakt auf Bildmitte (50% / 50%) */
+    /* Quadratisches Tastenfeld (nochmals ~15% kleiner) exakt auf Bildmitte (50% / 50%) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -255,7 +259,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
       width: 100%;
       height: 100%;
     }
@@ -268,12 +272,12 @@
 
     .dart-btn {
       background: var(--btn-blue);
-      border: 1px solid rgba(255, 255, 255, 0.56);
-      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: 7px;
       color: #0f172a;
-      font-size: 0.72rem;
-      letter-spacing: 0.1px;
-      line-height: 1.08;
+      font-size: 0.78rem;
+      letter-spacing: 0.05px;
+      line-height: 1.05;
       padding: 2px 3px;
       cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -283,15 +287,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      text-shadow: var(--text-shadow-light);
+      text-shadow: var(--btn-text-halo);
       min-height: 0;
     }
 
     .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
       background: var(--btn-blue-active);
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
     }
 
     .dart-btn:disabled {
@@ -308,28 +310,55 @@
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.7rem;
-      padding: 5px 4px;
+      font-size: 0.76rem;
+      padding: 4px 3px;
     }
 
     .dart-btn.checkout-btn:active:not(:disabled) {
       background: var(--btn-checkout-active);
-      color: #fff;
     }
 
     .dart-btn.miss-btn {
       background: var(--btn-red);
+      font-size: 0.92rem;
     }
 
     .dart-btn.miss-btn:active:not(:disabled) {
       background: var(--btn-red-active);
-      color: #fff;
     }
 
-    .dart-btn small {
-      font-size: 0.54rem;
-      opacity: 0.92;
+    .btn-two-line {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.04;
+      max-width: 100%;
+    }
+
+    .btn-line-top {
+      display: block;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .btn-line-bottom {
+      display: block;
+      font-size: 0.84rem;
+      white-space: nowrap;
       margin-top: 1px;
+    }
+
+    .btn-line-bottom.stretch-num {
+      display: inline-block;
+      transform: scaleX(1.65);
+      transform-origin: center;
+    }
+
+    .btn-line-bottom.stretch-word {
+      display: inline-block;
+      transform: scaleX(1.35);
+      transform-origin: center;
     }
 
     /* Player Queue (unten) */
@@ -676,7 +705,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.71</span>
+    <span class="version-tag">Big20 &bull; v3.72</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -754,6 +783,21 @@
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
+
+    // --- Beschriftungs-Helfer für zweizeilige Schaltflächen ---
+    function formatButtonLabelHtml(label) {
+      if (label === 'Bulls Eye') {
+        return `<span class="btn-two-line"><span class="btn-line-top">Bulls</span><span class="btn-line-bottom stretch-word">Eye</span></span>`;
+      }
+      const match = label.match(/^(Triple|Doppel|Single)-(\d+)$/);
+      if (match) {
+        const word = match[1];
+        const num = match[2];
+        const scaleClass = num.length === 1 ? 'stretch-num' : 'stretch-word';
+        return `<span class="btn-two-line"><span class="btn-line-top">${word}</span><span class="btn-line-bottom ${scaleClass}">${num}</span></span>`;
+      }
+      return `<span>${escapeHtml(label)}</span>`;
+    }
 
     // --- Quotenberechnung relativ zu Triple-20 (60 Punkte = 100%) ---
     function getDartRelativeQuality(points) {
@@ -1056,7 +1100,6 @@
 
       combos.push({
         label: `${target}`,
-        sub: '1 Pfeil • Finish',
         points: target,
         dartsUsed: 1,
         sound: 'single20'
@@ -1066,7 +1109,6 @@
         const half = target / 2;
         combos.push({
           label: `Doppel-${half}`,
-          sub: '1 Pfeil • Finish',
           points: target,
           dartsUsed: 1,
           sound: 'double20'
@@ -1077,7 +1119,6 @@
         const third = target / 3;
         combos.push({
           label: `Triple-${third}`,
-          sub: '1 Pfeil • Finish',
           points: target,
           dartsUsed: 1,
           sound: 'triple20'
@@ -1592,10 +1633,7 @@
           const btn = document.createElement('button');
           btn.className = 'dart-btn checkout-btn';
           btn.disabled = isSwitchingTurn;
-          btn.innerHTML = `
-            <span>${combo.label}</span>
-            <small>${combo.sub}</small>
-          `;
+          btn.innerHTML = formatButtonLabelHtml(combo.label);
           btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
           keypad.appendChild(btn);
         });
@@ -1603,7 +1641,7 @@
         const missBtn = document.createElement('button');
         missBtn.className = 'dart-btn miss-btn';
         missBtn.disabled = isSwitchingTurn;
-        missBtn.innerHTML = `<span>0</span><small>Fehlwurf</small>`;
+        missBtn.innerHTML = `<span>0</span>`;
         missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
         keypad.appendChild(missBtn);
       } else {
@@ -1622,7 +1660,7 @@
           const btn = document.createElement('button');
           btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
           btn.disabled = isSwitchingTurn || item.locked;
-          btn.textContent = item.label;
+          btn.innerHTML = formatButtonLabelHtml(item.label);
           btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
           keypad.appendChild(btn);
         });
