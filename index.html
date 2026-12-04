@@ -34,6 +34,12 @@
       --accent-red: #c92a2a;
       --square-size: min(165px, 43vw);
       --classic-square-size: min(296px, 84vw);
+      --parallax-x: 0px;
+      --parallax-y: 0px;
+      --tilt-rx: 0deg;
+      --tilt-ry: 0deg;
+      --shadow-dx: 0px;
+      --shadow-dy: 16px;
     }
 
     * {
@@ -53,12 +59,25 @@
     }
 
     body {
+      position: relative;
       display: flex;
       flex-direction: column;
+      background-color: #d8dee6;
+    }
+
+    /* 3D-Parallax Hintergrundebene */
+    .parallax-bg {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
       background-image: var(--bg-image);
       background-size: cover;
       background-position: 50% 50%;
       background-repeat: no-repeat;
+      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.08);
+      transition: transform 0.14s ease-out;
+      pointer-events: none;
+      will-change: transform;
     }
 
     button, input {
@@ -68,6 +87,7 @@
 
     /* Header */
     header {
+      position: relative;
       background: var(--glass-header);
       padding: 8px 12px;
       display: flex;
@@ -163,6 +183,7 @@
     /* Main Bereich */
     main {
       position: relative;
+      z-index: 4;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -264,23 +285,35 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) */
+    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) mit 3D-Neigung */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
+      transform:
+        translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
+        perspective(700px)
+        rotateX(var(--tilt-rx))
+        rotateY(var(--tilt-ry));
       z-index: 6;
       width: var(--square-size);
       height: var(--square-size);
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: opacity 0.22s ease, transform 0.14s ease-out;
+      will-change: transform, opacity;
     }
 
     .keypad-wrapper.classic-mode {
       width: var(--classic-square-size);
       height: var(--classic-square-size);
+    }
+
+    /* Während der Punkteansage / des Spielerwechsels Tasten kurz ausblenden */
+    .keypad-wrapper.speaking-hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .keypad-grid {
@@ -314,7 +347,7 @@
       line-height: 1.05;
       padding: 2px 3px;
       cursor: pointer;
-      box-shadow: var(--btn-drop-shadow);
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
       transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
       display: flex;
       flex-direction: column;
@@ -763,6 +796,8 @@
 </head>
 <body>
 
+  <div class="parallax-bg" id="parallaxBg"></div>
+
   <header>
     <div class="header-title-group">
       <button class="title-trigger" type="button" onclick="openRulesModal()" title="Spielregeln anzeigen">
@@ -813,7 +848,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.90</span>
+    <span class="version-tag">Big20 &bull; v4.00</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -891,6 +926,72 @@
   </div>
 
   <script>
+    // --- 3D-Parallaxe & Neigungs-Effekt ---
+    let baseBeta = null;
+    let baseGamma = null;
+    let parallaxActive = false;
+
+    function applyParallaxValues(normX, normY) {
+      // normX, normY im Bereich -1 .. +1
+      const maxShift = 18;
+      const bgX = (-normX * maxShift).toFixed(2);
+      const bgY = (-normY * maxShift).toFixed(2);
+      const tiltRy = (normX * 7).toFixed(2);
+      const tiltRx = (-normY * 7).toFixed(2);
+      const shadowDx = (-normX * 14).toFixed(2);
+      const shadowDy = (16 - normY * 10).toFixed(2);
+
+      const root = document.documentElement.style;
+      root.setProperty('--parallax-x', `${bgX}px`);
+      root.setProperty('--parallax-y', `${bgY}px`);
+      root.setProperty('--tilt-rx', `${tiltRx}deg`);
+      root.setProperty('--tilt-ry', `${tiltRy}deg`);
+      root.setProperty('--shadow-dx', `${shadowDx}px`);
+      root.setProperty('--shadow-dy', `${shadowDy}px`);
+    }
+
+    function handleDeviceOrientation(event) {
+      if (event.gamma === null || event.beta === null) return;
+      if (baseGamma === null) {
+        baseGamma = event.gamma;
+        baseBeta = event.beta;
+      }
+
+      const dGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
+      const dBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
+
+      // Sanfte Nachführung der Ruheposition, damit Haltewinkel-Wechsel angenehm bleiben
+      baseGamma += (event.gamma - baseGamma) * 0.015;
+      baseBeta += (event.beta - baseBeta) * 0.015;
+
+      applyParallaxValues(dGamma / 25, dBeta / 25);
+    }
+
+    function initParallaxSensors() {
+      if (parallaxActive) return;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then((state) => {
+            if (state === 'granted') {
+              window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+              parallaxActive = true;
+            }
+          })
+          .catch(() => {});
+      } else if ('DeviceOrientationEvent' in window) {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+        parallaxActive = true;
+      }
+    }
+
+    // Desktop-Fallback über Mausbewegung
+    window.addEventListener('mousemove', (e) => {
+      if (parallaxActive && baseGamma !== null) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      applyParallaxValues(nx * 0.65, ny * 0.65);
+    }, { passive: true });
+
     // --- Spielzustand ---
     const MAX_DART_POINTS = 60; // Triple-20 = 100%
     let selectedVariant = 'big20'; // 'big20' | 'classic'
@@ -1016,7 +1117,7 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.006);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
@@ -1027,7 +1128,6 @@
     }
 
     function playBrassFanfare(ctx) {
-      // Strahlen-Fanfare mit warmem Oberton-Glanz (G4 -> C5 -> E5 -> G5 -> C6)
       const notes = [
         { freq: 392.00, start: 0.00, dur: 0.14, gain: 0.16 },
         { freq: 523.25, start: 0.11, dur: 0.14, gain: 0.17 },
@@ -1041,53 +1141,23 @@
       });
     }
 
-    function playGlassCrashSound(ctx) {
-      // Klapperndes / zerspringendes Geschirr: hochfrequentes Rauschen + klirrende Splitter-Impulse
-      const duration = 0.48;
-      const sampleRate = ctx.sampleRate;
-      const frameCount = Math.floor(sampleRate * duration);
-      const buffer = ctx.createBuffer(1, frameCount, sampleRate);
-      const data = buffer.getChannelData(0);
-
-      for (let i = 0; i < frameCount; i++) {
-        const t = i / sampleRate;
-        const rattleEnv = Math.exp(-t * 7.5) * (0.65 + 0.35 * Math.sin(t * 145));
-        data[i] = (Math.random() * 2 - 1) * rattleEnv;
-      }
-
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = buffer;
-
-      const bandpass = ctx.createBiquadFilter();
-      bandpass.type = 'bandpass';
-      bandpass.frequency.setValueAtTime(3400, ctx.currentTime);
-      bandpass.Q.setValueAtTime(1.8, ctx.currentTime);
-
-      const highpass = ctx.createBiquadFilter();
-      highpass.type = 'highpass';
-      highpass.frequency.setValueAtTime(1600, ctx.currentTime);
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.34, ctx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-
-      noiseSource.connect(bandpass);
-      bandpass.connect(highpass);
-      highpass.connect(masterGain);
-      masterGain.connect(ctx.destination);
-      noiseSource.start(ctx.currentTime);
-      noiseSource.stop(ctx.currentTime + duration + 0.02);
-
-      // Einzelne klirrende Porzellan-/Glas-Töne
-      const shards = [
-        { freq: 2480, t: 0.02, dur: 0.08, g: 0.14 },
-        { freq: 3320, t: 0.08, dur: 0.09, g: 0.13 },
-        { freq: 4180, t: 0.15, dur: 0.07, g: 0.12 },
-        { freq: 2890, t: 0.23, dur: 0.10, g: 0.11 },
-        { freq: 3760, t: 0.31, dur: 0.08, g: 0.09 }
+    function playCeramicClatterSound(ctx) {
+      // Authentischeres Porzellan-/Tellerklirren durch inharmonische Keramik-Moden & kurze Anschläge
+      const strikes = [
+        { t: 0.00, base: 2350, partials: [1.0, 1.58, 2.24, 2.91], dur: 0.13, gain: 0.13 },
+        { t: 0.055, base: 2920, partials: [1.0, 1.49, 2.13, 2.78], dur: 0.11, gain: 0.12 },
+        { t: 0.125, base: 2140, partials: [1.0, 1.63, 2.31, 3.05], dur: 0.15, gain: 0.11 },
+        { t: 0.205, base: 3480, partials: [1.0, 1.44, 2.08], dur: 0.09, gain: 0.09 },
+        { t: 0.275, base: 2680, partials: [1.0, 1.56, 2.19], dur: 0.12, gain: 0.07 }
       ];
-      shards.forEach((s) => {
-        playTone(ctx, s.freq, s.t, s.dur, 'sine', s.g);
+
+      strikes.forEach((hit) => {
+        hit.partials.forEach((ratio, idx) => {
+          const freq = hit.base * ratio;
+          const pGain = hit.gain / (idx + 1);
+          const pDur = hit.dur * (1 - idx * 0.14);
+          playTone(ctx, freq, hit.t, Math.max(0.04, pDur), 'sine', pGain);
+        });
       });
     }
 
@@ -1112,7 +1182,7 @@
           case 'miss':
           case 'bust':
           default:
-            playGlassCrashSound(ctx);
+            playCeramicClatterSound(ctx);
             break;
         }
       } catch (e) {}
@@ -1417,6 +1487,7 @@
       if (names.length === 0) return;
       localStorage.setItem('big20_players', JSON.stringify(names));
 
+      initParallaxSensors();
       feedbackForThrow('triple20');
 
       players = names.map((name, idx) => ({
@@ -1768,6 +1839,7 @@
         const askText = `${announcement}. Soll Platz ${nextRank} ausgespielt werden?`;
         speakGerman(askText, () => {
           isSwitchingTurn = false;
+          renderAll();
           document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
           document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
           document.getElementById('nextRankText').innerHTML = `
@@ -1788,6 +1860,7 @@
 
         speakGerman(announcement, () => {
           isSwitchingTurn = false;
+          renderAll();
           showFinalWinnerModal(winner, quality);
         });
       }
@@ -1849,7 +1922,6 @@
       const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
       badgeContainer.innerHTML = `<span class="status-badge">Klassik-Dart${modText}${subHint}</span>`;
 
-      // Wenn bei Rest < 20 Doppel oder Triple aktiv ist: nur Zahlen anzeigen, die kein Überwerfen ergeben
       const showOnlyValidMultNumbers = isUnder20 && activeMultiplier !== null;
 
       for (let num = 1; num <= 20; num++) {
@@ -1879,7 +1951,6 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
-      // Doppel-Taste: im Rest < 20 nur aktiv, wenn mindestens ein Doppel (2..18) <= activeScore passt
       const canUseDouble = !isSwitchingTurn && !isTripleSelected && (!isUnder20 || activeScore >= 2);
       const doubleBtn = document.createElement('button');
       doubleBtn.className = `dart-btn mod-btn ${isDoubleSelected ? 'selected-mod' : ''} ${!canUseDouble ? 'locked-by-score' : ''}`;
@@ -1888,7 +1959,6 @@
       doubleBtn.onclick = () => toggleClassicMultiplier('double');
       keypad.appendChild(doubleBtn);
 
-      // Triple-Taste: im Rest < 20 nur aktiv, wenn mindestens ein Triple (3..18) <= activeScore passt
       const canUseTriple = !isSwitchingTurn && !isDoubleSelected && (!isUnder20 || activeScore >= 3);
       const tripleBtn = document.createElement('button');
       tripleBtn.className = `dart-btn mod-btn ${isTripleSelected ? 'selected-mod' : ''} ${!canUseTriple ? 'locked-by-score' : ''}`;
@@ -1897,7 +1967,6 @@
       tripleBtn.onclick = () => toggleClassicMultiplier('triple');
       keypad.appendChild(tripleBtn);
 
-      // Bull (25 Punkte): bei Rest < 20 immer Überwurf -> ausgegraut
       const bullLocked = anyMultSelected || activeScore < 25;
       const bullBtn = document.createElement('button');
       bullBtn.className = `dart-btn mod-btn ${bullLocked ? 'locked-by-score' : ''}`;
@@ -1906,7 +1975,6 @@
       bullBtn.onclick = () => handleThrow('Bull', 25, true, 1, 'bull');
       keypad.appendChild(bullBtn);
 
-      // Bulls Eye (50 Punkte): bei Rest < 20 immer Überwurf -> ausgegraut
       const bullseyeLocked = anyMultSelected || activeScore < 50;
       const bullseyeBtn = document.createElement('button');
       bullseyeBtn.className = `dart-btn mod-btn ${bullseyeLocked ? 'locked-by-score' : ''}`;
@@ -1915,7 +1983,6 @@
       bullseyeBtn.onclick = () => handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
       keypad.appendChild(bullseyeBtn);
 
-      // 0 (Fehlwurf)
       const missLocked = anyMultSelected;
       const missBtn = document.createElement('button');
       missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
@@ -1974,6 +2041,10 @@
       const wrapper = document.getElementById('keypadWrapper');
       const keypad = document.getElementById('keypadGrid');
       const badgeContainer = document.getElementById('badgeContainer');
+
+      // Während der Sprachausgabe nach dem 3. Wurf alle Tasten ausblenden
+      wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
+
       keypad.innerHTML = '';
 
       if (selectedVariant === 'classic') {
