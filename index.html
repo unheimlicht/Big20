@@ -310,7 +310,6 @@
       height: var(--classic-square-size);
     }
 
-    /* Während der Punkteansage / des Spielerwechsels Tasten kurz ausblenden */
     .keypad-wrapper.speaking-hidden {
       opacity: 0;
       pointer-events: none;
@@ -637,6 +636,55 @@
       color: #0f172a;
     }
 
+    .record-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(2, 132, 199, 0.22));
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      color: var(--accent-blue-deep);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .hs-compare-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    .hs-compare-title {
+      font-size: 0.78rem;
+      color: var(--accent-blue-deep);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hs-compare-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .hs-compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .hs-compare-row.highlight-you {
+      background: rgba(37, 99, 235, 0.14);
+      border-radius: 5px;
+      padding: 2px 5px;
+      color: var(--accent-blue-deep);
+    }
+
     .game-variant-selector {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -848,7 +896,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.00</span>
+    <span class="version-tag">Big20 &bull; v4.10</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -908,6 +956,7 @@
     <div class="modal-box" style="text-align: center;">
       <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
       <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
+      <div id="winnerRecordBanner"></div>
       <div id="winnerSummary" style="font-size: 0.9rem; color: #334155; margin-bottom: 14px; line-height: 1.55;"></div>
       <button class="start-btn" onclick="openSetupModal()">Neues Spiel starten</button>
     </div>
@@ -932,7 +981,6 @@
     let parallaxActive = false;
 
     function applyParallaxValues(normX, normY) {
-      // normX, normY im Bereich -1 .. +1
       const maxShift = 18;
       const bgX = (-normX * maxShift).toFixed(2);
       const bgY = (-normY * maxShift).toFixed(2);
@@ -960,7 +1008,6 @@
       const dGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
       const dBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
 
-      // Sanfte Nachführung der Ruheposition, damit Haltewinkel-Wechsel angenehm bleiben
       baseGamma += (event.gamma - baseGamma) * 0.015;
       baseBeta += (event.beta - baseBeta) * 0.015;
 
@@ -984,7 +1031,6 @@
       }
     }
 
-    // Desktop-Fallback über Mausbewegung
     window.addEventListener('mousemove', (e) => {
       if (parallaxActive && baseGamma !== null) return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -1096,7 +1142,7 @@
       }
     }
 
-    // --- Sound-Engine (Web Audio API) ---
+    // --- Neues mathematisch & qualitätsbasiertes Sound-System ---
     function ensureAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
@@ -1109,7 +1155,7 @@
       return audioCtx;
     }
 
-    function playTone(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.22) {
+    function playSynthVoice(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.2) {
       const now = ctx.currentTime + startOffset;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1117,74 +1163,85 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + 0.006);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(now + duration + 0.03);
     }
 
-    function playBrassFanfare(ctx) {
-      const notes = [
-        { freq: 392.00, start: 0.00, dur: 0.14, gain: 0.16 },
-        { freq: 523.25, start: 0.11, dur: 0.14, gain: 0.17 },
-        { freq: 659.25, start: 0.22, dur: 0.15, gain: 0.18 },
-        { freq: 783.99, start: 0.34, dur: 0.18, gain: 0.19 },
-        { freq: 1046.50, start: 0.50, dur: 0.55, gain: 0.22 }
-      ];
-      notes.forEach((n) => {
-        playTone(ctx, n.freq, n.start, n.dur, 'triangle', n.gain);
-        playTone(ctx, n.freq * 2, n.start, n.dur * 0.85, 'sine', n.gain * 0.28);
-      });
-    }
-
-    function playCeramicClatterSound(ctx) {
-      // Authentischeres Porzellan-/Tellerklirren durch inharmonische Keramik-Moden & kurze Anschläge
-      const strikes = [
-        { t: 0.00, base: 2350, partials: [1.0, 1.58, 2.24, 2.91], dur: 0.13, gain: 0.13 },
-        { t: 0.055, base: 2920, partials: [1.0, 1.49, 2.13, 2.78], dur: 0.11, gain: 0.12 },
-        { t: 0.125, base: 2140, partials: [1.0, 1.63, 2.31, 3.05], dur: 0.15, gain: 0.11 },
-        { t: 0.205, base: 3480, partials: [1.0, 1.44, 2.08], dur: 0.09, gain: 0.09 },
-        { t: 0.275, base: 2680, partials: [1.0, 1.56, 2.19], dur: 0.12, gain: 0.07 }
-      ];
-
-      strikes.forEach((hit) => {
-        hit.partials.forEach((ratio, idx) => {
-          const freq = hit.base * ratio;
-          const pGain = hit.gain / (idx + 1);
-          const pDur = hit.dur * (1 - idx * 0.14);
-          playTone(ctx, freq, hit.t, Math.max(0.04, pDur), 'sine', pGain);
-        });
-      });
-    }
-
-    function playSoundForThrow(soundType) {
+    /**
+     * Wählt den Klang rein anhand der Mathematik und Wurfqualität:
+     * - qualityRatio = points / 60 (0.0 bis 1.0, bezogen auf Triple-20 = 100 %)
+     * - isCheckout = true, wenn der Wurf den Restwert auf 0 bringt
+     * - isBustOrZero = true bei 0 Punkten oder Überwurf
+     */
+    function playMathematicalSound({ points = 0, isCheckout = false, isBustOrZero = false, isGameStart = false }) {
       try {
         const ctx = ensureAudioContext();
         if (!ctx) return;
 
-        switch (soundType) {
-          case 'single20':
-            playTone(ctx, 220, 0, 0.34, 'triangle', 0.26);
-            playTone(ctx, 440, 0, 0.16, 'sine', 0.08);
-            break;
-
-          case 'double20':
-          case 'bull':
-          case 'triple20':
-          case 'bullseye':
-            playBrassFanfare(ctx);
-            break;
-
-          case 'miss':
-          case 'bust':
-          default:
-            playCeramicClatterSound(ctx);
-            break;
+        if (isGameStart) {
+          // Aufsteigende Grundton-Quinte (C4 -> G4 -> C5) als mathematischer Startakkord
+          playSynthVoice(ctx, 261.63, 0.00, 0.16, 'triangle', 0.18);
+          playSynthVoice(ctx, 392.00, 0.09, 0.18, 'triangle', 0.19);
+          playSynthVoice(ctx, 523.25, 0.18, 0.34, 'sine', 0.22);
+          return;
         }
+
+        if (isBustOrZero || points <= 0) {
+          // 0 / Überworfen: dissonante verminderte Quinte (C3 -> Gb2) ohne Rauschen
+          playSynthVoice(ctx, 130.81, 0.00, 0.24, 'sawtooth', 0.13);
+          playSynthVoice(ctx, 92.50, 0.08, 0.32, 'triangle', 0.17);
+          return;
+        }
+
+        if (isCheckout) {
+          // Exaktes Finish auf 0: reiner Dur-Auflösungsakkord (C5 - E5 - G5 - C6)
+          const finishChord = [523.25, 659.25, 783.99, 1046.50];
+          finishChord.forEach((f, idx) => {
+            playSynthVoice(ctx, f, idx * 0.07, 0.42 - idx * 0.04, 'sine', 0.18);
+          });
+          return;
+        }
+
+        // Qualitätsverhältnis q in [0..1] (60 Punkte = 1.0 = 100 %)
+        const q = Math.max(0.01, Math.min(1, points / MAX_DART_POINTS));
+        // Grundfrequenz steigt proportional mit der Qualität q (220 Hz bei Minimum -> 660 Hz bei 100 %)
+        const rootFreq = 220 * Math.pow(3, q);
+
+        if (q >= 0.75) {
+          // Hohe Quote (>= 75 %, z. B. Triple-20 = 100 %, Bulls Eye = 83 %):
+          // Strahlender Dreiklang (Grundton + große Terz + reine Quinte)
+          playSynthVoice(ctx, rootFreq, 0.00, 0.32, 'sine', 0.20);
+          playSynthVoice(ctx, rootFreq * 1.25, 0.03, 0.30, 'triangle', 0.15);
+          playSynthVoice(ctx, rootFreq * 1.5, 0.06, 0.36, 'sine', 0.16);
+        } else if (q >= 0.40) {
+          // Mittlere Quote (40–74 %, z. B. Doppel-20 = 67 %, Bull = 42 %):
+          // Harmonisches Intervall (Grundton + reine Quinte)
+          playSynthVoice(ctx, rootFreq, 0.00, 0.28, 'triangle', 0.19);
+          playSynthVoice(ctx, rootFreq * 1.5, 0.05, 0.26, 'sine', 0.14);
+        } else {
+          // Niedrigere Quote (< 40 %, z. B. Single-20 = 33 % oder kleine Zahlen):
+          // Klarer einzelner Ton, dessen Höhe direkt proportional zur Punktzahl ist
+          playSynthVoice(ctx, rootFreq, 0.00, 0.24, 'triangle', 0.21);
+        }
+      } catch (e) {}
+    }
+
+    function playNewHighscoreSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        // Festliches Rekord-Arpeggio (C5 - E5 - G5 - B5 - C6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
+        notes.forEach((freq, i) => {
+          playSynthVoice(ctx, freq, i * 0.085, 0.45, 'triangle', 0.18);
+          playSynthVoice(ctx, freq * 2, i * 0.085, 0.35, 'sine', 0.07);
+        });
       } catch (e) {}
     }
 
@@ -1213,9 +1270,9 @@
       }
     }
 
-    function feedbackForThrow(type) {
+    function feedbackForThrow(type, mathParams = {}) {
       triggerHaptic(type);
-      playSoundForThrow(type);
+      playMathematicalSound(mathParams);
     }
 
     // --- Sprachausgabe (TTS) ---
@@ -1245,7 +1302,7 @@
           if (onDone) onDone();
         };
 
-        const fallbackTimer = setTimeout(finishOnce, 3800);
+        const fallbackTimer = setTimeout(finishOnce, 4200);
         utterance.onend = finishOnce;
         utterance.onerror = finishOnce;
 
@@ -1290,6 +1347,10 @@
       }
     }
 
+    /**
+     * Speichert das Ergebnis im Highscore und gibt Informationen zurück,
+     * ob ein neuer Highscore erzielt wurde sowie die Position in der Tabelle.
+     */
     function recordHighscore(player, rank) {
       const quality = getPlayerQualityPercent(player) ?? 0;
 
@@ -1304,8 +1365,15 @@
         date: new Date().toLocaleDateString('de-DE')
       };
 
-      const currentList = getHighscores(selectedVariant);
+      const prevList = getHighscores(selectedVariant);
+      const prevTop = prevList.length > 0 ? prevList[0] : null;
       const playerKey = candidate.name.toLowerCase();
+      const prevPlayerEntry = prevList.find((item) => item.name.trim().toLowerCase() === playerKey);
+
+      const wasBetterThanOwn = !prevPlayerEntry || isBetterScore(candidate, prevPlayerEntry);
+      const wasBetterThanTop1 = !prevTop || isBetterScore(candidate, prevTop);
+
+      const currentList = [...prevList];
       const existingIndex = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey);
 
       if (existingIndex >= 0) {
@@ -1324,6 +1392,18 @@
 
       localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(currentList));
       updateHighscoreButtonLabel();
+
+      const boardPosition = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey) + 1;
+      const isNewHighscore = wasBetterThanTop1 || (wasBetterThanOwn && boardPosition <= 3);
+
+      return {
+        isNewHighscore,
+        isNewTop1: wasBetterThanTop1,
+        boardPosition,
+        totalEntries: currentList.length,
+        previousTop: prevTop,
+        list: currentList
+      };
     }
 
     function updateHighscoreButtonLabel() {
@@ -1488,7 +1568,7 @@
       localStorage.setItem('big20_players', JSON.stringify(names));
 
       initParallaxSensors();
-      feedbackForThrow('triple20');
+      feedbackForThrow('triple20', { isGameStart: true });
 
       players = names.map((name, idx) => ({
         id: idx,
@@ -1609,7 +1689,7 @@
       const newScore = player.score - points;
 
       if (newScore < 0) {
-        feedbackForThrow('bust');
+        feedbackForThrow('bust', { points: 0, isBustOrZero: true });
         showToast(`Überworfen! (${player.score} bleibt)`);
 
         const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
@@ -1640,9 +1720,16 @@
         return;
       }
 
-      feedbackForThrow(soundType);
-      player.score = newScore;
       const perDartPoints = dartsUsed > 0 ? points / dartsUsed : 0;
+      const isZeroCheckout = newScore === 0 && points > 0;
+      const isZeroMiss = points === 0;
+      feedbackForThrow(soundType, {
+        points: perDartPoints,
+        isCheckout: isZeroCheckout,
+        isBustOrZero: isZeroMiss
+      });
+
+      player.score = newScore;
       addDartsToPlayerStats(player, perDartPoints, dartsUsed);
 
       turnDarts.push({ label, points, isHit, dartsUsed });
@@ -1812,13 +1899,43 @@
         .join('');
     }
 
+    function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
+      const list = hsInfo.list || getHighscores(selectedVariant);
+      const top5 = list.slice(0, 5);
+      const posText = `Highscore-Rang: <strong>#${hsInfo.boardPosition}</strong> von ${hsInfo.totalEntries}`;
+      const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
+      const diffLabel = hsInfo.boardPosition === 1
+        ? 'Neue Bestmarke!'
+        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${list[0].quality}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
+
+      const rowsHtml = top5.map((item, idx) => {
+        const isWinnerRow = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
+        return `
+          <div class="hs-compare-row ${isWinnerRow ? 'highlight-you' : ''}">
+            <span>#${idx + 1} ${escapeHtml(item.name)}</span>
+            <span><strong>${item.quality}%</strong> (${item.darts}W)</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="hs-compare-box">
+          <div class="hs-compare-title">&#127942; Highscore-Vergleich</div>
+          <div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
     function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
       const winner = players[playerIdx];
       winner.rank = rankAssigned;
-      recordHighscore(winner, rankAssigned);
+      const hsInfo = recordHighscore(winner, rankAssigned);
 
       const quality = getPlayerQualityPercent(winner) ?? 0;
-      const announcement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
+      const baseAnnouncement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
+      const recordSuffix = hsInfo.isNewHighscore ? ' Glückwunsch, neuer Highscore!' : '';
+      const announcement = `${baseAnnouncement}.${recordSuffix}`;
 
       const remainingPlayers = activePoolIndices.filter(
         (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
@@ -1833,10 +1950,11 @@
           winner,
           quality,
           nextRank,
-          remainingPlayers
+          remainingPlayers,
+          hsInfo
         };
 
-        const askText = `${announcement}. Soll Platz ${nextRank} ausgespielt werden?`;
+        const askText = `${announcement} Soll Platz ${nextRank} ausgespielt werden?`;
         speakGerman(askText, () => {
           isSwitchingTurn = false;
           renderAll();
@@ -1858,10 +1976,14 @@
           autoAssignRemainingZeroPlayers(nextRank, remainingPlayers);
         }
 
+        if (hsInfo.isNewHighscore) {
+          playNewHighscoreSound();
+        }
+
         speakGerman(announcement, () => {
           isSwitchingTurn = false;
           renderAll();
-          showFinalWinnerModal(winner, quality);
+          showFinalWinnerModal(winner, quality, hsInfo);
         });
       }
     }
@@ -1885,17 +2007,30 @@
           renderAll();
         });
       } else {
-        showFinalWinnerModal(decision.winner, decision.quality);
+        if (decision.hsInfo && decision.hsInfo.isNewHighscore) {
+          playNewHighscoreSound();
+        }
+        showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
       }
     }
 
-    function showFinalWinnerModal(winner, quality) {
+    function showFinalWinnerModal(winner, quality, hsInfo = null) {
+      const bannerEl = document.getElementById('winnerRecordBanner');
+      if (hsInfo && hsInfo.isNewHighscore) {
+        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Highscore! (#${hsInfo.boardPosition})</div>`;
+      } else {
+        bannerEl.innerHTML = '';
+      }
+
+      const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
+
       document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
       document.getElementById('winnerSummary').innerHTML = `
         <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${winner.totalDarts}</strong> Würfen.<br>
         Trefferquote: <strong>${quality}%</strong>
         <hr style="border:none; border-top:1px solid #e2e8f0; margin:10px 0;">
         <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
+        ${compareHtml}
       `;
       document.getElementById('winnerModal').classList.remove('hidden');
     }
@@ -2042,7 +2177,6 @@
       const keypad = document.getElementById('keypadGrid');
       const badgeContainer = document.getElementById('badgeContainer');
 
-      // Während der Sprachausgabe nach dem 3. Wurf alle Tasten ausblenden
       wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
 
       keypad.innerHTML = '';
