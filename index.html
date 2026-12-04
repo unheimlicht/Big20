@@ -28,11 +28,12 @@
         0 0 4px rgba(255, 255, 255, 0.99),
         0 0 10px rgba(255, 255, 255, 0.95),
         0 1px 3px rgba(255, 255, 255, 0.98);
-      --btn-drop-shadow: 0 8px 20px rgba(15, 23, 42, 0.34), 0 3px 7px rgba(15, 23, 42, 0.24);
+      --btn-drop-shadow: 0 12px 26px rgba(15, 23, 42, 0.42), 0 5px 11px rgba(15, 23, 42, 0.28);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
       --square-size: min(165px, 43vw);
+      --classic-square-size: min(296px, 84vw);
     }
 
     * {
@@ -106,7 +107,7 @@
       padding: 6px 11px;
       color: #0f172a;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 7px 18px rgba(15, 23, 42, 0.28);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -158,7 +159,7 @@
       border-radius: 14px;
       padding: 8px 14px;
       text-align: center;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
       flex-shrink: 0;
     }
 
@@ -256,6 +257,11 @@
       justify-content: center;
     }
 
+    .keypad-wrapper.classic-mode {
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
+    }
+
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -269,6 +275,12 @@
       grid-template-rows: auto;
       overflow-y: auto;
       padding-right: 2px;
+    }
+
+    .keypad-grid.classic-5x5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 3px;
     }
 
     .dart-btn {
@@ -295,7 +307,7 @@
     .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
       background: var(--btn-blue-active);
-      box-shadow: 0 3px 9px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 4px 11px rgba(15, 23, 42, 0.32);
     }
 
     .dart-btn:disabled {
@@ -307,7 +319,7 @@
       border-color: rgba(255, 255, 255, 0.35);
       color: rgba(15, 23, 42, 0.42);
       opacity: 0.55;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
     }
 
     .dart-btn.checkout-btn {
@@ -327,6 +339,40 @@
 
     .dart-btn.miss-btn:active:not(:disabled) {
       background: var(--btn-red-active);
+    }
+
+    .classic-5x5 .dart-btn {
+      font-size: 0.88rem;
+      border-radius: 6px;
+      padding: 1px 2px;
+    }
+
+    .classic-5x5 .dart-btn.mod-btn {
+      background: rgba(2, 132, 199, 0.34);
+      font-size: 0.64rem;
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.selected-mod {
+      background: rgba(29, 78, 216, 0.68);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), var(--btn-drop-shadow);
+    }
+
+    .classic-5x5 .dart-btn.miss-btn {
+      font-size: 0.94rem;
+    }
+
+    .mod-icon {
+      font-size: 0.92rem;
+      line-height: 1.05;
+      display: block;
+    }
+
+    .mod-label {
+      font-size: 0.54rem;
+      line-height: 1.05;
+      display: block;
+      margin-top: 1px;
     }
 
     .btn-single-big {
@@ -377,7 +423,7 @@
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 6px 9px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
       max-height: 124px;
       overflow-y: auto;
       flex-shrink: 0;
@@ -455,7 +501,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.20);
+      box-shadow: 0 6px 15px rgba(15, 23, 42, 0.25);
     }
 
     .btn-undo {
@@ -516,6 +562,13 @@
       color: #0f172a;
     }
 
+    .game-variant-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
     .mode-selector {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -528,7 +581,7 @@
       border: 2px solid #cbd5e1;
       background: #f8fafc;
       border-radius: 9px;
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       cursor: pointer;
       color: #334155;
     }
@@ -670,7 +723,7 @@
 
   <header>
     <div class="header-title-group">
-      <h1>Big20 | Dart-Trainer</h1>
+      <h1 id="appTitle">Big20 | Dart-Trainer</h1>
       <div class="sub-stats" id="headerInfo">Modus: 301 | Runde 1</div>
     </div>
     <button class="highscore-btn" onclick="openHighscoreModal()">
@@ -696,7 +749,7 @@
       <div id="badgeContainer"></div>
     </section>
 
-    <section class="keypad-wrapper">
+    <section class="keypad-wrapper" id="keypadWrapper">
       <div class="keypad-grid" id="keypadGrid"></div>
     </section>
 
@@ -715,7 +768,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.73</span>
+    <span class="version-tag">Big20 &bull; v3.80</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -724,7 +777,14 @@
   <!-- Setup Modal -->
   <div class="modal-backdrop" id="setupModal">
     <div class="modal-box">
-      <h2>Big20 – Neues Spiel</h2>
+      <h2>Neues Spiel</h2>
+
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spielvariante wählen:</div>
+      <div class="game-variant-selector" id="variantSelector">
+        <button class="mode-btn selected" data-variant="big20" onclick="selectGameVariant('big20')">Big20</button>
+        <button class="mode-btn" data-variant="classic" onclick="selectGameVariant('classic')">Klassik 5&times;5</button>
+      </div>
+
       <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Startpunkte wählen:</div>
       <div class="mode-selector" id="modeSelector">
         <button class="mode-btn selected" data-score="301" onclick="selectStartScore(301)">301</button>
@@ -779,7 +839,9 @@
   <script>
     // --- Spielzustand ---
     const MAX_DART_POINTS = 60; // Triple-20 = 100%
+    let selectedVariant = 'big20'; // 'big20' | 'classic'
     let selectedMode = 301;
+    let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik 5x5)
     let players = [];
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -1032,6 +1094,7 @@
         darts: player.totalDarts,
         hits: player.totalHits,
         mode: selectedMode,
+        variant: selectedVariant,
         rank,
         date: new Date().toLocaleDateString('de-DE')
       };
@@ -1117,7 +1180,7 @@
       }[m]));
     }
 
-    // --- Checkout-Kombinationen unter 20 ---
+    // --- Checkout-Kombinationen unter 20 (nur Big20) ---
     function getCheckoutCombinationsUnder20(target) {
       const combos = [];
       if (target < 1 || target >= 20) return combos;
@@ -1161,9 +1224,16 @@
       updateHighscoreButtonLabel();
     }
 
+    function selectGameVariant(variant) {
+      selectedVariant = variant;
+      document.querySelectorAll('#variantSelector .mode-btn').forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.variant === variant);
+      });
+    }
+
     function selectStartScore(score) {
       selectedMode = score;
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
+      document.querySelectorAll('#modeSelector .mode-btn').forEach((btn) => {
         btn.classList.toggle('selected', Number(btn.dataset.score) === score);
       });
     }
@@ -1192,6 +1262,7 @@
         window.speechSynthesis.cancel();
       }
       isSwitchingTurn = false;
+      activeMultiplier = null;
       redemptionState = null;
       pendingNextRankDecision = null;
       document.getElementById('winnerModal').classList.add('hidden');
@@ -1223,6 +1294,7 @@
       currentRankToAssign = 1;
       currentPlayerIndex = activePoolIndices[0];
       roundNumber = 1;
+      activeMultiplier = null;
       turnDarts = [];
       turnStartScore = selectedMode;
       historyStack = [];
@@ -1236,6 +1308,38 @@
       renderAll();
     }
 
+    // --- Klassik 5x5 Modifikator-Steuerung ---
+    function toggleClassicMultiplier(mult) {
+      if (isSwitchingTurn) return;
+      triggerHaptic('single20');
+      if (activeMultiplier === mult) {
+        activeMultiplier = null;
+      } else {
+        activeMultiplier = mult;
+      }
+      renderAll();
+    }
+
+    function handleClassicNumberClick(num) {
+      if (isSwitchingTurn) return;
+      let points = num;
+      let label = `${num}`;
+      let sound = 'single20';
+
+      if (activeMultiplier === 'double') {
+        points = num * 2;
+        label = `D${num}`;
+        sound = 'double20';
+      } else if (activeMultiplier === 'triple') {
+        points = num * 3;
+        label = `T${num}`;
+        sound = 'triple20';
+      }
+
+      activeMultiplier = null;
+      handleThrow(label, points, true, 1, sound);
+    }
+
     // --- Snapshot & Undo ---
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
@@ -1244,6 +1348,7 @@
         currentRankToAssign,
         currentPlayerIndex,
         roundNumber,
+        activeMultiplier,
         turnDarts,
         turnStartScore,
         redemptionState
@@ -1262,6 +1367,7 @@
       currentRankToAssign = prev.currentRankToAssign;
       currentPlayerIndex = prev.currentPlayerIndex;
       roundNumber = prev.roundNumber;
+      activeMultiplier = prev.activeMultiplier || null;
       turnDarts = prev.turnDarts;
       turnStartScore = prev.turnStartScore;
       redemptionState = prev.redemptionState;
@@ -1285,6 +1391,7 @@
       if (dartsUsed > maxAllowedInThisStep || maxAllowedInThisStep <= 0) return;
 
       saveSnapshot();
+      activeMultiplier = null;
 
       const newScore = player.score - points;
 
@@ -1586,6 +1693,72 @@
     }
 
     // --- Rendering ---
+    function renderClassicKeypad(keypad, badgeContainer) {
+      keypad.className = 'keypad-grid classic-5x5';
+      const modText = activeMultiplier === 'double'
+        ? ' • DOPPEL aktiv (Zahl wählen)'
+        : activeMultiplier === 'triple'
+          ? ' • TRIPLE aktiv (Zahl wählen)'
+          : '';
+      badgeContainer.innerHTML = `<span class="status-badge">Klassik 5&times;5${modText}</span>`;
+
+      // Zeilen 1–4: Zahlen 1 bis 20
+      for (let num = 1; num <= 20; num++) {
+        const btn = document.createElement('button');
+        btn.className = 'dart-btn';
+        btn.disabled = isSwitchingTurn;
+        if (activeMultiplier === 'double') {
+          btn.textContent = `D${num}`;
+        } else if (activeMultiplier === 'triple') {
+          btn.textContent = `T${num}`;
+        } else {
+          btn.textContent = `${num}`;
+        }
+        btn.onclick = () => handleClassicNumberClick(num);
+        keypad.appendChild(btn);
+      }
+
+      // Zeile 5: Doppel, Triple, Bull, Bulls Eye, 0
+      const isDoubleSelected = activeMultiplier === 'double';
+      const isTripleSelected = activeMultiplier === 'triple';
+      const anyMultSelected = activeMultiplier !== null;
+
+      const doubleBtn = document.createElement('button');
+      doubleBtn.className = `dart-btn mod-btn ${isDoubleSelected ? 'selected-mod' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
+      doubleBtn.disabled = isSwitchingTurn || isTripleSelected;
+      doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
+      doubleBtn.onclick = () => toggleClassicMultiplier('double');
+      keypad.appendChild(doubleBtn);
+
+      const tripleBtn = document.createElement('button');
+      tripleBtn.className = `dart-btn mod-btn ${isTripleSelected ? 'selected-mod' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
+      tripleBtn.disabled = isSwitchingTurn || isDoubleSelected;
+      tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
+      tripleBtn.onclick = () => toggleClassicMultiplier('triple');
+      keypad.appendChild(tripleBtn);
+
+      const bullBtn = document.createElement('button');
+      bullBtn.className = `dart-btn mod-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
+      bullBtn.onclick = () => handleThrow('Bull', 25, true, 1, 'bull');
+      keypad.appendChild(bullBtn);
+
+      const bullseyeBtn = document.createElement('button');
+      bullseyeBtn.className = `dart-btn mod-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
+      bullseyeBtn.onclick = () => handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      keypad.appendChild(bullseyeBtn);
+
+      const missBtn = document.createElement('button');
+      missBtn.className = `dart-btn miss-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
+      missBtn.disabled = isSwitchingTurn || anyMultSelected;
+      missBtn.innerHTML = `<span>0</span>`;
+      missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
+      keypad.appendChild(missBtn);
+    }
+
     function renderAll() {
       if (players.length === 0) return;
 
@@ -1594,8 +1767,12 @@
       const active = players[currentPlayerIndex];
       const quality = getPlayerQualityPercent(active);
 
+      const variantShort = selectedVariant === 'classic' ? '5x5' : 'Big20';
       const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
-      document.getElementById('headerInfo').textContent = `${selectedMode} | R${roundNumber}${rankInfo}`;
+      document.getElementById('appTitle').textContent = selectedVariant === 'classic'
+        ? 'Big20 | Klassik 5×5'
+        : 'Big20 | Dart-Trainer';
+      document.getElementById('headerInfo').textContent = `${variantShort} • ${selectedMode} | R${roundNumber}${rankInfo}`;
 
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
@@ -1629,65 +1806,73 @@
         dotsContainer.appendChild(dot);
       }
 
+      const wrapper = document.getElementById('keypadWrapper');
       const keypad = document.getElementById('keypadGrid');
       const badgeContainer = document.getElementById('badgeContainer');
       keypad.innerHTML = '';
 
-      const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
-      if (redemptionState) {
-        const needed = redemptionState.targetDartsCount - active.totalDarts;
-        dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
-      }
-
-      if (redemptionState) {
-        badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
-      } else if (active.score <= 19 && active.score > 0) {
-        badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
-      } else if (active.score <= 59 && active.score >= 20) {
-        badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
+      if (selectedVariant === 'classic') {
+        wrapper.classList.add('classic-mode');
+        renderClassicKeypad(keypad, badgeContainer);
       } else {
-        badgeContainer.innerHTML = '';
-      }
+        wrapper.classList.remove('classic-mode');
 
-      if (active.score <= 19 && active.score > 0) {
-        keypad.classList.add('checkout-mode');
-        const combos = getCheckoutCombinationsUnder20(active.score);
-        combos.forEach((combo) => {
-          const btn = document.createElement('button');
-          btn.className = 'dart-btn checkout-btn';
-          btn.disabled = isSwitchingTurn;
-          btn.innerHTML = formatButtonLabelHtml(combo.label);
-          btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
-          keypad.appendChild(btn);
-        });
+        const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+        let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
+        if (redemptionState) {
+          const needed = redemptionState.targetDartsCount - active.totalDarts;
+          dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
+        }
 
-        const missBtn = document.createElement('button');
-        missBtn.className = 'dart-btn miss-btn';
-        missBtn.disabled = isSwitchingTurn;
-        missBtn.innerHTML = formatButtonLabelHtml('0');
-        missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
-        keypad.appendChild(missBtn);
-      } else {
-        keypad.classList.remove('checkout-mode');
-        const s = active.score;
-        const standardButtons = [
-          { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
-          { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
-          { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
-          { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
-          { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
-          { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
-        ];
+        if (redemptionState) {
+          badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 19 && active.score > 0) {
+          badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 59 && active.score >= 20) {
+          badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
+        } else {
+          badgeContainer.innerHTML = '';
+        }
 
-        standardButtons.forEach((item) => {
-          const btn = document.createElement('button');
-          btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
-          btn.disabled = isSwitchingTurn || item.locked;
-          btn.innerHTML = formatButtonLabelHtml(item.label);
-          btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
-          keypad.appendChild(btn);
-        });
+        if (active.score <= 19 && active.score > 0) {
+          keypad.className = 'keypad-grid checkout-mode';
+          const combos = getCheckoutCombinationsUnder20(active.score);
+          combos.forEach((combo) => {
+            const btn = document.createElement('button');
+            btn.className = 'dart-btn checkout-btn';
+            btn.disabled = isSwitchingTurn;
+            btn.innerHTML = formatButtonLabelHtml(combo.label);
+            btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
+            keypad.appendChild(btn);
+          });
+
+          const missBtn = document.createElement('button');
+          missBtn.className = 'dart-btn miss-btn';
+          missBtn.disabled = isSwitchingTurn;
+          missBtn.innerHTML = formatButtonLabelHtml('0');
+          missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
+          keypad.appendChild(missBtn);
+        } else {
+          keypad.className = 'keypad-grid';
+          const s = active.score;
+          const standardButtons = [
+            { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
+            { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
+            { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
+            { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
+            { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
+            { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
+          ];
+
+          standardButtons.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
+            btn.disabled = isSwitchingTurn || item.locked;
+            btn.innerHTML = formatButtonLabelHtml(item.label);
+            btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
+            keypad.appendChild(btn);
+          });
+        }
       }
 
       const listContainer = document.getElementById('playerList');
