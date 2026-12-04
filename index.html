@@ -28,7 +28,7 @@
         0 0 4px rgba(255, 255, 255, 0.99),
         0 0 10px rgba(255, 255, 255, 0.95),
         0 1px 3px rgba(255, 255, 255, 0.98);
-      --btn-drop-shadow: 0 12px 26px rgba(15, 23, 42, 0.42), 0 5px 11px rgba(15, 23, 42, 0.28);
+      --btn-drop-shadow: 0 16px 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
@@ -84,12 +84,33 @@
       min-width: 0;
     }
 
-    header h1 {
+    .title-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      color: var(--text-dark);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .title-trigger h1 {
       margin: 0;
       font-size: 1.2rem;
       line-height: 1.15;
       letter-spacing: 0.3px;
       text-shadow: var(--text-shadow-light);
+    }
+
+    .dart-icon-btn {
+      font-size: 1.05rem;
+      line-height: 1;
+      text-shadow: var(--text-shadow-light);
+      display: inline-flex;
+      align-items: center;
     }
 
     .sub-stats {
@@ -107,7 +128,7 @@
       padding: 6px 11px;
       color: #0f172a;
       cursor: pointer;
-      box-shadow: 0 7px 18px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 9px 20px rgba(15, 23, 42, 0.34);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -159,7 +180,7 @@
       border-radius: 14px;
       padding: 8px 14px;
       text-align: center;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
       flex-shrink: 0;
     }
 
@@ -307,7 +328,7 @@
     .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
       background: var(--btn-blue-active);
-      box-shadow: 0 4px 11px rgba(15, 23, 42, 0.32);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.38);
     }
 
     .dart-btn:disabled {
@@ -319,7 +340,7 @@
       border-color: rgba(255, 255, 255, 0.35);
       color: rgba(15, 23, 42, 0.42);
       opacity: 0.55;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
     }
 
     .dart-btn.checkout-btn {
@@ -423,7 +444,7 @@
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 6px 9px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
       max-height: 124px;
       overflow-y: auto;
       flex-shrink: 0;
@@ -501,7 +522,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 6px 15px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.30);
     }
 
     .btn-undo {
@@ -531,7 +552,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -552,6 +573,27 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
       max-height: 90vh;
       overflow-y: auto;
+    }
+
+    .modal-box.rules-box {
+      background: rgba(240, 246, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      color: #0f172a;
+    }
+
+    .rules-list {
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #0f172a;
+      margin: 0 0 14px;
+      padding-left: 16px;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
     }
 
     .modal-box h2 {
@@ -723,8 +765,11 @@
 
   <header>
     <div class="header-title-group">
-      <h1 id="appTitle">Big20 | Dart-Trainer</h1>
-      <div class="sub-stats" id="headerInfo">Modus: 301 | Runde 1</div>
+      <button class="title-trigger" type="button" onclick="openRulesModal()" title="Spielregeln anzeigen">
+        <span class="dart-icon-btn">&#127919;</span>
+        <h1 id="appTitle">Big20</h1>
+      </button>
+      <div class="sub-stats" id="headerInfo">301 | R1</div>
     </div>
     <button class="highscore-btn" onclick="openHighscoreModal()">
       <span class="hs-btn-top">&#127942; Highscore</span>
@@ -768,11 +813,20 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.80</span>
+    <span class="version-tag">Big20 &bull; v3.90</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
   </footer>
+
+  <!-- Spielregeln Modal -->
+  <div class="modal-backdrop hidden" id="rulesModal" onclick="closeRulesModal(event)">
+    <div class="modal-box rules-box" onclick="event.stopPropagation()">
+      <h2 id="rulesTitle">Spielregeln</h2>
+      <ul class="rules-list" id="rulesContent"></ul>
+      <button class="start-btn" onclick="closeRulesModal()">Schließen</button>
+    </div>
+  </div>
 
   <!-- Setup Modal -->
   <div class="modal-backdrop" id="setupModal">
@@ -782,7 +836,7 @@
       <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spielvariante wählen:</div>
       <div class="game-variant-selector" id="variantSelector">
         <button class="mode-btn selected" data-variant="big20" onclick="selectGameVariant('big20')">Big20</button>
-        <button class="mode-btn" data-variant="classic" onclick="selectGameVariant('classic')">Klassik 5&times;5</button>
+        <button class="mode-btn" data-variant="classic" onclick="selectGameVariant('classic')">Klassik-Dart</button>
       </div>
 
       <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Startpunkte wählen:</div>
@@ -827,7 +881,7 @@
   <!-- Highscore Modal -->
   <div class="modal-backdrop hidden" id="highscoreModal">
     <div class="modal-box">
-      <h2>&#127942; Big20 Highscore</h2>
+      <h2 id="highscoreModalTitle">&#127942; Big20 Highscore</h2>
       <div id="highscoreContent"></div>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
         <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
@@ -841,7 +895,7 @@
     const MAX_DART_POINTS = 60; // Triple-20 = 100%
     let selectedVariant = 'big20'; // 'big20' | 'classic'
     let selectedMode = 301;
-    let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik 5x5)
+    let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik-Dart)
     let players = [];
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -855,6 +909,39 @@
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
+
+    // --- Regeln-Popup ---
+    function openRulesModal() {
+      const titleEl = document.getElementById('rulesTitle');
+      const contentEl = document.getElementById('rulesContent');
+
+      if (selectedVariant === 'classic') {
+        titleEl.textContent = 'Regeln – Klassik-Dart';
+        contentEl.innerHTML = `
+          <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong> (einfaches Checkout).</li>
+          <li><strong>Felder 1–20 &amp; Sonderfelder:</strong> Zahlen 1–20 sowie Doppel, Triple, Bull (25) und Bulls Eye (50) zählen.</li>
+          <li><strong>Doppel / Triple Sperre:</strong> Nach Klick auf Doppel oder Triple wird eine Zahl erwartet; erneutes Klicken löst die Sperre.</li>
+          <li><strong>Restwert unter 20:</strong> Unmögliche Würfe werden ausgegraut; bei aktivem Doppel/Triple bleiben nur nicht-überworfene Zahlen übrig.</li>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0. Bei Gleichstand/Vorsprung in der Runde greift der Nachwurf; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+        `;
+      } else {
+        titleEl.textContent = 'Regeln – Big20';
+        contentEl.innerHTML = `
+          <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong>.</li>
+          <li><strong>Zählende Treffer:</strong> Es zählen nur 20er-Treffer (Single-20, Doppel-20, Triple-20) sowie Bull (25) und Bulls Eye (50). Alles andere zählt 0.</li>
+          <li><strong>Bereich ab 59 &amp; unter 20:</strong> Ab 59 werden hohe Treffer stufenweise ausgegraut; unter 20 erscheinen passende Finish-Schaltflächen.</li>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0; nachfolgende Spieler in der Runde können bei weniger Würfen nachziehen.</li>
+          <li><strong>Quote &amp; Plätze:</strong> Triple-20 entspricht 100 %, kleinere Werte anteilig; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+        `;
+      }
+
+      document.getElementById('rulesModal').classList.remove('hidden');
+    }
+
+    function closeRulesModal(event) {
+      if (event && event.target && event.target.id !== 'rulesModal') return;
+      document.getElementById('rulesModal').classList.add('hidden');
+    }
 
     // --- Beschriftungs-Helfer für Schaltflächen ---
     function formatButtonLabelHtml(label) {
@@ -939,6 +1026,71 @@
       osc.stop(now + duration + 0.02);
     }
 
+    function playBrassFanfare(ctx) {
+      // Strahlen-Fanfare mit warmem Oberton-Glanz (G4 -> C5 -> E5 -> G5 -> C6)
+      const notes = [
+        { freq: 392.00, start: 0.00, dur: 0.14, gain: 0.16 },
+        { freq: 523.25, start: 0.11, dur: 0.14, gain: 0.17 },
+        { freq: 659.25, start: 0.22, dur: 0.15, gain: 0.18 },
+        { freq: 783.99, start: 0.34, dur: 0.18, gain: 0.19 },
+        { freq: 1046.50, start: 0.50, dur: 0.55, gain: 0.22 }
+      ];
+      notes.forEach((n) => {
+        playTone(ctx, n.freq, n.start, n.dur, 'triangle', n.gain);
+        playTone(ctx, n.freq * 2, n.start, n.dur * 0.85, 'sine', n.gain * 0.28);
+      });
+    }
+
+    function playGlassCrashSound(ctx) {
+      // Klapperndes / zerspringendes Geschirr: hochfrequentes Rauschen + klirrende Splitter-Impulse
+      const duration = 0.48;
+      const sampleRate = ctx.sampleRate;
+      const frameCount = Math.floor(sampleRate * duration);
+      const buffer = ctx.createBuffer(1, frameCount, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < frameCount; i++) {
+        const t = i / sampleRate;
+        const rattleEnv = Math.exp(-t * 7.5) * (0.65 + 0.35 * Math.sin(t * 145));
+        data[i] = (Math.random() * 2 - 1) * rattleEnv;
+      }
+
+      const noiseSource = ctx.createBufferSource();
+      noiseSource.buffer = buffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(3400, ctx.currentTime);
+      bandpass.Q.setValueAtTime(1.8, ctx.currentTime);
+
+      const highpass = ctx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(1600, ctx.currentTime);
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.34, ctx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      noiseSource.connect(bandpass);
+      bandpass.connect(highpass);
+      highpass.connect(masterGain);
+      masterGain.connect(ctx.destination);
+      noiseSource.start(ctx.currentTime);
+      noiseSource.stop(ctx.currentTime + duration + 0.02);
+
+      // Einzelne klirrende Porzellan-/Glas-Töne
+      const shards = [
+        { freq: 2480, t: 0.02, dur: 0.08, g: 0.14 },
+        { freq: 3320, t: 0.08, dur: 0.09, g: 0.13 },
+        { freq: 4180, t: 0.15, dur: 0.07, g: 0.12 },
+        { freq: 2890, t: 0.23, dur: 0.10, g: 0.11 },
+        { freq: 3760, t: 0.31, dur: 0.08, g: 0.09 }
+      ];
+      shards.forEach((s) => {
+        playTone(ctx, s.freq, s.t, s.dur, 'sine', s.g);
+      });
+    }
+
     function playSoundForThrow(soundType) {
       try {
         const ctx = ensureAudioContext();
@@ -952,38 +1104,16 @@
 
           case 'double20':
           case 'bull':
-            playTone(ctx, 587.33, 0, 0.15, 'triangle', 0.22);
-            playTone(ctx, 392.00, 0.15, 0.32, 'triangle', 0.26);
-            break;
-
           case 'triple20':
           case 'bullseye':
-            playTone(ctx, 523.25, 0.00, 0.13, 'sawtooth', 0.15);
-            playTone(ctx, 659.25, 0.12, 0.13, 'sawtooth', 0.15);
-            playTone(ctx, 783.99, 0.24, 0.14, 'sawtooth', 0.16);
-            playTone(ctx, 1046.50, 0.37, 0.42, 'triangle', 0.24);
+            playBrassFanfare(ctx);
             break;
 
           case 'miss':
           case 'bust':
-          default: {
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(190, now);
-            osc.frequency.exponentialRampToValueAtTime(84, now + 0.36);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.4);
+          default:
+            playGlassCrashSound(ctx);
             break;
-          }
         }
       } catch (e) {}
     }
@@ -1055,7 +1185,11 @@
       }
     }
 
-    // --- Highscore ---
+    // --- Getrennte Highscores pro Modus (Big20 vs. Klassik-Dart) ---
+    function getHighscoreStorageKey(variant = selectedVariant) {
+      return variant === 'classic' ? 'big20_highscores_classic' : 'big20_highscores_big20';
+    }
+
     function isBetterScore(candidate, existing) {
       if (!existing) return true;
       if (candidate.quality !== existing.quality) return candidate.quality > existing.quality;
@@ -1063,9 +1197,10 @@
       return candidate.mode > existing.mode;
     }
 
-    function getHighscores() {
+    function getHighscores(variant = selectedVariant) {
       try {
-        const raw = JSON.parse(localStorage.getItem('big20_highscores') || '[]');
+        const keyName = getHighscoreStorageKey(variant);
+        const raw = JSON.parse(localStorage.getItem(keyName) || '[]');
         const bestByPlayer = new Map();
         raw.forEach((entry) => {
           const key = entry.name.trim().toLowerCase();
@@ -1099,9 +1234,9 @@
         date: new Date().toLocaleDateString('de-DE')
       };
 
-      const currentList = getHighscores();
-      const key = candidate.name.toLowerCase();
-      const existingIndex = currentList.findIndex((item) => item.name.trim().toLowerCase() === key);
+      const currentList = getHighscores(selectedVariant);
+      const playerKey = candidate.name.toLowerCase();
+      const existingIndex = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey);
 
       if (existingIndex >= 0) {
         if (isBetterScore(candidate, currentList[existingIndex])) {
@@ -1117,12 +1252,12 @@
         return b.mode - a.mode;
       });
 
-      localStorage.setItem('big20_highscores', JSON.stringify(currentList));
+      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(currentList));
       updateHighscoreButtonLabel();
     }
 
     function updateHighscoreButtonLabel() {
-      const list = getHighscores();
+      const list = getHighscores(selectedVariant);
       const labelEl = document.getElementById('highscoreLeaderLabel');
       if (!labelEl) return;
       if (list.length > 0) {
@@ -1133,11 +1268,14 @@
     }
 
     function openHighscoreModal() {
-      const list = getHighscores();
+      const list = getHighscores(selectedVariant);
       const container = document.getElementById('highscoreContent');
+      const modalTitle = document.getElementById('highscoreModalTitle');
+      const variantName = selectedVariant === 'classic' ? 'Klassik-Dart' : 'Big20';
+      modalTitle.innerHTML = `&#127942; ${variantName} Highscore`;
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#475569; font-size:0.88rem; line-height:1.5;">Noch keine Ergebnisse gespeichert.</p>`;
+        container.innerHTML = `<p style="text-align:center; color:#475569; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Ergebnisse gespeichert.</p>`;
       } else {
         const rows = list.slice(0, 10).map((item, idx) => `
           <tr>
@@ -1169,7 +1307,7 @@
     }
 
     function resetHighscore() {
-      localStorage.removeItem('big20_highscores');
+      localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
       updateHighscoreButtonLabel();
       openHighscoreModal();
     }
@@ -1229,6 +1367,7 @@
       document.querySelectorAll('#variantSelector .mode-btn').forEach((btn) => {
         btn.classList.toggle('selected', btn.dataset.variant === variant);
       });
+      updateHighscoreButtonLabel();
     }
 
     function selectStartScore(score) {
@@ -1308,7 +1447,7 @@
       renderAll();
     }
 
-    // --- Klassik 5x5 Modifikator-Steuerung ---
+    // --- Klassik-Dart Modifikator-Steuerung ---
     function toggleClassicMultiplier(mult) {
       if (isSwitchingTurn) return;
       triggerHaptic('single20');
@@ -1322,6 +1461,7 @@
 
     function handleClassicNumberClick(num) {
       if (isSwitchingTurn) return;
+      const activeScore = players[currentPlayerIndex].score;
       let points = num;
       let label = `${num}`;
       let sound = 'single20';
@@ -1335,6 +1475,8 @@
         label = `T${num}`;
         sound = 'triple20';
       }
+
+      if (points > activeScore) return;
 
       activeMultiplier = null;
       handleThrow(label, points, true, 1, sound);
@@ -1694,19 +1836,34 @@
 
     // --- Rendering ---
     function renderClassicKeypad(keypad, badgeContainer) {
+      const activeScore = players[currentPlayerIndex].score;
+      const isUnder20 = activeScore < 20 && activeScore > 0;
+      const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+
       keypad.className = 'keypad-grid classic-5x5';
       const modText = activeMultiplier === 'double'
-        ? ' • DOPPEL aktiv (Zahl wählen)'
+        ? ' • DOPPEL aktiv'
         : activeMultiplier === 'triple'
-          ? ' • TRIPLE aktiv (Zahl wählen)'
+          ? ' • TRIPLE aktiv'
           : '';
-      badgeContainer.innerHTML = `<span class="status-badge">Klassik 5&times;5${modText}</span>`;
+      const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
+      badgeContainer.innerHTML = `<span class="status-badge">Klassik-Dart${modText}${subHint}</span>`;
 
-      // Zeilen 1–4: Zahlen 1 bis 20
+      // Wenn bei Rest < 20 Doppel oder Triple aktiv ist: nur Zahlen anzeigen, die kein Überwerfen ergeben
+      const showOnlyValidMultNumbers = isUnder20 && activeMultiplier !== null;
+
       for (let num = 1; num <= 20; num++) {
+        const resultingPoints = num * multFactor;
+        const wouldBust = resultingPoints > activeScore;
+
+        if (showOnlyValidMultNumbers && wouldBust) {
+          continue;
+        }
+
         const btn = document.createElement('button');
-        btn.className = 'dart-btn';
-        btn.disabled = isSwitchingTurn;
+        btn.className = `dart-btn ${wouldBust ? 'locked-by-score' : ''}`;
+        btn.disabled = isSwitchingTurn || wouldBust;
+
         if (activeMultiplier === 'double') {
           btn.textContent = `D${num}`;
         } else if (activeMultiplier === 'triple') {
@@ -1718,42 +1875,51 @@
         keypad.appendChild(btn);
       }
 
-      // Zeile 5: Doppel, Triple, Bull, Bulls Eye, 0
       const isDoubleSelected = activeMultiplier === 'double';
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
+      // Doppel-Taste: im Rest < 20 nur aktiv, wenn mindestens ein Doppel (2..18) <= activeScore passt
+      const canUseDouble = !isSwitchingTurn && !isTripleSelected && (!isUnder20 || activeScore >= 2);
       const doubleBtn = document.createElement('button');
-      doubleBtn.className = `dart-btn mod-btn ${isDoubleSelected ? 'selected-mod' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
-      doubleBtn.disabled = isSwitchingTurn || isTripleSelected;
+      doubleBtn.className = `dart-btn mod-btn ${isDoubleSelected ? 'selected-mod' : ''} ${!canUseDouble ? 'locked-by-score' : ''}`;
+      doubleBtn.disabled = !canUseDouble;
       doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
       doubleBtn.onclick = () => toggleClassicMultiplier('double');
       keypad.appendChild(doubleBtn);
 
+      // Triple-Taste: im Rest < 20 nur aktiv, wenn mindestens ein Triple (3..18) <= activeScore passt
+      const canUseTriple = !isSwitchingTurn && !isDoubleSelected && (!isUnder20 || activeScore >= 3);
       const tripleBtn = document.createElement('button');
-      tripleBtn.className = `dart-btn mod-btn ${isTripleSelected ? 'selected-mod' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
-      tripleBtn.disabled = isSwitchingTurn || isDoubleSelected;
+      tripleBtn.className = `dart-btn mod-btn ${isTripleSelected ? 'selected-mod' : ''} ${!canUseTriple ? 'locked-by-score' : ''}`;
+      tripleBtn.disabled = !canUseTriple;
       tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
       tripleBtn.onclick = () => toggleClassicMultiplier('triple');
       keypad.appendChild(tripleBtn);
 
+      // Bull (25 Punkte): bei Rest < 20 immer Überwurf -> ausgegraut
+      const bullLocked = anyMultSelected || activeScore < 25;
       const bullBtn = document.createElement('button');
-      bullBtn.className = `dart-btn mod-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullBtn.className = `dart-btn mod-btn ${bullLocked ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = isSwitchingTurn || bullLocked;
       bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
       bullBtn.onclick = () => handleThrow('Bull', 25, true, 1, 'bull');
       keypad.appendChild(bullBtn);
 
+      // Bulls Eye (50 Punkte): bei Rest < 20 immer Überwurf -> ausgegraut
+      const bullseyeLocked = anyMultSelected || activeScore < 50;
       const bullseyeBtn = document.createElement('button');
-      bullseyeBtn.className = `dart-btn mod-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeLocked ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = isSwitchingTurn || bullseyeLocked;
       bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
       bullseyeBtn.onclick = () => handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
       keypad.appendChild(bullseyeBtn);
 
+      // 0 (Fehlwurf)
+      const missLocked = anyMultSelected;
       const missBtn = document.createElement('button');
-      missBtn.className = `dart-btn miss-btn ${anyMultSelected ? 'locked-by-score' : ''}`;
-      missBtn.disabled = isSwitchingTurn || anyMultSelected;
+      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
+      missBtn.disabled = isSwitchingTurn || missLocked;
       missBtn.innerHTML = `<span>0</span>`;
       missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
       keypad.appendChild(missBtn);
@@ -1767,12 +1933,11 @@
       const active = players[currentPlayerIndex];
       const quality = getPlayerQualityPercent(active);
 
-      const variantShort = selectedVariant === 'classic' ? '5x5' : 'Big20';
       const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
       document.getElementById('appTitle').textContent = selectedVariant === 'classic'
-        ? 'Big20 | Klassik 5×5'
-        : 'Big20 | Dart-Trainer';
-      document.getElementById('headerInfo').textContent = `${variantShort} • ${selectedMode} | R${roundNumber}${rankInfo}`;
+        ? 'Klassik-Dart'
+        : 'Big20';
+      document.getElementById('headerInfo').textContent = `${selectedMode} | R${roundNumber}${rankInfo}`;
 
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
