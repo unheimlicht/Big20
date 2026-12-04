@@ -6,7 +6,7 @@
   <title>Big20 | Dart-Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
@@ -25,9 +25,10 @@
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
       --btn-text-halo:
-        0 0 4px rgba(255, 255, 255, 0.98),
-        0 0 9px rgba(255, 255, 255, 0.92),
-        0 1px 2px rgba(255, 255, 255, 0.95);
+        0 0 4px rgba(255, 255, 255, 0.99),
+        0 0 10px rgba(255, 255, 255, 0.95),
+        0 1px 3px rgba(255, 255, 255, 0.98);
+      --btn-drop-shadow: 0 8px 20px rgba(15, 23, 42, 0.34), 0 3px 7px rgba(15, 23, 42, 0.24);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
@@ -45,7 +46,7 @@
       padding: 0;
       height: 100%;
       font-family: var(--font-display);
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-dark);
       overflow: hidden;
     }
@@ -61,7 +62,7 @@
 
     button, input {
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     /* Header */
@@ -105,7 +106,7 @@
       padding: 6px 11px;
       color: #0f172a;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -157,7 +158,7 @@
       border-radius: 14px;
       padding: 8px 14px;
       text-align: center;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
       flex-shrink: 0;
     }
 
@@ -241,7 +242,7 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld (nochmals ~15% kleiner) exakt auf Bildmitte (50% / 50%) */
+    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -259,7 +260,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 3px;
+      gap: 4px;
       width: 100%;
       height: 100%;
     }
@@ -272,16 +273,16 @@
 
     .dart-btn {
       background: var(--btn-blue);
-      border: 1px solid rgba(255, 255, 255, 0.58);
-      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 8px;
       color: #0f172a;
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       letter-spacing: 0.05px;
       line-height: 1.05;
       padding: 2px 3px;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      transition: transform 0.08s ease, background 0.12s ease;
+      box-shadow: var(--btn-drop-shadow);
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -294,6 +295,7 @@
     .dart-btn:active:not(:disabled) {
       transform: scale(0.96);
       background: var(--btn-blue-active);
+      box-shadow: 0 3px 9px rgba(15, 23, 42, 0.28);
     }
 
     .dart-btn:disabled {
@@ -305,12 +307,12 @@
       border-color: rgba(255, 255, 255, 0.35);
       color: rgba(15, 23, 42, 0.42);
       opacity: 0.55;
-      box-shadow: none;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
     }
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.76rem;
+      font-size: 0.84rem;
       padding: 4px 3px;
     }
 
@@ -320,11 +322,17 @@
 
     .dart-btn.miss-btn {
       background: var(--btn-red);
-      font-size: 0.92rem;
+      font-size: 1.18rem;
     }
 
     .dart-btn.miss-btn:active:not(:disabled) {
       background: var(--btn-red-active);
+    }
+
+    .btn-single-big {
+      display: inline-block;
+      font-size: 1.02rem;
+      line-height: 1.05;
     }
 
     .btn-two-line {
@@ -338,13 +346,13 @@
 
     .btn-line-top {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       white-space: nowrap;
     }
 
     .btn-line-bottom {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.92rem;
       white-space: nowrap;
       margin-top: 1px;
     }
@@ -369,7 +377,7 @@
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 6px 9px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
       max-height: 124px;
       overflow-y: auto;
       flex-shrink: 0;
@@ -447,6 +455,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.20);
     }
 
     .btn-undo {
@@ -457,6 +466,7 @@
     .btn-undo:disabled {
       opacity: 0.35;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-new-game {
@@ -705,7 +715,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v3.72</span>
+    <span class="version-tag">Big20 &bull; v3.73</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -784,8 +794,14 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
 
-    // --- Beschriftungs-Helfer für zweizeilige Schaltflächen ---
+    // --- Beschriftungs-Helfer für Schaltflächen ---
     function formatButtonLabelHtml(label) {
+      if (label === '0') {
+        return `<span>0</span>`;
+      }
+      if (label === 'Bull') {
+        return `<span class="btn-single-big">Bull</span>`;
+      }
       if (label === 'Bulls Eye') {
         return `<span class="btn-two-line"><span class="btn-line-top">Bulls</span><span class="btn-line-bottom stretch-word">Eye</span></span>`;
       }
@@ -797,6 +813,14 @@
         return `<span class="btn-two-line"><span class="btn-line-top">${word}</span><span class="btn-line-bottom ${scaleClass}">${num}</span></span>`;
       }
       return `<span>${escapeHtml(label)}</span>`;
+    }
+
+    function formatTurnAnnouncement(player, isRedemption) {
+      if (players.length === 1) {
+        return `Der Restwert beträgt ${player.score}.`;
+      }
+      const prefix = isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`;
+      return `${prefix} Der Restwert beträgt ${player.score}.`;
     }
 
     // --- Quotenberechnung relativ zu Triple-20 (60 Punkte = 100%) ---
@@ -1371,7 +1395,7 @@
         renderAll();
 
         const nextP = players[currentPlayerIndex];
-        speakGerman(`${nextP.name} ist dran. Der Restwert beträgt ${nextP.score}.`, () => {
+        speakGerman(formatTurnAnnouncement(nextP, true), () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1404,7 +1428,7 @@
       renderAll();
 
       const nextPlayer = players[currentPlayerIndex];
-      speakGerman(`${nextPlayer.name} ist dran. Der Restwert beträgt ${nextPlayer.score}.`, () => {
+      speakGerman(formatTurnAnnouncement(nextPlayer, false), () => {
         isSwitchingTurn = false;
         renderAll();
       });
@@ -1419,7 +1443,7 @@
         renderAll();
 
         const nextP = players[currentPlayerIndex];
-        speakGerman(`${nextP.name} ist dran. Der Restwert beträgt ${nextP.score}.`, () => {
+        speakGerman(formatTurnAnnouncement(nextP, true), () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1534,7 +1558,7 @@
         renderAll();
 
         const starter = players[currentPlayerIndex];
-        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${starter.name} ist dran. Der Restwert beträgt ${starter.score}.`, () => {
+        speakGerman(`Ausspielen um Platz ${currentRankToAssign}. ${formatTurnAnnouncement(starter, false)}`, () => {
           isSwitchingTurn = false;
           renderAll();
         });
@@ -1641,7 +1665,7 @@
         const missBtn = document.createElement('button');
         missBtn.className = 'dart-btn miss-btn';
         missBtn.disabled = isSwitchingTurn;
-        missBtn.innerHTML = `<span>0</span>`;
+        missBtn.innerHTML = formatButtonLabelHtml('0');
         missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
         keypad.appendChild(missBtn);
       } else {
