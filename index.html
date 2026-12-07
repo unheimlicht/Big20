@@ -34,8 +34,8 @@
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
-      --square-size: min(162px, 42vw);
-      --classic-square-size: min(232px, 68vw);
+      --square-size: min(158px, 41vw);
+      --classic-square-size: min(212px, 60vw);
       --parallax-x: 0px;
       --parallax-y: 0px;
       --tilt-rx: 0deg;
@@ -374,10 +374,10 @@
       color: #991b1b;
     }
 
-    /* Quadratisches Tastenfeld (Hochkant mittig, sicher zwischen Scoreboard und unterer Tabelle) */
+    /* Quadratisches Tastenfeld exakt mittig (50% / 50%) über der Dartscheibe */
     .keypad-wrapper {
       position: fixed;
-      top: 53%;
+      top: 50%;
       left: 50%;
       transform:
         translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
@@ -552,14 +552,14 @@
     }
 
     .classic-5x5 .dart-btn {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       border-radius: 6px;
       padding: 1px 2px;
     }
 
     .classic-5x5 .dart-btn.mod-btn {
       background: rgba(2, 132, 199, 0.34);
-      font-size: 0.6rem;
+      font-size: 0.58rem;
     }
 
     .classic-5x5 .dart-btn.mod-btn.selected-mod {
@@ -569,17 +569,17 @@
     }
 
     .classic-5x5 .dart-btn.miss-btn {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .mod-icon {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       line-height: 1.05;
       display: block;
     }
 
     .mod-label {
-      font-size: 0.5rem;
+      font-size: 0.48rem;
       line-height: 1.05;
       display: block;
       margin-top: 1px;
@@ -625,16 +625,16 @@
       transform-origin: center;
     }
 
-    /* Player Queue (unten vergrößert, damit kein Spieler abgeschnitten wird) */
+    /* Player Queue (unten erweitert für bis zu 7 Spieler ohne Scrollen) */
     .players-panel {
       position: relative;
       z-index: 5;
       background: var(--glass-panel);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
-      padding: 7px 10px;
+      padding: 6px 9px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-height: 174px;
+      max-height: 295px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -645,7 +645,7 @@
       font-size: 0.74rem;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
-      padding: 0 4px 3px;
+      padding: 0 4px 2px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.18);
     }
 
@@ -657,13 +657,27 @@
       display: grid;
       grid-template-columns: 1.6fr 0.7fr 0.75fr 0.95fr;
       align-items: center;
-      padding: 6px 4px;
+      padding: 3px 4px;
       border-radius: 7px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      line-height: 1.15;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
-      margin-top: 3px;
+      margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Variable Skalierung bei wenigen nachfolgenden Spielern */
+    .players-panel.few-players .player-row {
+      padding: 8px 6px;
+      font-size: 1.12rem;
+      margin-top: 4px;
+    }
+
+    .players-panel.very-few-players .player-row {
+      padding: 10px 7px;
+      font-size: 1.2rem;
+      margin-top: 5px;
     }
 
     .player-row.next-up-row {
@@ -1060,7 +1074,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.61</span>
+    <span class="version-tag">Big20 &bull; v4.70</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2646,6 +2660,8 @@
       }
 
       playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
+      playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
+      playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
 
       upcomingIndices.forEach((idx, i) => {
         const p = players[idx];
