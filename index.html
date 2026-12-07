@@ -34,8 +34,8 @@
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
-      --square-size: min(165px, 43vw);
-      --classic-square-size: min(296px, 84vw);
+      --square-size: min(162px, 42vw);
+      --classic-square-size: min(232px, 68vw);
       --parallax-x: 0px;
       --parallax-y: 0px;
       --tilt-rx: 0deg;
@@ -209,6 +209,7 @@
       position: relative;
       z-index: 4;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -220,6 +221,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      flex: 1;
+      min-height: 0;
       gap: 8px;
       width: 100%;
     }
@@ -286,7 +289,7 @@
     }
 
     .main-score {
-      font-size: 3.1rem;
+      font-size: 3.0rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
       margin: 2px 0;
@@ -317,10 +320,10 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld (Hochkant mittig) */
+    /* Quadratisches Tastenfeld (Hochkant mittig, sicher zwischen Scoreboard und unterer Tabelle) */
     .keypad-wrapper {
       position: fixed;
-      top: 50%;
+      top: 53%;
       left: 50%;
       transform:
         translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
@@ -479,14 +482,14 @@
     }
 
     .classic-5x5 .dart-btn {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       border-radius: 6px;
       padding: 1px 2px;
     }
 
     .classic-5x5 .dart-btn.mod-btn {
       background: rgba(2, 132, 199, 0.34);
-      font-size: 0.64rem;
+      font-size: 0.6rem;
     }
 
     .classic-5x5 .dart-btn.mod-btn.selected-mod {
@@ -496,17 +499,17 @@
     }
 
     .classic-5x5 .dart-btn.miss-btn {
-      font-size: 0.94rem;
+      font-size: 0.9rem;
     }
 
     .mod-icon {
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       line-height: 1.05;
       display: block;
     }
 
     .mod-label {
-      font-size: 0.54rem;
+      font-size: 0.5rem;
       line-height: 1.05;
       display: block;
       margin-top: 1px;
@@ -552,7 +555,7 @@
       transform-origin: center;
     }
 
-    /* Player Queue */
+    /* Player Queue (unten) */
     .players-panel {
       position: relative;
       z-index: 5;
@@ -561,7 +564,7 @@
       border-radius: 12px;
       padding: 6px 9px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-height: 124px;
+      max-height: 112px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -593,9 +596,9 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
-    .player-row.active-row {
-      background: rgba(37, 99, 235, 0.28);
-      border-left: 3px solid var(--accent-blue);
+    .player-row.next-up-row {
+      background: rgba(255, 255, 255, 0.26);
+      border-left: 3px solid rgba(77, 107, 138, 0.65);
     }
 
     .player-row.finished-row {
@@ -965,9 +968,9 @@
         <div id="badgeContainer"></div>
       </section>
 
-      <section class="players-panel">
+      <section class="players-panel" id="playersPanel">
         <div class="players-header">
-          <span>Spieler</span>
+          <span>Als nächstes</span>
           <span>Rest</span>
           <span>Würfe</span>
           <span>Quote</span>
@@ -985,7 +988,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.40</span>
+    <span class="version-tag">Big20 &bull; v4.50</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2443,25 +2446,28 @@
         }
       }
 
+      // Untere Tabelle: nur nachfolgende Spieler in chronologischer Reihenfolge (ohne aktiven Spieler)
+      const playersPanel = document.getElementById('playersPanel');
       const listContainer = document.getElementById('playerList');
       listContainer.innerHTML = '';
 
-      const orderedIndices = [];
-      for (let offset = 0; offset < players.length; offset++) {
-        orderedIndices.push((currentPlayerIndex + offset) % players.length);
+      const upcomingIndices = [];
+      for (let offset = 1; offset < players.length; offset++) {
+        upcomingIndices.push((currentPlayerIndex + offset) % players.length);
       }
 
-      orderedIndices.forEach((idx) => {
+      playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
+
+      upcomingIndices.forEach((idx, i) => {
         const p = players[idx];
         const pQuality = getPlayerQualityPercent(p);
         const qualityText = pQuality !== null ? pQuality + '%' : '0%';
 
-        const isCurrent = idx === currentPlayerIndex;
         const row = document.createElement('div');
-        row.className = `player-row ${isCurrent ? 'active-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+        row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
         const statusTag = p.rank ? ` (P${p.rank})` : '';
         row.innerHTML = `
-          <span class="player-name-cell">${isCurrent ? '▶ ' : ''}${escapeHtml(p.name)}${statusTag}</span>
+          <span class="player-name-cell">${escapeHtml(p.name)}${statusTag}</span>
           <span>${p.score}</span>
           <span>${p.totalDarts}</span>
           <span>${qualityText}</span>
