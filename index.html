@@ -980,7 +980,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.31</span>
+    <span class="version-tag">Big20 &bull; v4.32</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1170,6 +1170,7 @@
     let roundNumber = 1;
     let turnDarts = [];
     let turnStartScore = 301;
+    let announcedFinishScoreInTurn = null; // Merkt sich den Restwert, für den in dieser Aufnahme bereits ein Finish-Satz gesagt wurde
     let historyStack = [];
     let isSwitchingTurn = false;
 
@@ -1226,12 +1227,18 @@
       return options;
     }
 
-    function getSmartFinishTipSentence(score, variant) {
+    function getSmartFinishTipSentence(score, variant, markAsAnnounced = false) {
       if (score <= 0 || score > 60) return null;
+      if (announcedFinishScoreInTurn === score) return null;
+
       const options = getOneDartFinishOptions(score, variant);
 
       if (options.length !== 1 && options.length !== 2) return null;
       if (options.length === 1 && options[0].isPlainSingle) return null;
+
+      if (markAsAnnounced) {
+        announcedFinishScoreInTurn = score;
+      }
 
       if (options.length === 1) {
         return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} um direkt zu beenden.`;
@@ -1298,7 +1305,7 @@
       if (players.length > 1) {
         parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
       }
-      const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant);
+      const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
       if (finishSentence) {
         parts.push(finishSentence);
       } else {
@@ -1735,6 +1742,7 @@
       cancelSpeechQueue();
       isSwitchingTurn = false;
       activeMultiplier = null;
+      announcedFinishScoreInTurn = null;
       redemptionState = null;
       pendingNextRankDecision = null;
       document.getElementById('winnerModal').classList.add('hidden');
@@ -1773,6 +1781,7 @@
       activeMultiplier = null;
       turnDarts = [];
       turnStartScore = selectedMode;
+      announcedFinishScoreInTurn = null;
       historyStack = [];
       isSwitchingTurn = false;
       redemptionState = null;
@@ -1830,6 +1839,7 @@
         activeMultiplier,
         turnDarts,
         turnStartScore,
+        announcedFinishScoreInTurn,
         redemptionState
       }));
       if (historyStack.length > 70) historyStack.shift();
@@ -1847,6 +1857,7 @@
       activeMultiplier = prev.activeMultiplier || null;
       turnDarts = prev.turnDarts;
       turnStartScore = prev.turnStartScore;
+      announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
       redemptionState = prev.redemptionState;
       renderAll();
     }
@@ -1938,6 +1949,11 @@
           finishTurnAfterAnnouncement();
         });
       } else {
+        // Falls vor dem 1. Wurf keine 1-Dart-Auflösung vorlag, aber jetzt vor dem 2. oder 3. Wurf eine entsteht:
+        const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+        if (midFinishSentence) {
+          speakGerman(midFinishSentence);
+        }
         renderAll();
       }
     }
@@ -1983,6 +1999,7 @@
         currentPlayerIndex = nextIdx;
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
         renderAll();
 
         const nextP = players[currentPlayerIndex];
@@ -2016,6 +2033,7 @@
 
       turnDarts = [];
       turnStartScore = players[currentPlayerIndex].score;
+      announcedFinishScoreInTurn = null;
       renderAll();
 
       const nextPlayer = players[currentPlayerIndex];
@@ -2031,6 +2049,7 @@
         currentPlayerIndex = nextIdx;
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
         renderAll();
 
         const nextP = players[currentPlayerIndex];
@@ -2183,6 +2202,7 @@
         currentPlayerIndex = activePoolIndices[0];
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
         renderAll();
 
         const starter = players[currentPlayerIndex];
