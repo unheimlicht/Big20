@@ -980,7 +980,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.20</span>
+    <span class="version-tag">Big20 &bull; v4.30</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1177,49 +1177,75 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
 
-    // --- KI-Wurfberater für Restwert <= 60 ---
-    function getBestOptionAdviceUnder60(score, variant) {
-      if (score <= 0 || score > 60) return null;
+    // --- Smarte 1-Dart-Finish-Optionen (nur wenn 1 oder 2 Optionen und keine reine Einzelzahl ohne D/T) ---
+    function getOneDartFinishOptions(score, variant) {
+      if (score <= 0 || score > 60) return [];
 
-      if (variant === 'big20') {
-        if (score === 60) return 'Tipp: Triple-20 für das direkte Finish.';
-        if (score === 50) return 'Tipp: Bulls Eye für das direkte Finish.';
-        if (score === 40) return 'Tipp: Doppel-20 für das direkte Finish.';
-        if (score === 25) return 'Tipp: Bull für 25 Punkte.';
-        if (score === 20) return 'Tipp: Single-20 für das direkte Finish.';
+      const options = [];
+      if (variant === 'classic') {
+        // Triple 1..20
+        for (let n = 20; n >= 1; n--) {
+          if (n * 3 === score) {
+            options.push({ spoken: `Triple ${n}`, isPlainSingle: false });
+          }
+        }
+        // Bulls Eye (50)
+        if (score === 50) {
+          options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
+        }
+        // Doppel 1..20
+        for (let n = 20; n >= 1; n--) {
+          if (n * 2 === score) {
+            options.push({ spoken: `Doppel ${n}`, isPlainSingle: false });
+          }
+        }
+        // Bull (25)
+        if (score === 25) {
+          options.push({ spoken: 'Bull', isPlainSingle: false });
+        }
+        // Einfache Zahl 1..20
+        if (score >= 1 && score <= 20) {
+          options.push({ spoken: `${score}`, isPlainSingle: true });
+        }
+      } else {
+        // Big20: Triple-20 (60), Bulls Eye (50), Doppel-20 (40), Bull (25), Single-20 (20)
+        if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
+        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
+        if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
+        if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
+        if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });
+
+        // Im Checkout-Bereich (< 20): direkter Wert plus evtl. Doppel-X / Triple-X
         if (score < 20) {
-          if (score % 2 === 0 && score / 2 <= 10) {
-            return `Tipp: ${score} direkt oder Doppel ${score / 2} zum Finish.`;
+          const hasDouble = score % 2 === 0 && score / 2 <= 10;
+          const hasTriple = score % 3 === 0 && score / 3 <= 6;
+          if (hasDouble) {
+            options.push({ spoken: `Doppel ${score / 2}`, isPlainSingle: false });
           }
-          if (score % 3 === 0 && score / 3 <= 6) {
-            return `Tipp: ${score} direkt oder Triple ${score / 3} zum Finish.`;
+          if (hasTriple) {
+            options.push({ spoken: `Triple ${score / 3}`, isPlainSingle: false });
           }
-          return `Tipp: ${score} direkt zum Finish.`;
+          options.push({ spoken: `${score}`, isPlainSingle: !hasDouble && !hasTriple });
         }
-        if (score > 40) {
-          return `Tipp: erst auf 40 oder 20 herunterspielen, dann finischen.`;
-        }
-        return `Tipp: gezielt auf 20 spielen, um den Rest sauber abzubauen.`;
       }
 
-      // Klassik-Dart (1-20, Doppel, Triple, Bull 25, Bulls Eye 50)
-      if (score === 60) return 'Tipp: Triple-20 für das direkte Finish.';
-      if (score === 50) return 'Tipp: Bulls Eye oder Triple-20 und Rest 10.';
-      if (score === 40) return 'Tipp: Doppel-20 oder Doppel-10 und Doppel-10.';
-      if (score === 25) return 'Tipp: Bull direkt oder 20 plus 5.';
-      if (score <= 20) return `Tipp: ${score} direkt zum Finish.`;
-      if (score <= 38 && score % 2 === 0) {
-        return `Tipp: Doppel ${score / 2} zum direkten Finish.`;
+      return options;
+    }
+
+    function getSmartFinishTipSentence(score, variant) {
+      if (score <= 0 || score > 60) return null;
+      const options = getOneDartFinishOptions(score, variant);
+
+      // Nur bei genau 1 oder 2 Optionen einen Tipp geben
+      if (options.length !== 1 && options.length !== 2) return null;
+
+      // Keine Tipps für einfache Zahlen ohne Doppel- oder Triple-Möglichkeit (z. B. "7")
+      if (options.length === 1 && options[0].isPlainSingle) return null;
+
+      if (options.length === 1) {
+        return `Wirf ${options[0].spoken} um mit einem Wurf zu beenden.`;
       }
-      if (score <= 57 && score % 3 === 0) {
-        return `Tipp: Triple ${score / 3} zum direkten Finish.`;
-      }
-      if (score > 20) {
-        const firstHit = Math.min(20, score - 1);
-        const rem = score - firstHit;
-        return `Tipp: erst ${firstHit}, dann bleiben ${rem} Punkte.`;
-      }
-      return null;
+      return `Wirf ${options[0].spoken} oder ${options[1].spoken} um mit einem Wurf zu beenden.`;
     }
 
     // --- Regeln-Popup ---
@@ -1282,9 +1308,9 @@
         parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
       }
       parts.push(`Der Restwert beträgt ${player.score}.`);
-      const aiTip = getBestOptionAdviceUnder60(player.score, selectedVariant);
-      if (aiTip) {
-        parts.push(aiTip);
+      const tipSentence = getSmartFinishTipSentence(player.score, selectedVariant);
+      if (tipSentence) {
+        parts.push(tipSentence);
       }
       return parts.join(' ');
     }
@@ -1817,16 +1843,6 @@
       renderAll();
     }
 
-    function speakThrowAndCoachIfNeeded(player, pointsThrown, onAfterSpeak) {
-      const tip = player.score > 0 && player.score <= 60
-        ? getBestOptionAdviceUnder60(player.score, selectedVariant)
-        : null;
-      const text = tip
-        ? `${player.name} hat ${pointsThrown} Punkte. ${tip}`
-        : `${player.name} hat ${pointsThrown} Punkte`;
-      speakGerman(text, onAfterSpeak);
-    }
-
     // --- Wurfverarbeitung ---
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn) return;
@@ -1874,7 +1890,7 @@
         isSwitchingTurn = true;
         renderAll();
 
-        speakThrowAndCoachIfNeeded(player, 0, () => {
+        speakGerman(`${player.name} hat 0 Punkte`, () => {
           finishTurnAfterAnnouncement();
         });
         return;
@@ -1910,14 +1926,10 @@
         const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
         isSwitchingTurn = true;
         renderAll();
-        speakThrowAndCoachIfNeeded(player, turnPointsTotal, () => {
+        speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
           finishTurnAfterAnnouncement();
         });
       } else {
-        const midTip = player.score <= 60 ? getBestOptionAdviceUnder60(player.score, selectedVariant) : null;
-        if (midTip) {
-          speakGerman(midTip);
-        }
         renderAll();
       }
     }
