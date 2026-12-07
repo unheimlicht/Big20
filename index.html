@@ -204,7 +204,7 @@
       text-shadow: var(--text-shadow-light);
     }
 
-    /* Main Bereich */
+    /* Main Bereich (Hochkant) */
     main {
       position: relative;
       z-index: 4;
@@ -216,7 +216,15 @@
       overflow: hidden;
     }
 
-    /* Scoreboard Card (oben) */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* Scoreboard Card */
     .score-card {
       position: relative;
       z-index: 5;
@@ -309,7 +317,7 @@
       color: #78350f;
     }
 
-    /* Quadratisches Tastenfeld exakt auf Bildmitte (50% / 50%) mit 3D-Neigung */
+    /* Quadratisches Tastenfeld (Hochkant mittig) */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -337,6 +345,58 @@
     .keypad-wrapper.speaking-hidden {
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Querformat / Fernsehmodus: Linke Spalte (Scoreboard oben, Spielerliste unten), Tastenfeld rechts */
+    @media (orientation: landscape) {
+      :root {
+        --square-size: min(176px, 38vh);
+        --classic-square-size: min(275px, 64vh);
+      }
+
+      main {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 10px 14px;
+      }
+
+      .left-column {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 100%;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .score-card {
+        padding: 10px 14px;
+      }
+
+      .main-score {
+        font-size: clamp(2.2rem, 8vh, 3.4rem);
+      }
+
+      .players-panel {
+        flex: 1 1 auto;
+        max-height: none;
+        min-height: 0;
+      }
+
+      .keypad-wrapper {
+        position: relative;
+        top: auto;
+        left: auto;
+        flex: 0 0 auto;
+        align-self: center;
+        margin-right: clamp(8px, 3vw, 48px);
+        transform:
+          translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
+          perspective(700px)
+          rotateX(var(--tilt-rx))
+          rotateY(var(--tilt-ry));
+      }
     }
 
     .keypad-grid {
@@ -492,7 +552,7 @@
       transform-origin: center;
     }
 
-    /* Player Queue (unten) */
+    /* Player Queue */
     .players-panel {
       position: relative;
       z-index: 5;
@@ -602,49 +662,6 @@
       font-size: 0.76rem;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
-    }
-
-    /* Querformat-Sperr / Anpassungs-Overlay */
-    .landscape-guard {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 150;
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      text-align: center;
-    }
-
-    @media (orientation: landscape) and (max-height: 540px) {
-      body:not(.allow-landscape) .landscape-guard {
-        display: flex;
-      }
-
-      body.allow-landscape {
-        --square-size: min(132px, 24vh);
-        --classic-square-size: min(200px, 44vh);
-      }
-
-      body.allow-landscape .main-score {
-        font-size: 2rem;
-      }
-
-      body.allow-landscape .players-panel {
-        max-height: 76px;
-      }
-    }
-
-    .landscape-card {
-      background: rgba(240, 246, 255, 0.94);
-      color: #0f172a;
-      border-radius: 16px;
-      padding: 18px;
-      max-width: 380px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
 
     /* Modals */
@@ -913,20 +930,6 @@
 
   <div class="parallax-bg" id="parallaxBg"></div>
 
-  <!-- Hinweis bei Querformat (falls Browser Drehsperre ignoriert) -->
-  <div class="landscape-guard" id="landscapeGuard">
-    <div class="landscape-card">
-      <h2 style="margin-top:0;">Hochkant empfohlen</h2>
-      <p style="font-size:0.84rem; line-height:1.5; color:#334155;">
-        Big20 ist für das Hochformat optimiert. Im Browser lässt sich die Drehung je nach Gerät nicht fest sperren.
-      </p>
-      <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
-        <button class="start-btn" type="button" onclick="tryLockPortrait()">Hochkant sperren versuchen</button>
-        <button class="choice-no" type="button" onclick="allowLandscapeLayout()">Trotzdem quer (kompakt) spielen</button>
-      </div>
-    </div>
-  </div>
-
   <header>
     <div class="header-title-group">
       <button class="title-trigger" type="button" onclick="openRulesModal()" title="Spielregeln anzeigen">
@@ -947,32 +950,34 @@
   <div class="toast" id="toastMsg">Überworfen!</div>
 
   <main>
-    <section class="score-card">
-      <div class="active-player-banner">
-        <span id="activePlayerLabel">Spieler 1 ist dran</span>
-        <div class="dart-dots" id="dartDots">
-          <div class="dart-dot">1</div>
-          <div class="dart-dot">2</div>
-          <div class="dart-dot">3</div>
+    <div class="left-column">
+      <section class="score-card">
+        <div class="active-player-banner">
+          <span id="activePlayerLabel">Spieler 1 ist dran</span>
+          <div class="dart-dots" id="dartDots">
+            <div class="dart-dot">1</div>
+            <div class="dart-dot">2</div>
+            <div class="dart-dot">3</div>
+          </div>
         </div>
-      </div>
-      <div class="main-score" id="mainScore">301</div>
-      <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
-      <div id="badgeContainer"></div>
-    </section>
+        <div class="main-score" id="mainScore">301</div>
+        <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
+        <div id="badgeContainer"></div>
+      </section>
+
+      <section class="players-panel">
+        <div class="players-header">
+          <span>Spieler</span>
+          <span>Rest</span>
+          <span>Würfe</span>
+          <span>Quote</span>
+        </div>
+        <div id="playerList"></div>
+      </section>
+    </div>
 
     <section class="keypad-wrapper" id="keypadWrapper">
       <div class="keypad-grid" id="keypadGrid"></div>
-    </section>
-
-    <section class="players-panel">
-      <div class="players-header">
-        <span>Spieler</span>
-        <span>Rest</span>
-        <span>Würfe</span>
-        <span>Quote</span>
-      </div>
-      <div id="playerList"></div>
     </section>
   </main>
 
@@ -980,7 +985,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.32</span>
+    <span class="version-tag">Big20 &bull; v4.40</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1068,23 +1073,17 @@
       } catch (e) {}
     }
 
-    function allowLandscapeLayout() {
-      document.body.classList.add('allow-landscape');
-    }
-
     function toggleFullscreenMode() {
       try {
         if (!document.fullscreenElement) {
           const el = document.documentElement;
           if (el.requestFullscreen) {
-            el.requestFullscreen().catch(() => showToast('Vollbild vom Browser blockiert'));
+            el.requestFullscreen().catch(() => {});
           }
         } else if (document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
-      } catch (e) {
-        showToast('Vollbild nicht verfügbar');
-      }
+      } catch (e) {}
     }
 
     function tryAutoFullscreenOnStart() {
@@ -1170,7 +1169,7 @@
     let roundNumber = 1;
     let turnDarts = [];
     let turnStartScore = 301;
-    let announcedFinishScoreInTurn = null; // Merkt sich den Restwert, für den in dieser Aufnahme bereits ein Finish-Satz gesagt wurde
+    let announcedFinishScoreInTurn = null;
     let historyStack = [];
     let isSwitchingTurn = false;
 
@@ -1452,7 +1451,7 @@
       playMathematicalSound(mathParams);
     }
 
-    // --- Sprachausgabe (TTS) ohne doppelte/überlappende Auslösung ---
+    // --- Sprachausgabe (TTS) ---
     function cancelSpeechQueue() {
       speechSequenceId++;
       if ('speechSynthesis' in window) {
@@ -1500,10 +1499,6 @@
           window.speechSynthesis.speak(utterance);
         }, 30);
       } catch (e) {
-        finishOnceSafe();
-      }
-
-      function finishOnceSafe() {
         if (currentSeq === speechSequenceId && onDone) onDone();
       }
     }
@@ -1949,7 +1944,6 @@
           finishTurnAfterAnnouncement();
         });
       } else {
-        // Falls vor dem 1. Wurf keine 1-Dart-Auflösung vorlag, aber jetzt vor dem 2. oder 3. Wurf eine entsteht:
         const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
         if (midFinishSentence) {
           speakGerman(midFinishSentence);
