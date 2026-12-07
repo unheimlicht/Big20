@@ -320,10 +320,61 @@
       color: #78350f;
     }
 
+    /* Dartscheiben-Treffer-Pfeile während der Ansage */
+    .board-markers-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform:
+        translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      width: 170px;
+      height: 170px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .board-markers-overlay.visible {
+      opacity: 1;
+    }
+
+    .dart-board-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.55));
+    }
+
+    .dart-board-pin-arrow {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .dart-board-pin-tag {
+      font-size: 0.54rem;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.86);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .dart-board-pin.miss-pin .dart-board-pin-tag {
+      background: rgba(254, 226, 226, 0.9);
+      color: #991b1b;
+    }
+
     /* Quadratisches Tastenfeld (Hochkant mittig, sicher zwischen Scoreboard und unterer Tabelle) */
     .keypad-wrapper {
       position: fixed;
-      top: 53%;
+      top: 52%;
       left: 50%;
       transform:
         translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
@@ -387,18 +438,30 @@
         min-height: 0;
       }
 
-      .keypad-wrapper {
+      .keypad-wrapper,
+      .board-markers-overlay {
         position: relative;
         top: auto;
         left: auto;
         flex: 0 0 auto;
         align-self: center;
         margin-right: clamp(8px, 3vw, 48px);
+      }
+
+      .keypad-wrapper {
         transform:
           translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
           perspective(700px)
           rotateX(var(--tilt-rx))
           rotateY(var(--tilt-ry));
+      }
+
+      .board-markers-overlay {
+        position: fixed;
+        top: 50%;
+        left: calc(100% - clamp(146px, 16vw, 220px));
+        margin-right: 0;
+        transform: translate3d(calc(var(--parallax-x) * -0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
       }
     }
 
@@ -555,16 +618,16 @@
       transform-origin: center;
     }
 
-    /* Player Queue (unten) */
+    /* Player Queue (unten vergrößert, damit kein Spieler abgeschnitten wird) */
     .players-panel {
       position: relative;
       z-index: 5;
       background: var(--glass-panel);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-height: 112px;
+      max-height: 174px;
       overflow-y: auto;
       flex-shrink: 0;
     }
@@ -587,7 +650,7 @@
       display: grid;
       grid-template-columns: 1.6fr 0.7fr 0.75fr 0.95fr;
       align-items: center;
-      padding: 5px 4px;
+      padding: 6px 4px;
       border-radius: 7px;
       font-size: 0.88rem;
       color: #0f172a;
@@ -979,6 +1042,8 @@
       </section>
     </div>
 
+    <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
+
     <section class="keypad-wrapper" id="keypadWrapper">
       <div class="keypad-grid" id="keypadGrid"></div>
     </section>
@@ -988,7 +1053,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.50</span>
+    <span class="version-tag">Big20 &bull; v4.60</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1180,6 +1245,106 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
     let speechSequenceId = 0;
+
+    // --- Dartscheiben-Koordinaten (in % innerhalb des 170x170 Board-Overlays) ---
+    const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+    function getDartboardMarkerPosition(dart, slotIndex) {
+      // Leichter Versatz pro Pfeil (1, 2, 3), damit Pfeile im selben Feld nebeneinander bleiben
+      const spreadAngle = (slotIndex - 1) * 0.36;
+      const spreadRadius = (slotIndex - 1) * 4;
+
+      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') {
+        const missAngles = [2.4, 2.8, 3.1];
+        const ang = missAngles[slotIndex % missAngles.length];
+        return {
+          x: 50 + Math.cos(ang) * 54,
+          y: 50 + Math.sin(ang) * 54,
+          label: '0',
+          isMiss: true
+        };
+      }
+
+      if (dart.label === 'Bulls Eye') {
+        return {
+          x: 50 + Math.cos(spreadAngle) * (2 + spreadRadius * 0.3),
+          y: 50 + Math.sin(spreadAngle) * (2 + spreadRadius * 0.3),
+          label: 'BE',
+          isMiss: false
+        };
+      }
+
+      if (dart.label === 'Bull') {
+        return {
+          x: 50 + Math.cos(spreadAngle) * (10 + spreadRadius * 0.5),
+          y: 50 + Math.sin(spreadAngle) * (10 + spreadRadius * 0.5),
+          label: 'Bull',
+          isMiss: false
+        };
+      }
+
+      let sectorNum = 20;
+      let ringFactor = 0.56; // Single
+
+      const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
+      const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
+      const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
+      const plainNum = Number(dart.label);
+
+      if (tMatch) {
+        sectorNum = Number(tMatch[1]);
+        ringFactor = 0.44;
+      } else if (dMatch) {
+        sectorNum = Number(dMatch[1]);
+        ringFactor = 0.80;
+      } else if (sMatch) {
+        sectorNum = Number(sMatch[1]);
+        ringFactor = 0.62;
+      } else if (plainNum >= 1 && plainNum <= 20) {
+        sectorNum = plainNum;
+        ringFactor = 0.62;
+      }
+
+      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
+      const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
+      // 20 liegt oben bei -90° (-PI/2); jeder Sektor ist 18° = PI/10 breit
+      const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + spreadAngle * 0.25;
+      const radiusPercent = ringFactor * 42 + spreadRadius * 0.4;
+
+      return {
+        x: 50 + Math.cos(angle) * radiusPercent,
+        y: 50 + Math.sin(angle) * radiusPercent,
+        label: dart.label,
+        isMiss: false
+      };
+    }
+
+    function renderBoardMarkers(overlayEl) {
+      const expanded = [];
+      turnDarts.forEach((d) => {
+        for (let i = 0; i < d.dartsUsed; i++) {
+          expanded.push(d);
+        }
+      });
+
+      const showMarkers = isSwitchingTurn && expanded.length > 0;
+      overlayEl.classList.toggle('visible', showMarkers);
+
+      if (!showMarkers) {
+        overlayEl.innerHTML = '';
+        return;
+      }
+
+      overlayEl.innerHTML = expanded.slice(0, 3).map((d, idx) => {
+        const pos = getDartboardMarkerPosition(d, idx);
+        return `
+          <div class="dart-board-pin ${pos.isMiss ? 'miss-pin' : ''}" style="left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%;">
+            <span class="dart-board-pin-arrow">&#127919;</span>
+            <span class="dart-board-pin-tag">${escapeHtml(pos.label)}</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     // --- Smarte 1-Dart-Finish-Optionen (nur wenn 1 oder 2 Optionen und keine reine Einzelzahl ohne D/T) ---
     function getOneDartFinishOptions(score, variant) {
@@ -2256,7 +2421,11 @@
           ? ' • TRIPLE aktiv'
           : '';
       const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
-      badgeContainer.innerHTML = `<span class="status-badge">Klassik-Dart${modText}${subHint}</span>`;
+      if (modText || subHint) {
+        badgeContainer.innerHTML = `<span class="status-badge">${(modText + subHint).replace(/^ • /, '')}</span>`;
+      } else {
+        badgeContainer.innerHTML = '';
+      }
 
       const showOnlyValidMultNumbers = isUnder20 && activeMultiplier !== null;
 
@@ -2377,8 +2546,10 @@
       const wrapper = document.getElementById('keypadWrapper');
       const keypad = document.getElementById('keypadGrid');
       const badgeContainer = document.getElementById('badgeContainer');
+      const markersOverlay = document.getElementById('boardMarkersOverlay');
 
       wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
+      renderBoardMarkers(markersOverlay);
 
       keypad.innerHTML = '';
 
@@ -2446,7 +2617,6 @@
         }
       }
 
-      // Untere Tabelle: nur nachfolgende Spieler in chronologischer Reihenfolge (ohne aktiven Spieler)
       const playersPanel = document.getElementById('playersPanel');
       const listContainer = document.getElementById('playerList');
       listContainer.innerHTML = '';
