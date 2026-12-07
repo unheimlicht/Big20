@@ -34,7 +34,7 @@
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
-      --square-size: min(158px, 41vw);
+      --square-size: min(162px, 42vw);
       --classic-square-size: min(212px, 60vw);
       --parallax-x: 0px;
       --parallax-y: 0px;
@@ -667,7 +667,6 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
-    /* Variable Skalierung bei wenigen nachfolgenden Spielern */
     .players-panel.few-players .player-row {
       padding: 8px 6px;
       font-size: 1.12rem;
@@ -1074,7 +1073,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.70</span>
+    <span class="version-tag">Big20 &bull; v4.80</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2331,35 +2330,63 @@
       const hsInfo = recordHighscore(winner, rankAssigned);
 
       const quality = getPlayerQualityPercent(winner) ?? 0;
-      const baseAnnouncement = `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`;
-      const recordSuffix = hsInfo.isNewHighscore ? ' Glückwunsch, neuer Highscore!' : '';
-      const announcement = `${baseAnnouncement}.${recordSuffix}`;
+      const announcementParts = [
+        `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`
+      ];
+      if (hsInfo.isNewHighscore) {
+        announcementParts.push('Glückwunsch, neuer Highscore!');
+      }
 
-      const remainingPlayers = activePoolIndices.filter(
+      // Alle herausfiltern, die den Platz gewonnen haben ODER bereits ihren Nachwurf hatten
+      const remainingAfterFilter = activePoolIndices.filter(
         (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
+      );
+
+      // Übrige Spieler, die bereits 0 Punkte haben, sofort auf die nächsten freien Plätze setzen
+      let nextFreeRank = rankAssigned + 1;
+      const alreadyZeroIndices = remainingAfterFilter
+        .filter((idx) => players[idx].rank === null && players[idx].score === 0)
+        .sort((a, b) => {
+          const pa = players[a];
+          const pb = players[b];
+          if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
+          const qa = getPlayerQualityPercent(pa) ?? 0;
+          const qb = getPlayerQualityPercent(pb) ?? 0;
+          return qb - qa;
+        });
+
+      alreadyZeroIndices.forEach((zIdx) => {
+        players[zIdx].rank = nextFreeRank;
+        recordHighscore(players[zIdx], nextFreeRank);
+        announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`);
+        nextFreeRank++;
+      });
+
+      const remainingPlayers = remainingAfterFilter.filter(
+        (idx) => players[idx].rank === null && players[idx].score > 0
       );
       activePoolIndices = remainingPlayers;
 
-      const nextRank = rankAssigned + 1;
       const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
+      const announcement = announcementParts.join(' ');
 
       if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
         pendingNextRankDecision = {
           winner,
           quality,
-          nextRank,
+          nextRank: nextFreeRank,
           remainingPlayers,
           hsInfo
         };
 
-        const askText = `${announcement} Soll Platz ${nextRank} ausgespielt werden?`;
+        const askText = `${announcement} Möchtest Du Platz ${nextFreeRank} ausspielen?`;
         speakGerman(askText, () => {
           isSwitchingTurn = false;
           renderAll();
           document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
           document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
           document.getElementById('nextRankText').innerHTML = `
-            Soll <strong>Platz ${nextRank}</strong> ausgespielt werden?
+            Möchtest Du <strong>Platz ${nextFreeRank}</strong> ausspielen?
           `;
           document.getElementById('nextRankModal').classList.remove('hidden');
         });
@@ -2367,11 +2394,9 @@
         if (remainingPlayers.length === 1) {
           const lastIdx = remainingPlayers[0];
           if (players[lastIdx].rank === null) {
-            players[lastIdx].rank = nextRank;
-            recordHighscore(players[lastIdx], nextRank);
+            players[lastIdx].rank = nextFreeRank;
+            recordHighscore(players[lastIdx], nextFreeRank);
           }
-        } else if (remainingPlayers.length >= 2 && !hasOpenPointsToPlay) {
-          autoAssignRemainingZeroPlayers(nextRank, remainingPlayers);
         }
 
         if (hsInfo.isNewHighscore) {
