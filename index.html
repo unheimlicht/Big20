@@ -980,7 +980,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.30</span>
+    <span class="version-tag">Big20 &bull; v4.31</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1176,6 +1176,7 @@
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
+    let speechSequenceId = 0;
 
     // --- Smarte 1-Dart-Finish-Optionen (nur wenn 1 oder 2 Optionen und keine reine Einzelzahl ohne D/T) ---
     function getOneDartFinishOptions(score, variant) {
@@ -1183,39 +1184,32 @@
 
       const options = [];
       if (variant === 'classic') {
-        // Triple 1..20
         for (let n = 20; n >= 1; n--) {
           if (n * 3 === score) {
             options.push({ spoken: `Triple ${n}`, isPlainSingle: false });
           }
         }
-        // Bulls Eye (50)
         if (score === 50) {
           options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
         }
-        // Doppel 1..20
         for (let n = 20; n >= 1; n--) {
           if (n * 2 === score) {
             options.push({ spoken: `Doppel ${n}`, isPlainSingle: false });
           }
         }
-        // Bull (25)
         if (score === 25) {
           options.push({ spoken: 'Bull', isPlainSingle: false });
         }
-        // Einfache Zahl 1..20
         if (score >= 1 && score <= 20) {
           options.push({ spoken: `${score}`, isPlainSingle: true });
         }
       } else {
-        // Big20: Triple-20 (60), Bulls Eye (50), Doppel-20 (40), Bull (25), Single-20 (20)
         if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
         if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
         if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
         if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
         if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });
 
-        // Im Checkout-Bereich (< 20): direkter Wert plus evtl. Doppel-X / Triple-X
         if (score < 20) {
           const hasDouble = score % 2 === 0 && score / 2 <= 10;
           const hasTriple = score % 3 === 0 && score / 3 <= 6;
@@ -1236,16 +1230,13 @@
       if (score <= 0 || score > 60) return null;
       const options = getOneDartFinishOptions(score, variant);
 
-      // Nur bei genau 1 oder 2 Optionen einen Tipp geben
       if (options.length !== 1 && options.length !== 2) return null;
-
-      // Keine Tipps für einfache Zahlen ohne Doppel- oder Triple-Möglichkeit (z. B. "7")
       if (options.length === 1 && options[0].isPlainSingle) return null;
 
       if (options.length === 1) {
-        return `Wirf ${options[0].spoken} um mit einem Wurf zu beenden.`;
+        return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} um direkt zu beenden.`;
       }
-      return `Wirf ${options[0].spoken} oder ${options[1].spoken} um mit einem Wurf zu beenden.`;
+      return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} oder ${options[1].spoken} um direkt zu beenden.`;
     }
 
     // --- Regeln-Popup ---
@@ -1307,10 +1298,11 @@
       if (players.length > 1) {
         parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
       }
-      parts.push(`Der Restwert beträgt ${player.score}.`);
-      const tipSentence = getSmartFinishTipSentence(player.score, selectedVariant);
-      if (tipSentence) {
-        parts.push(tipSentence);
+      const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant);
+      if (finishSentence) {
+        parts.push(finishSentence);
+      } else {
+        parts.push(`Der Restwert beträgt ${player.score}.`);
       }
       return parts.join(' ');
     }
@@ -1453,8 +1445,19 @@
       playMathematicalSound(mathParams);
     }
 
-    // --- Sprachausgabe (TTS) ---
+    // --- Sprachausgabe (TTS) ohne doppelte/überlappende Auslösung ---
+    function cancelSpeechQueue() {
+      speechSequenceId++;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
     function speakGerman(text, onDone) {
+      const currentSeq = ++speechSequenceId;
+
       if (!('speechSynthesis' in window)) {
         if (onDone) onDone();
         return;
@@ -1477,16 +1480,24 @@
           if (finished) return;
           finished = true;
           clearTimeout(fallbackTimer);
+          if (currentSeq !== speechSequenceId) return;
           if (onDone) onDone();
         };
 
-        const fallbackTimer = setTimeout(finishOnce, 4800);
+        const fallbackTimer = setTimeout(finishOnce, 5200);
         utterance.onend = finishOnce;
         utterance.onerror = finishOnce;
 
-        window.speechSynthesis.speak(utterance);
+        setTimeout(() => {
+          if (currentSeq !== speechSequenceId) return;
+          window.speechSynthesis.speak(utterance);
+        }, 30);
       } catch (e) {
-        if (onDone) onDone();
+        finishOnceSafe();
+      }
+
+      function finishOnceSafe() {
+        if (currentSeq === speechSequenceId && onDone) onDone();
       }
     }
 
@@ -1721,9 +1732,7 @@
     }
 
     function openSetupModal() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      cancelSpeechQueue();
       isSwitchingTurn = false;
       activeMultiplier = null;
       redemptionState = null;
@@ -1741,6 +1750,7 @@
       if (names.length === 0) return;
       localStorage.setItem('big20_players', JSON.stringify(names));
 
+      cancelSpeechQueue();
       tryLockPortrait();
       tryAutoFullscreenOnStart();
       initParallaxSensors();
@@ -1827,9 +1837,7 @@
 
     function undoLastAction() {
       if (historyStack.length === 0 || isSwitchingTurn) return;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      cancelSpeechQueue();
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
       activePoolIndices = prev.activePoolIndices;
