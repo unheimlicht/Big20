@@ -264,15 +264,16 @@
     }
 
     .dart-dot {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.32);
       border: 1px solid rgba(15, 23, 42, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      line-height: 1;
       color: #0f172a;
     }
 
@@ -280,6 +281,7 @@
       background: rgba(77, 107, 138, 0.68);
       color: #fff;
       border-color: rgba(54, 79, 107, 0.9);
+      font-size: 0.92rem;
     }
 
     .dart-dot.filled-miss {
@@ -289,16 +291,17 @@
     }
 
     .main-score {
-      font-size: 3.0rem;
+      font-size: 3.6rem;
       color: var(--wallpaper-blue);
-      line-height: 1.0;
-      margin: 2px 0;
+      line-height: 1.02;
+      margin: 2px 0 4px;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
     }
 
     .score-details {
-      font-size: 0.84rem;
-      line-height: 1.25;
+      font-size: 1.22rem;
+      line-height: 1.2;
+      letter-spacing: 0.15px;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
     }
@@ -374,7 +377,7 @@
     /* Quadratisches Tastenfeld (Hochkant mittig, sicher zwischen Scoreboard und unterer Tabelle) */
     .keypad-wrapper {
       position: fixed;
-      top: 52%;
+      top: 53%;
       left: 50%;
       transform:
         translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
@@ -429,7 +432,11 @@
       }
 
       .main-score {
-        font-size: clamp(2.2rem, 8vh, 3.4rem);
+        font-size: clamp(2.5rem, 9vh, 3.8rem);
+      }
+
+      .score-details {
+        font-size: clamp(1rem, 3.2vh, 1.3rem);
       }
 
       .players-panel {
@@ -1053,7 +1060,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.60</span>
+    <span class="version-tag">Big20 &bull; v4.61</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1250,7 +1257,6 @@
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     function getDartboardMarkerPosition(dart, slotIndex) {
-      // Leichter Versatz pro Pfeil (1, 2, 3), damit Pfeile im selben Feld nebeneinander bleiben
       const spreadAngle = (slotIndex - 1) * 0.36;
       const spreadRadius = (slotIndex - 1) * 4;
 
@@ -1284,7 +1290,7 @@
       }
 
       let sectorNum = 20;
-      let ringFactor = 0.56; // Single
+      let ringFactor = 0.56;
 
       const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
       const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
@@ -1307,7 +1313,6 @@
 
       const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
       const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
-      // 20 liegt oben bei -90° (-PI/2); jeder Sektor ist 18° = PI/10 breit
       const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + spreadAngle * 0.25;
       const radiusPercent = ringFactor * 42 + spreadRadius * 0.4;
 
@@ -1476,9 +1481,12 @@
       if (finishSentence) {
         parts.push(finishSentence);
       } else {
-        parts.push(`Der Restwert beträgt ${player.score}.`);
+        const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
+        if (!isFreshStartInFirstRound) {
+          parts.push(`Der Restwert beträgt ${player.score}.`);
+        }
       }
-      return parts.join(' ');
+      return parts.join(' ').trim();
     }
 
     // --- Quotenberechnung relativ zu Triple-20 (60 Punkte = 100%) ---
@@ -1630,6 +1638,11 @@
     }
 
     function speakGerman(text, onDone) {
+      if (!text || !text.trim()) {
+        if (onDone) onDone();
+        return;
+      }
+
       const currentSeq = ++speechSequenceId;
 
       if (!('speechSynthesis' in window)) {
@@ -2199,10 +2212,16 @@
       renderAll();
 
       const nextPlayer = players[currentPlayerIndex];
-      speakGerman(formatTurnAnnouncement(nextPlayer, false), () => {
+      const announcement = formatTurnAnnouncement(nextPlayer, false);
+      if (announcement) {
+        speakGerman(announcement, () => {
+          isSwitchingTurn = false;
+          renderAll();
+        });
+      } else {
         isSwitchingTurn = false;
         renderAll();
-      });
+      }
     }
 
     function advanceRedemptionQueue() {
@@ -2536,7 +2555,7 @@
         dot.className = 'dart-dot';
         if (expandedDarts[i]) {
           dot.classList.add(expandedDarts[i].isHit ? 'filled-hit' : 'filled-miss');
-          dot.textContent = expandedDarts[i].isHit ? '✓' : '0';
+          dot.textContent = expandedDarts[i].isHit ? '🎯' : '0';
         } else {
           dot.textContent = i + 1;
         }
