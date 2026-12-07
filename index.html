@@ -34,8 +34,8 @@
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
-      --square-size: min(162px, 42vw);
-      --classic-square-size: min(212px, 60vw);
+      --square-size: min(258px, 72vw);
+      --classic-square-size: min(258px, 72vw);
       --parallax-x: 0px;
       --parallax-y: 0px;
       --tilt-rx: 0deg;
@@ -147,23 +147,6 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
-    }
-
-    .icon-action-btn {
-      background: rgba(255, 255, 255, 0.38);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 0.9rem;
-      line-height: 1;
-      color: #0f172a;
-      cursor: pointer;
-      box-shadow: 0 7px 16px rgba(15, 23, 42, 0.28);
-    }
-
-    .icon-action-btn:active {
-      transform: scale(0.96);
-      background: rgba(255, 255, 255, 0.65);
     }
 
     .highscore-btn {
@@ -407,8 +390,8 @@
     /* Querformat / Fernsehmodus: Linke Spalte (Scoreboard oben, Spielerliste unten), Tastenfeld rechts */
     @media (orientation: landscape) {
       :root {
-        --square-size: min(176px, 38vh);
-        --classic-square-size: min(275px, 64vh);
+        --square-size: min(265px, 56vh);
+        --classic-square-size: min(295px, 66vh);
       }
 
       main {
@@ -498,7 +481,7 @@
       border: 1px solid rgba(255, 255, 255, 0.62);
       border-radius: 8px;
       color: #0f172a;
-      font-size: 0.86rem;
+      font-size: 1.05rem;
       letter-spacing: 0.05px;
       line-height: 1.05;
       padding: 2px 3px;
@@ -534,7 +517,7 @@
 
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
-      font-size: 0.84rem;
+      font-size: 1.02rem;
       padding: 4px 3px;
     }
 
@@ -544,7 +527,7 @@
 
     .dart-btn.miss-btn {
       background: var(--btn-red);
-      font-size: 1.18rem;
+      font-size: 1.45rem;
     }
 
     .dart-btn.miss-btn:active:not(:disabled) {
@@ -552,14 +535,14 @@
     }
 
     .classic-5x5 .dart-btn {
-      font-size: 0.82rem;
+      font-size: 1.02rem;
       border-radius: 6px;
       padding: 1px 2px;
     }
 
     .classic-5x5 .dart-btn.mod-btn {
       background: rgba(2, 132, 199, 0.34);
-      font-size: 0.58rem;
+      font-size: 0.72rem;
     }
 
     .classic-5x5 .dart-btn.mod-btn.selected-mod {
@@ -569,17 +552,17 @@
     }
 
     .classic-5x5 .dart-btn.miss-btn {
-      font-size: 0.88rem;
+      font-size: 1.15rem;
     }
 
     .mod-icon {
-      font-size: 0.82rem;
+      font-size: 0.96rem;
       line-height: 1.05;
       display: block;
     }
 
     .mod-label {
-      font-size: 0.48rem;
+      font-size: 0.58rem;
       line-height: 1.05;
       display: block;
       margin-top: 1px;
@@ -587,7 +570,7 @@
 
     .btn-single-big {
       display: inline-block;
-      font-size: 1.02rem;
+      font-size: 1.24rem;
       line-height: 1.05;
     }
 
@@ -602,13 +585,13 @@
 
     .btn-line-top {
       display: block;
-      font-size: 0.86rem;
+      font-size: 1.02rem;
       white-space: nowrap;
     }
 
     .btn-line-bottom {
       display: block;
-      font-size: 0.92rem;
+      font-size: 1.1rem;
       white-space: nowrap;
       margin-top: 1px;
     }
@@ -1025,7 +1008,6 @@
       <div class="sub-stats" id="headerInfo">301 | R1</div>
     </div>
     <div class="header-actions">
-      <button class="icon-action-btn" type="button" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
       <button class="highscore-btn" onclick="openHighscoreModal()">
         <span class="hs-btn-top">&#127942; Highscore</span>
         <span class="hs-btn-sub" id="highscoreLeaderLabel">–</span>
@@ -1073,7 +1055,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v4.80</span>
+    <span class="version-tag">Big20 &bull; v4.90</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1157,19 +1139,6 @@
       try {
         if (screen.orientation && typeof screen.orientation.lock === 'function') {
           screen.orientation.lock('portrait').catch(() => {});
-        }
-      } catch (e) {}
-    }
-
-    function toggleFullscreenMode() {
-      try {
-        if (!document.fullscreenElement) {
-          const el = document.documentElement;
-          if (el.requestFullscreen) {
-            el.requestFullscreen().catch(() => {});
-          }
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
         }
       } catch (e) {}
     }
@@ -2337,12 +2306,10 @@
         announcementParts.push('Glückwunsch, neuer Highscore!');
       }
 
-      // Alle herausfiltern, die den Platz gewonnen haben ODER bereits ihren Nachwurf hatten
       const remainingAfterFilter = activePoolIndices.filter(
         (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
       );
 
-      // Übrige Spieler, die bereits 0 Punkte haben, sofort auf die nächsten freien Plätze setzen
       let nextFreeRank = rankAssigned + 1;
       const alreadyZeroIndices = remainingAfterFilter
         .filter((idx) => players[idx].rank === null && players[idx].score === 0)
