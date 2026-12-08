@@ -1356,7 +1356,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.32</span>
+    <span class="version-tag">Big20 &bull; v5.33</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2828,23 +2828,6 @@
         redemptionState = null;
         finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
       }
-    }
-
-    function autoAssignRemainingZeroPlayers(startRank, poolIndices) {
-      const sorted = [...poolIndices].sort((a, b) => {
-        const pa = players[a];
-        const pb = players[b];
-        if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
-        const qa = getPlayerQualityPercent(pa) ?? 0;
-        const qb = getPlayerQualityPercent(pb) ?? 0;
-        return qb - qa;
-      });
-      sorted.forEach((idx, offset) => {
-        const assigned = startRank + offset;
-        players[idx].rank = assigned;
-        recordHighscore(players[idx], assigned);
-      });
-      activePoolIndices = [];
     }
 
     function buildStandingsHtml() {
