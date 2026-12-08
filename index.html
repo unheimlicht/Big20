@@ -221,8 +221,8 @@
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 10px 14px;
-      min-height: 138px;
+      padding: 8px 14px 10px;
+      min-height: 142px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -231,22 +231,41 @@
       flex-shrink: 0;
     }
 
+    .dart-dots-top-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 2px;
+      min-height: 24px;
+    }
+
     .active-player-banner {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 2px;
     }
 
     .active-player-left {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
+      width: 100%;
+      padding-left: 2px;
+    }
+
+    .active-player-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      flex: 1;
       padding-left: 4px;
     }
 
+    /* Avatar ca. 2/3 der Containerhöhe */
     .player-avatar-hero {
       width: clamp(74px, 11vh, 106px);
       height: clamp(74px, 11vh, 106px);
@@ -267,9 +286,6 @@
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
       text-align: left;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding-left: 6px;
     }
 
     .dart-dots {
@@ -279,15 +295,15 @@
     }
 
     .dart-dot {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.32);
       border: 1px solid rgba(15, 23, 42, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       line-height: 1;
       color: #0f172a;
     }
@@ -296,7 +312,7 @@
       background: rgba(77, 107, 138, 0.68);
       color: #fff;
       border-color: rgba(54, 79, 107, 0.9);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .dart-dot.filled-miss {
@@ -306,7 +322,7 @@
     }
 
     .main-score {
-      font-size: 3.7rem;
+      font-size: 3.6rem;
       color: var(--wallpaper-blue);
       line-height: 1.02;
       margin: 2px 0 4px;
@@ -314,12 +330,12 @@
     }
 
     .score-details {
-      font-size: 1.24rem;
+      font-size: 1.2rem;
       line-height: 1.2;
       letter-spacing: 0.15px;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
-      padding-left: 14px;
+      margin-top: 3px;
     }
 
     .status-badge {
@@ -384,6 +400,7 @@
       opacity: 1;
     }
 
+    /* Größerer Avatar beim Spielerwechsel */
     .spotlight-avatar {
       width: clamp(108px, 16vh, 148px);
       height: clamp(108px, 16vh, 148px);
@@ -1291,19 +1308,23 @@
   <main>
     <div class="left-column">
       <section class="score-card">
-        <div class="active-player-banner">
-          <div class="active-player-left">
-            <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
-            <span id="activePlayerLabel">Spieler 1 ist dran</span>
-          </div>
+        <div class="dart-dots-top-row">
           <div class="dart-dots" id="dartDots">
             <div class="dart-dot">1</div>
             <div class="dart-dot">2</div>
             <div class="dart-dot">3</div>
           </div>
         </div>
+        <div class="active-player-banner">
+          <div class="active-player-left">
+            <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
+            <div class="active-player-text-col">
+              <span id="activePlayerLabel">Spieler 1 ist dran</span>
+              <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
+            </div>
+          </div>
+        </div>
         <div class="main-score" id="mainScore">301</div>
-        <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
         <div id="badgeContainer"></div>
       </section>
 
@@ -1335,7 +1356,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.30</span>
+    <span class="version-tag">Big20 &bull; v5.31</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2271,7 +2292,6 @@
       if (!known) return;
 
       const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
-      // Prüfen, ob der Spieler schon in einer Zeile steht
       const existingWrapper = wrappers.find((w) => {
         const inp = w.querySelector('input[type="text"]');
         return inp && inp.value.trim().toLowerCase() === known.name.toLowerCase();
@@ -2281,7 +2301,6 @@
         return;
       }
 
-      // Freie oder Standard-Zeile suchen, sonst neue Zeile anlegen
       const placeholderWrapper = wrappers.find((w) => {
         const inp = w.querySelector('input[type="text"]');
         return !inp || !inp.value.trim() || /^Spieler\s+\d+$/i.test(inp.value.trim());
