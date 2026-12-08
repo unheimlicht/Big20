@@ -423,8 +423,8 @@
     }
 
     .spotlight-sub {
-      margin-top: 6px;
-      font-size: clamp(1rem, 3.4vw, 1.32rem);
+      margin-top: 8px;
+      font-size: clamp(1.35rem, 4.8vw, 1.9rem);
       line-height: 1.2;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
@@ -1356,7 +1356,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.33</span>
+    <span class="version-tag">Big20 &bull; v5.34</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1662,14 +1662,10 @@
 
       avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
       nameEl.textContent = player.name;
-      const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
-      if (isRedemption) {
-        subEl.textContent = `Nachwurf • Rest ${player.score}`;
-      } else if (!isFreshStartInFirstRound) {
-        subEl.textContent = `Restwert ${player.score}`;
-      } else {
-        subEl.textContent = 'Ist dran';
-      }
+      const q = getPlayerQualityPercent(player) ?? 0;
+      subEl.textContent = isRedemption
+        ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
+        : `Deine Wurfquote auf 20 = ${q}%`;
     }
 
     function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
