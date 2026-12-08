@@ -678,6 +678,15 @@
       font-size: 0.72rem;
     }
 
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn {
+      background: var(--btn-red);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn:active:not(:disabled) {
+      background: var(--btn-red-active);
+    }
+
     .classic-5x5 .dart-btn.mod-btn.selected-mod {
       background: rgba(29, 78, 216, 0.68);
       border-color: #ffffff;
@@ -1376,7 +1385,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.36</span>
+    <span class="version-tag">Big20 &bull; v5.37</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2681,15 +2690,12 @@
         feedbackForThrow('bust', { points: 0, isBustOrZero: true });
 
         if (selectedVariant === 'classic') {
-          // Im Klassik-Dart bleibt der Stand VOR diesem überworfenen Wurf erhalten
-          // (vorherige gültige Würfe dieser Aufnahme zählen weiter; verbleibende Pfeile dieser Aufnahme entfallen)
           player.score = scoreBeforeThisDart;
           const dartsConsumed = 1;
           addDartsToPlayerStats(player, 0, dartsConsumed);
           turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
           showToast(`Überworfen! (${scoreBeforeThisDart} bleibt)`);
         } else {
-          // Big20: Überwurf zählt 0, Aufnahme läuft regulär weiter
           player.score = turnStartScore;
           const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
           const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
@@ -3090,7 +3096,6 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
-      // Sanftes Blau-Rot-Pulsieren, wenn mindestens ein Doppel/Triple-Wurf passt, aber auch Überwurf droht
       const hasValidDouble = activeScore >= 2;
       const hasBustingDouble = activeScore < 40;
       const pulseDouble = !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
