@@ -628,6 +628,15 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
     }
 
+    .dart-btn.bust-risk-btn {
+      background: var(--btn-red);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .dart-btn.bust-risk-btn:active:not(:disabled) {
+      background: var(--btn-red-active);
+    }
+
     .dart-btn.checkout-btn {
       background: var(--btn-checkout);
       font-size: 1.02rem;
@@ -1356,7 +1365,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.34</span>
+    <span class="version-tag">Big20 &bull; v5.35</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1760,8 +1769,8 @@
           <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong> (einfaches Checkout).</li>
           <li><strong>Felder 1–20 &amp; Sonderfelder:</strong> Zahlen 1–20 sowie Doppel, Triple, Bull (25) und Bulls Eye (50) zählen.</li>
           <li><strong>Doppel / Triple Sperre:</strong> Nach Klick auf Doppel oder Triple wird eine Zahl erwartet; erneutes Klicken löst die Sperre.</li>
-          <li><strong>Restwert unter 20:</strong> Unmögliche Würfe werden ausgegraut; bei aktivem Doppel/Triple bleiben nur nicht-überworfene Zahlen übrig.</li>
-          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0. Bei Gleichstand/Vorsprung in der Runde greift der Nachwurf; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+          <li><strong>Restwert unter 20:</strong> Überwurf-Felder sind rot markiert; bei aktivem Doppel/Triple bleiben nur nicht-überworfene Zahlen übrig.</li>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen setzt die Aufnahme zurück und beendet sie sofort; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
         `;
       } else {
         titleEl.textContent = 'Regeln – Big20';
@@ -2582,7 +2591,6 @@
 
     function handleClassicNumberClick(num) {
       if (isSwitchingTurn) return;
-      const activeScore = players[currentPlayerIndex].score;
       let points = num;
       let label = `${num}`;
       let sound = 'single20';
@@ -2596,8 +2604,6 @@
         label = `T${num}`;
         sound = 'triple20';
       }
-
-      if (points > activeScore) return;
 
       activeMultiplier = null;
       handleThrow(label, points, true, 1, sound);
@@ -2661,7 +2667,7 @@
 
       if (newScore < 0) {
         feedbackForThrow('bust', { points: 0, isBustOrZero: true });
-        showToast(`Überworfen! (${player.score} bleibt)`);
+        showToast(`Überworfen! (${turnStartScore} bleibt)`);
 
         const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
         const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
@@ -2674,7 +2680,8 @@
         player.totalHits -= priorHitsInTurn;
         player.qualitySum = Math.max(0, (player.qualitySum || 0) - priorQualitySumInTurn);
 
-        let dartsConsumed = 3 - priorDartsInTurn;
+        // Im Klassik-Dart verfallen ggfs. noch zu werfende Pfeile der Aufnahme sofort
+        let dartsConsumed = selectedVariant === 'classic' ? 1 : (3 - priorDartsInTurn);
         if (redemptionState) {
           const cap = redemptionState.targetDartsCount - player.totalDarts;
           dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
@@ -2686,7 +2693,7 @@
         isAnnouncingNextPlayer = false;
         renderAll();
 
-        speakGerman(`${player.name} hat 0 Punkte`, () => {
+        speakGerman(`${player.name} hat überworfen`, () => {
           finishTurnAfterAnnouncement();
         });
         return;
@@ -3044,8 +3051,8 @@
         }
 
         const btn = document.createElement('button');
-        btn.className = `dart-btn ${wouldBust ? 'locked-by-score' : ''}`;
-        btn.disabled = isSwitchingTurn || wouldBust;
+        btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
+        btn.disabled = isSwitchingTurn;
 
         if (activeMultiplier === 'double') {
           btn.textContent = `D${num}`;
@@ -3078,18 +3085,18 @@
       tripleBtn.onclick = () => toggleClassicMultiplier('triple');
       keypad.appendChild(tripleBtn);
 
-      const bullLocked = anyMultSelected || activeScore < 25;
+      const bullBustRisk = !anyMultSelected && activeScore < 25;
       const bullBtn = document.createElement('button');
-      bullBtn.className = `dart-btn mod-btn ${bullLocked ? 'locked-by-score' : ''}`;
-      bullBtn.disabled = isSwitchingTurn || bullLocked;
+      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
       bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
       bullBtn.onclick = () => handleThrow('Bull', 25, true, 1, 'bull');
       keypad.appendChild(bullBtn);
 
-      const bullseyeLocked = anyMultSelected || activeScore < 50;
+      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
       const bullseyeBtn = document.createElement('button');
-      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeLocked ? 'locked-by-score' : ''}`;
-      bullseyeBtn.disabled = isSwitchingTurn || bullseyeLocked;
+      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
       bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
       bullseyeBtn.onclick = () => handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
       keypad.appendChild(bullseyeBtn);
