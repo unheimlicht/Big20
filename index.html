@@ -94,7 +94,7 @@
     header {
       position: relative;
       background: var(--glass-header);
-      padding: 8px 10px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -200,7 +200,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 5px 12px 7px;
       overflow: hidden;
     }
 
@@ -210,18 +210,22 @@
       justify-content: space-between;
       flex: 1;
       min-height: 0;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
     }
 
-    /* Scoreboard Card */
+    /* Scoreboard Card (vergrößert, Raum nach oben bis kurz vor Header genutzt) */
     .score-card {
       position: relative;
       z-index: 5;
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 8px 14px;
+      padding: 10px 14px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       text-align: center;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
       flex-shrink: 0;
@@ -231,31 +235,33 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 2px;
     }
 
     .active-player-left {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       min-width: 0;
+      padding-left: 4px;
     }
 
-    .player-avatar-small {
-      width: 34px;
-      height: 34px;
+    /* Avatar ca. 2/3 der Containerhöhe */
+    .player-avatar-hero {
+      width: clamp(74px, 11vh, 106px);
+      height: clamp(74px, 11vh, 106px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.28);
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.34);
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.4);
     }
 
     #activePlayerLabel {
-      font-size: 1.32rem;
+      font-size: 1.38rem;
       line-height: 1.15;
       letter-spacing: 0.2px;
       color: #0f172a;
@@ -264,6 +270,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding-left: 6px;
     }
 
     .dart-dots {
@@ -300,7 +307,7 @@
     }
 
     .main-score {
-      font-size: 3.6rem;
+      font-size: 3.7rem;
       color: var(--wallpaper-blue);
       line-height: 1.02;
       margin: 2px 0 4px;
@@ -308,11 +315,12 @@
     }
 
     .score-details {
-      font-size: 1.22rem;
+      font-size: 1.24rem;
       line-height: 1.2;
       letter-spacing: 0.15px;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
+      padding-left: 14px;
     }
 
     .status-badge {
@@ -364,7 +372,7 @@
       opacity: 0;
       transition: opacity 0.24s ease, transform 0.24s ease;
       text-align: center;
-      padding: 16px 18px;
+      padding: 18px 18px;
       border-radius: 14px;
       background: rgba(240, 246, 255, 0.34);
       backdrop-filter: blur(12px);
@@ -377,15 +385,16 @@
       opacity: 1;
     }
 
+    /* Größerer Avatar beim Spielerwechsel */
     .spotlight-avatar {
-      width: 92px;
-      height: 92px;
+      width: clamp(108px, 16vh, 148px);
+      height: clamp(108px, 16vh, 148px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.32);
-      margin: 0 auto 8px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.36);
+      margin: 0 auto 10px;
       display: block;
       background: rgba(255, 255, 255, 0.4);
     }
@@ -493,6 +502,7 @@
 
       .score-card {
         padding: 10px 14px;
+        min-height: 150px;
       }
 
       .main-score {
@@ -712,7 +722,7 @@
 
     .players-header {
       display: grid;
-      grid-template-columns: 1.6fr 0.7fr 0.75fr 0.95fr;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       font-size: 0.74rem;
       color: #0f172a;
       text-shadow: var(--text-shadow-light);
@@ -726,7 +736,7 @@
 
     .player-row {
       display: grid;
-      grid-template-columns: 1.6fr 0.7fr 0.75fr 0.95fr;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       align-items: center;
       padding: 3px 4px;
       border-radius: 7px;
@@ -738,16 +748,37 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
+    .player-row-avatar {
+      width: 18px;
+      height: 18px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
     .players-panel.few-players .player-row {
-      padding: 8px 6px;
+      padding: 7px 6px;
       font-size: 1.12rem;
       margin-top: 4px;
     }
 
+    .players-panel.few-players .player-row-avatar {
+      width: 24px;
+      height: 24px;
+    }
+
     .players-panel.very-few-players .player-row {
-      padding: 10px 7px;
+      padding: 9px 7px;
       font-size: 1.2rem;
       margin-top: 5px;
+    }
+
+    .players-panel.very-few-players .player-row-avatar {
+      width: 28px;
+      height: 28px;
     }
 
     .player-row.next-up-row {
@@ -766,10 +797,17 @@
     }
 
     .player-name-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .player-name-text {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding-right: 4px;
     }
 
     /* Footer */
@@ -1148,7 +1186,7 @@
       <section class="score-card">
         <div class="active-player-banner">
           <div class="active-player-left">
-            <img class="player-avatar-small" id="activePlayerAvatar" src="" alt="" />
+            <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
             <span id="activePlayerLabel">Spieler 1 ist dran</span>
           </div>
           <div class="dart-dots" id="dartDots">
@@ -1190,7 +1228,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.10</span>
+    <span class="version-tag">Big20 &bull; v5.20</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -2095,7 +2133,6 @@
         localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
         localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
       } catch (e) {
-        // Fallback falls localStorage-Kontingent bei vielen Bildern voll ist
         try {
           localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
         } catch (e2) {}
@@ -2915,12 +2952,16 @@
         const p = players[idx];
         const pQuality = getPlayerQualityPercent(p);
         const qualityText = pQuality !== null ? pQuality + '%' : '0%';
+        const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
 
         const row = document.createElement('div');
         row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
         const statusTag = p.rank ? ` (P${p.rank})` : '';
         row.innerHTML = `
-          <span class="player-name-cell">${escapeHtml(p.name)}${statusTag}</span>
+          <span class="player-name-cell">
+            <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
+            <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
+          </span>
           <span>${p.score}</span>
           <span>${p.totalDarts}</span>
           <span>${qualityText}</span>
