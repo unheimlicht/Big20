@@ -247,7 +247,6 @@
       padding-left: 4px;
     }
 
-    /* Avatar ca. 2/3 der Containerhöhe */
     .player-avatar-hero {
       width: clamp(74px, 11vh, 106px);
       height: clamp(74px, 11vh, 106px);
@@ -385,7 +384,6 @@
       opacity: 1;
     }
 
-    /* Größerer Avatar beim Spielerwechsel */
     .spotlight-avatar {
       width: clamp(108px, 16vh, 148px);
       height: clamp(108px, 16vh, 148px);
@@ -1001,6 +999,10 @@
       margin-bottom: 10px;
     }
 
+    .player-input-wrapper {
+      position: relative;
+    }
+
     .player-input-row {
       display: flex;
       align-items: center;
@@ -1049,6 +1051,111 @@
       font-size: 0.92rem;
     }
 
+    .autocomplete-dropdown {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 46px;
+      right: 40px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      z-index: 40;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .autocomplete-dropdown.hidden {
+      display: none;
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      color: #0f172a;
+      font-size: 0.86rem;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item:active {
+      background: #eff6ff;
+    }
+
+    .autocomplete-item img {
+      width: 26px;
+      height: 26px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .known-players-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .known-players-section.hidden {
+      display: none;
+    }
+
+    .known-players-label {
+      font-size: 0.76rem;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .known-players-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .known-player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .known-player-chip:active {
+      background: #dbeafe;
+      border-color: var(--accent-blue);
+    }
+
+    .known-player-chip img {
+      width: 22px;
+      height: 22px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
     .remove-player-btn {
       background: #fee2e2;
       color: #b91c1c;
@@ -1070,7 +1177,7 @@
       font-size: 0.86rem;
       color: #334155;
       cursor: pointer;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .start-btn {
@@ -1228,7 +1335,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.20</span>
+    <span class="version-tag">Big20 &bull; v5.30</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1265,6 +1372,11 @@
       <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spieler &amp; Foto (Reihenfolge):</div>
       <div class="player-inputs" id="playerInputs"></div>
       <button class="add-player-btn" onclick="addPlayerInput()">+ Spieler hinzufügen</button>
+
+      <div class="known-players-section hidden" id="knownPlayersSection">
+        <div class="known-players-label">Bekannte Spieler (mit gespeichertem Bild):</div>
+        <div class="known-players-chips" id="knownPlayersChips"></div>
+      </div>
 
       <button class="start-btn" onclick="startGame()">Spiel starten</button>
     </div>
@@ -1310,6 +1422,7 @@
     // --- Standard-Avatar ---
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     let pendingAvatarRow = null;
+    let activeAutocompleteRow = null;
 
     // --- Ausrichtung & Vollbildmodus ---
     function tryLockPortrait() {
@@ -2072,6 +2185,170 @@
       return combos;
     }
 
+    // --- Bekannte Spieler im Hintergrund (mit Avatar) ---
+    function getKnownPlayers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('big20_known_players') || '[]');
+        return Array.isArray(raw) ? raw.filter((item) => item && item.name) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function upsertKnownPlayers(profiles) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
+      const existing = getKnownPlayers();
+      const mapByKey = new Map();
+
+      existing.forEach((item) => {
+        const key = item.name.trim().toLowerCase();
+        if (key) {
+          mapByKey.set(key, {
+            name: item.name.trim(),
+            avatar: item.avatar || DEFAULT_AVATAR_URL
+          });
+        }
+      });
+
+      profiles.forEach((prof) => {
+        const cleanName = (prof.name || '').trim();
+        if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
+        const key = cleanName.toLowerCase();
+        const prev = mapByKey.get(key);
+        const chosenAvatar = (prof.avatar && prof.avatar !== DEFAULT_AVATAR_URL)
+          ? prof.avatar
+          : (prev ? prev.avatar : DEFAULT_AVATAR_URL);
+        mapByKey.set(key, {
+          name: cleanName,
+          avatar: chosenAvatar
+        });
+      });
+
+      const merged = Array.from(mapByKey.values());
+      try {
+        localStorage.setItem('big20_known_players', JSON.stringify(merged));
+      } catch (e) {}
+      renderKnownPlayersBar();
+    }
+
+    function renderKnownPlayersBar() {
+      const section = document.getElementById('knownPlayersSection');
+      const chipsEl = document.getElementById('knownPlayersChips');
+      if (!section || !chipsEl) return;
+
+      const known = getKnownPlayers();
+      if (known.length === 0) {
+        section.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      chipsEl.innerHTML = known.map((kp) => `
+        <button type="button" class="known-player-chip" onclick="selectKnownPlayerFromChip('${escapeHtml(encodeURIComponent(kp.name))}')">
+          <img src="${escapeHtml(kp.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(kp.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyKnownPlayerToRow(wrapperEl, knownPlayer) {
+      if (!wrapperEl || !knownPlayer) return;
+      const row = wrapperEl.querySelector('.player-input-row');
+      if (!row) return;
+      const inp = row.querySelector('input[type="text"]');
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      const avatar = knownPlayer.avatar || DEFAULT_AVATAR_URL;
+      if (inp) inp.value = knownPlayer.name;
+      row.dataset.avatar = avatar;
+      if (thumb) thumb.src = avatar;
+      hideAutocompleteForWrapper(wrapperEl);
+    }
+
+    function selectKnownPlayerFromChip(encodedName) {
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (!known) return;
+
+      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
+      // Prüfen, ob der Spieler schon in einer Zeile steht
+      const existingWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return inp && inp.value.trim().toLowerCase() === known.name.toLowerCase();
+      });
+      if (existingWrapper) {
+        applyKnownPlayerToRow(existingWrapper, known);
+        return;
+      }
+
+      // Freie oder Standard-Zeile suchen, sonst neue Zeile anlegen
+      const placeholderWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return !inp || !inp.value.trim() || /^Spieler\s+\d+$/i.test(inp.value.trim());
+      });
+
+      if (placeholderWrapper) {
+        applyKnownPlayerToRow(placeholderWrapper, known);
+      } else {
+        addPlayerInput(known.name, known.avatar || DEFAULT_AVATAR_URL);
+      }
+    }
+
+    function hideAutocompleteForWrapper(wrapperEl) {
+      if (!wrapperEl) return;
+      const dd = wrapperEl.querySelector('.autocomplete-dropdown');
+      if (dd) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+      }
+      if (activeAutocompleteRow === wrapperEl) {
+        activeAutocompleteRow = null;
+      }
+    }
+
+    function updateAutocompleteForInput(inputEl) {
+      const wrapper = inputEl.closest('.player-input-wrapper');
+      if (!wrapper) return;
+      const dd = wrapper.querySelector('.autocomplete-dropdown');
+      if (!dd) return;
+
+      const query = inputEl.value.trim().toLowerCase();
+      const known = getKnownPlayers();
+      const matches = query
+        ? known.filter((k) => k.name.toLowerCase().includes(query))
+        : known;
+
+      if (matches.length === 0) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+        return;
+      }
+
+      activeAutocompleteRow = wrapper;
+      dd.innerHTML = matches.map((m) => `
+        <button type="button" class="autocomplete-item" onmousedown="event.preventDefault(); selectAutocompleteMatch(this, '${escapeHtml(encodeURIComponent(m.name))}')">
+          <img src="${escapeHtml(m.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(m.name)}</span>
+        </button>
+      `).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function selectAutocompleteMatch(btnEl, encodedName) {
+      const wrapper = btnEl.closest('.player-input-wrapper');
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (wrapper && known) {
+        applyKnownPlayerToRow(wrapper, known);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) {
+        hideAutocompleteForWrapper(activeAutocompleteRow);
+      }
+    });
+
     // --- Spieler-Avatare & Quadratischer Zuschnitt aus dem Speicher ---
     function cropImageToSquareDataUrl(img, targetSize = 240) {
       const canvas = document.createElement('canvas');
@@ -2104,6 +2381,12 @@
             targetRow.dataset.avatar = croppedDataUrl;
             const thumb = targetRow.querySelector('.avatar-pick-btn img');
             if (thumb) thumb.src = croppedDataUrl;
+
+            const inp = targetRow.querySelector('input[type="text"]');
+            const currentName = inp ? inp.value.trim() : '';
+            if (currentName) {
+              upsertKnownPlayers([{ name: currentName, avatar: croppedDataUrl }]);
+            }
           } catch (err) {
             showToast('Bild konnte nicht zugeschnitten werden');
           }
@@ -2129,6 +2412,7 @@
     }
 
     function savePlayerProfilesToStorage(profiles) {
+      upsertKnownPlayers(profiles);
       try {
         localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
         localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
@@ -2151,11 +2435,14 @@
         savedProfiles = savedNames.map((name) => ({ name, avatar: DEFAULT_AVATAR_URL }));
       }
 
+      upsertKnownPlayers(savedProfiles);
+
       const container = document.getElementById('playerInputs');
       container.innerHTML = '';
       savedProfiles.forEach((prof) => {
         addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL);
       });
+      renderKnownPlayersBar();
       updateHighscoreButtonLabel();
     }
 
@@ -2178,24 +2465,28 @@
       const container = document.getElementById('playerInputs');
       const index = container.children.length + 1;
       const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
-      const row = document.createElement('div');
-      row.className = 'player-input-row';
-      row.dataset.avatar = safeAvatar;
-      row.innerHTML = `
-        <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
-          <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
-        </button>
-        <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18" />
-        <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
-        <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
+      const wrapper = document.createElement('div');
+      wrapper.className = 'player-input-wrapper';
+      wrapper.innerHTML = `
+        <div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}">
+          <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
+            <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
+          </button>
+          <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18"
+            onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" />
+          <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
+          <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
+        </div>
+        <div class="autocomplete-dropdown hidden"></div>
       `;
-      container.appendChild(row);
+      container.appendChild(wrapper);
     }
 
     function removePlayerInput(btn) {
       const container = document.getElementById('playerInputs');
-      if (container.children.length > 1) {
-        btn.parentElement.remove();
+      const wrapper = btn.closest('.player-input-wrapper');
+      if (container.children.length > 1 && wrapper) {
+        wrapper.remove();
       }
     }
 
@@ -2207,6 +2498,7 @@
       announcedFinishScoreInTurn = null;
       redemptionState = null;
       pendingNextRankDecision = null;
+      renderKnownPlayersBar();
       document.getElementById('winnerModal').classList.add('hidden');
       document.getElementById('nextRankModal').classList.add('hidden');
       document.getElementById('setupModal').classList.remove('hidden');
