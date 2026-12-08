@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Big20" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" />
+  <link rel="icon" href="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" />
   <title>Big20 | Dart-Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,6 +15,7 @@
   <style>
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
+      --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --glass-card: rgba(240, 246, 255, 0.16);
       --glass-panel: rgba(240, 246, 255, 0.25);
@@ -231,6 +235,25 @@
       margin-bottom: 2px;
     }
 
+    .active-player-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .player-avatar-small {
+      width: 34px;
+      height: 34px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.28);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
     #activePlayerLabel {
       font-size: 1.32rem;
       line-height: 1.15;
@@ -238,6 +261,9 @@
       color: #0f172a;
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
       text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .dart-dots {
@@ -349,6 +375,19 @@
 
     .next-player-spotlight.visible {
       opacity: 1;
+    }
+
+    .spotlight-avatar {
+      width: 92px;
+      height: 92px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.32);
+      margin: 0 auto 8px;
+      display: block;
+      background: rgba(255, 255, 255, 0.4);
     }
 
     .spotlight-name {
@@ -926,11 +965,46 @@
 
     .player-input-row {
       display: flex;
+      align-items: center;
       gap: 6px;
     }
 
-    .player-input-row input {
+    .avatar-pick-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .avatar-pick-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reset-avatar-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 8px;
+      height: 36px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .player-input-row input[type="text"] {
       flex: 1;
+      min-width: 0;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -943,8 +1017,10 @@
       border: none;
       border-radius: 8px;
       padding: 0 11px;
+      height: 36px;
       font-size: 1rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .add-player-btn {
@@ -1047,6 +1123,7 @@
 <body>
 
   <div class="parallax-bg" id="parallaxBg"></div>
+  <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
   <header>
     <div class="header-title-group">
@@ -1070,7 +1147,10 @@
     <div class="left-column">
       <section class="score-card">
         <div class="active-player-banner">
-          <span id="activePlayerLabel">Spieler 1 ist dran</span>
+          <div class="active-player-left">
+            <img class="player-avatar-small" id="activePlayerAvatar" src="" alt="" />
+            <span id="activePlayerLabel">Spieler 1 ist dran</span>
+          </div>
           <div class="dart-dots" id="dartDots">
             <div class="dart-dot">1</div>
             <div class="dart-dot">2</div>
@@ -1096,6 +1176,7 @@
     <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
 
     <div class="next-player-spotlight" id="nextPlayerSpotlight">
+      <img class="spotlight-avatar" id="spotlightAvatar" src="" alt="" />
       <div class="spotlight-name" id="spotlightName"></div>
       <div class="spotlight-sub" id="spotlightSub"></div>
     </div>
@@ -1109,7 +1190,7 @@
     <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
       &#8630; Rückgängig
     </button>
-    <span class="version-tag">Big20 &bull; v5.01</span>
+    <span class="version-tag">Big20 &bull; v5.10</span>
     <button class="footer-btn btn-new-game" onclick="openSetupModal()">
       Neues Spiel
     </button>
@@ -1143,7 +1224,7 @@
         <button class="mode-btn" data-score="901" onclick="selectStartScore(901)">901</button>
       </div>
 
-      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spieler (Reihenfolge):</div>
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spieler &amp; Foto (Reihenfolge):</div>
       <div class="player-inputs" id="playerInputs"></div>
       <button class="add-player-btn" onclick="addPlayerInput()">+ Spieler hinzufügen</button>
 
@@ -1188,6 +1269,10 @@
   </div>
 
   <script>
+    // --- Standard-Avatar ---
+    const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
+    let pendingAvatarRow = null;
+
     // --- Ausrichtung & Vollbildmodus ---
     function tryLockPortrait() {
       try {
@@ -1269,7 +1354,7 @@
     }, { passive: true });
 
     // --- Spielzustand ---
-    const MAX_DART_POINTS = 60; // Triple-20 = 100%
+    const QUALITY_BASELINE_POINTS = 20; // 20 Punkte = 100%, Triple-20 (60) = 300%
     let selectedVariant = 'big20'; // 'big20' | 'classic'
     let selectedMode = 301;
     let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik-Dart)
@@ -1390,6 +1475,7 @@
 
     function renderNextPlayerSpotlight(player, isRedemption) {
       const spotlightEl = document.getElementById('nextPlayerSpotlight');
+      const avatarEl = document.getElementById('spotlightAvatar');
       const nameEl = document.getElementById('spotlightName');
       const subEl = document.getElementById('spotlightSub');
 
@@ -1402,6 +1488,7 @@
         return;
       }
 
+      avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
       nameEl.textContent = player.name;
       const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
       if (isRedemption) {
@@ -1515,7 +1602,7 @@
           <li><strong>Zählende Treffer:</strong> Es zählen nur 20er-Treffer (Single-20, Doppel-20, Triple-20) sowie Bull (25) und Bulls Eye (50). Alles andere zählt 0.</li>
           <li><strong>Bereich ab 59 &amp; unter 20:</strong> Ab 59 werden hohe Treffer stufenweise ausgegraut; unter 20 erscheinen passende Finish-Schaltflächen.</li>
           <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0; nachfolgende Spieler in der Runde können bei weniger Würfen nachziehen.</li>
-          <li><strong>Quote &amp; Plätze:</strong> Triple-20 entspricht 100 %, kleinere Werte anteilig; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+          <li><strong>Quote &amp; Plätze:</strong> 20 Punkte = 100 % (Triple-20 = 300 %); ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
         `;
       }
 
@@ -1565,10 +1652,10 @@
       return parts.join(' ').trim();
     }
 
-    // --- Quotenberechnung relativ zu Triple-20 (60 Punkte = 100%) ---
+    // --- Quotenberechnung relativ zu 20 Punkten = 100% (Triple-20 = 300%) ---
     function getDartRelativeQuality(points) {
-      const clamped = Math.max(0, Math.min(MAX_DART_POINTS, Number(points) || 0));
-      return (clamped / MAX_DART_POINTS) * 100;
+      const val = Math.max(0, Number(points) || 0);
+      return (val / QUALITY_BASELINE_POINTS) * 100;
     }
 
     function getPlayerQualityPercent(player) {
@@ -1645,7 +1732,7 @@
           return;
         }
 
-        const q = Math.max(0.01, Math.min(1, points / MAX_DART_POINTS));
+        const q = Math.max(0.01, Math.min(1, points / 60));
         const rootFreq = 220 * Math.pow(3, q);
 
         if (q >= 0.75) {
@@ -1947,12 +2034,91 @@
       return combos;
     }
 
+    // --- Spieler-Avatare & Quadratischer Zuschnitt aus dem Speicher ---
+    function cropImageToSquareDataUrl(img, targetSize = 240) {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetSize;
+      canvas.height = targetSize;
+      const ctx = canvas.getContext('2d');
+
+      const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      const sx = ((img.naturalWidth || img.width) - minSide) / 2;
+      const sy = ((img.naturalHeight || img.height) - minSide) / 2;
+
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+      return canvas.toDataURL('image/jpeg', 0.78);
+    }
+
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const targetRow = pendingAvatarRow;
+      e.target.value = '';
+      pendingAvatarRow = null;
+
+      if (!file || !targetRow) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const croppedDataUrl = cropImageToSquareDataUrl(img, 240);
+            targetRow.dataset.avatar = croppedDataUrl;
+            const thumb = targetRow.querySelector('.avatar-pick-btn img');
+            if (thumb) thumb.src = croppedDataUrl;
+          } catch (err) {
+            showToast('Bild konnte nicht zugeschnitten werden');
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerAvatarPicker(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      pendingAvatarRow = row;
+      document.getElementById('avatarFileInput').click();
+    }
+
+    function resetRowAvatar(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      row.dataset.avatar = DEFAULT_AVATAR_URL;
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      if (thumb) thumb.src = DEFAULT_AVATAR_URL;
+    }
+
+    function savePlayerProfilesToStorage(profiles) {
+      try {
+        localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
+        localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+      } catch (e) {
+        // Fallback falls localStorage-Kontingent bei vielen Bildern voll ist
+        try {
+          localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+        } catch (e2) {}
+      }
+    }
+
     // --- Setup & Spielstart ---
     function initSetupInputs() {
-      const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
+      let savedProfiles = null;
+      try {
+        savedProfiles = JSON.parse(localStorage.getItem('big20_player_profiles') || 'null');
+      } catch (e) {}
+
+      if (!Array.isArray(savedProfiles) || savedProfiles.length === 0) {
+        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
+        savedProfiles = savedNames.map((name) => ({ name, avatar: DEFAULT_AVATAR_URL }));
+      }
+
       const container = document.getElementById('playerInputs');
       container.innerHTML = '';
-      savedNames.forEach((name) => addPlayerInput(name));
+      savedProfiles.forEach((prof) => {
+        addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL);
+      });
       updateHighscoreButtonLabel();
     }
 
@@ -1971,13 +2137,19 @@
       });
     }
 
-    function addPlayerInput(defaultName = '') {
+    function addPlayerInput(defaultName = '', avatarSrc = DEFAULT_AVATAR_URL) {
       const container = document.getElementById('playerInputs');
       const index = container.children.length + 1;
+      const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
       const row = document.createElement('div');
       row.className = 'player-input-row';
+      row.dataset.avatar = safeAvatar;
       row.innerHTML = `
-        <input type="text" placeholder="Spieler ${index}" value="${defaultName || `Spieler ${index}`}" maxlength="18" />
+        <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
+          <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
+        </button>
+        <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18" />
+        <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
         <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
       `;
       container.appendChild(row);
@@ -2004,12 +2176,16 @@
     }
 
     function startGame() {
-      const inputs = document.querySelectorAll('#playerInputs input');
-      const names = Array.from(inputs)
-        .map((inp, idx) => inp.value.trim() || `Spieler ${idx + 1}`);
+      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
+      const profiles = rows.map((row, idx) => {
+        const inp = row.querySelector('input[type="text"]');
+        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
+        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
+        return { name, avatar };
+      });
 
-      if (names.length === 0) return;
-      localStorage.setItem('big20_players', JSON.stringify(names));
+      if (profiles.length === 0) return;
+      savePlayerProfilesToStorage(profiles);
 
       cancelSpeechQueue();
       tryLockPortrait();
@@ -2017,9 +2193,10 @@
       initParallaxSensors();
       feedbackForThrow('triple20', { isGameStart: true });
 
-      players = names.map((name, idx) => ({
+      players = profiles.map((prof, idx) => ({
         id: idx,
-        name,
+        name: prof.name,
+        avatar: prof.avatar || DEFAULT_AVATAR_URL,
         score: selectedMode,
         totalDarts: 0,
         totalHits: 0,
@@ -2613,6 +2790,7 @@
         : 'Big20';
       document.getElementById('headerInfo').textContent = `${selectedMode} | R${roundNumber}${rankInfo}`;
 
+      document.getElementById('activePlayerAvatar').src = active.avatar || DEFAULT_AVATAR_URL;
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
