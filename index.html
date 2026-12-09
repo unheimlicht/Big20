@@ -149,19 +149,19 @@
       justify-content: center;
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transition: transform 0.22s ease-out, opacity 0.2s ease-out;
       will-change: transform, opacity;
     }
 
     .score-card-inner.shutter-out-up {
-      transform: translateY(-100%);
-      opacity: 0.35;
+      transform: translateY(-16px);
+      opacity: 0.85;
     }
 
     .score-card-inner.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(100%);
-      opacity: 0.35;
+      transform: translateY(16px);
+      opacity: 0.85;
     }
 
     .dart-dots-top-row {
@@ -346,7 +346,7 @@
     .next-player-spotlight.slide-in-ready {
       opacity: 0;
       transform:
-        translate3d(calc(46px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+        translate3d(calc(36px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
     }
 
     .spotlight-avatar {
@@ -786,19 +786,19 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      transition: transform 0.22s ease-out, opacity 0.2s ease-out;
       will-change: transform, opacity;
     }
 
     .player-list-track.shutter-out-up {
-      transform: translateY(-100%);
-      opacity: 0.35;
+      transform: translateY(-16px);
+      opacity: 0.85;
     }
 
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(100%);
-      opacity: 0.35;
+      transform: translateY(16px);
+      opacity: 0.85;
     }
 
     .player-row {
@@ -1513,7 +1513,7 @@
     let pendingAvatarRow = null;
     let activeAutocompleteRow = null;
 
-    // --- Ausrichtung & Vollbildmodus ---
+    // --- Ausrichtung & Vollbildmodus (Vollbild vorübergehend deaktiviert) ---
     function tryLockPortrait() {
       try {
         if (screen.orientation && typeof screen.orientation.lock === 'function') {
@@ -1523,11 +1523,7 @@
     }
 
     function tryAutoFullscreenOnStart() {
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } catch (e) {}
+      // Vorübergehend abgeschaltet, um ungewolltes Umschalten zu vermeiden
     }
 
     // --- 3D-Parallaxe & Neigungs-Effekt ---
@@ -1653,7 +1649,7 @@
           }
           if (afterRenderFn) afterRenderFn();
         });
-      }, 240);
+      }, 170);
     }
 
     // --- Kontextmenü & Navigation ---
