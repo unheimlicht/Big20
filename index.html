@@ -21,13 +21,13 @@
       --glass-panel: rgba(240, 246, 255, 0.25);
       --glass-modal: rgba(240, 246, 255, 0.56);
       --glass-border: rgba(255, 255, 255, 0.48);
-      --btn-blue: rgba(37, 99, 235, 0.28);
-      --btn-blue-active: rgba(29, 78, 216, 0.56);
-      --btn-checkout: rgba(2, 132, 199, 0.30);
-      --btn-checkout-active: rgba(3, 105, 161, 0.58);
+      --wallpaper-blue: #4d6b8a;
+      --btn-blue: rgba(77, 107, 138, 0.30);
+      --btn-blue-active: rgba(77, 107, 138, 0.56);
+      --btn-checkout: rgba(77, 107, 138, 0.34);
+      --btn-checkout-active: rgba(77, 107, 138, 0.58);
       --btn-red: rgba(220, 38, 38, 0.32);
       --btn-red-active: rgba(185, 28, 28, 0.58);
-      --wallpaper-blue: #4d6b8a;
       --text-dark: #0f172a;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
       --btn-text-halo:
@@ -747,14 +747,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 2px 4px;
-      margin-top: -12px;
+      padding: 0 2px 5px;
+      margin-top: -14px;
       flex-shrink: 0;
     }
 
     .circle-icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: transparent;
@@ -764,11 +764,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
       box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
       transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .circle-icon-btn.subtle-fullscreen-btn {
+      width: 32px;
+      height: 32px;
+      font-size: 0.96rem;
+      opacity: 0.58;
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: none;
     }
 
     .circle-icon-btn:active:not(:disabled) {
@@ -1467,6 +1476,9 @@
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">
             &#8630;
           </button>
+          <button type="button" class="circle-icon-btn subtle-fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">
+            &#9974;
+          </button>
           <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">
             +
           </button>
@@ -1608,7 +1620,15 @@
       } catch (e) {}
     }
 
-    function tryAutoFullscreenOnStart() {}
+    function toggleFullscreenMode() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
 
     let baseBeta = null;
     let baseGamma = null;
@@ -1720,6 +1740,16 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
     let speechSequenceId = 0;
+
+    function getRemainingDartsInCurrentTurn() {
+      const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
+      if (redemptionState && players[currentPlayerIndex]) {
+        const needed = redemptionState.targetDartsCount - players[currentPlayerIndex].totalDarts;
+        dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
+      }
+      return dartsLeft;
+    }
 
     function clearSpotlightTimers() {
       if (spotlightExitTimer) {
@@ -2008,8 +2038,11 @@
       });
     }
 
-    function getOneDartFinishOptions(score, variant) {
-      if (score <= 0 || score > 60) return [];
+    // --- Finish-Optionen mit verbleibenden Pfeilen (max. 1 Pfeil pro Option, erweiterbar auf Restwert <= dartsLeft * 60) ---
+    function getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft) {
+      if (score <= 0) return [];
+      const threshold = Math.max(1, dartsLeft) * 60;
+      if (score > threshold) return [];
 
       const options = [];
       if (variant === 'classic') {
@@ -2056,10 +2089,12 @@
     }
 
     function getSmartFinishTipSentence(score, variant, markAsAnnounced = false) {
-      if (score <= 0 || score > 60) return null;
+      const dartsLeft = getRemainingDartsInCurrentTurn();
+      const threshold = dartsLeft * 60;
+      if (score <= 0 || score > threshold) return null;
       if (announcedFinishScoreInTurn === score) return null;
 
-      const options = getOneDartFinishOptions(score, variant);
+      const options = getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft);
 
       if (options.length !== 1 && options.length !== 2) return null;
       if (options.length === 1 && options[0].isPlainSingle) return null;
@@ -2069,9 +2104,9 @@
       }
 
       if (options.length === 1) {
-        return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} um direkt zu beenden.`;
+        return `Dein Restwert ist '${score}'. Schaffst Du '${options[0].spoken}' um zu finishen?`;
       }
-      return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} oder ${options[1].spoken} um direkt zu beenden.`;
+      return `Dein Restwert ist '${score}'. Schaffst Du '${options[0].spoken}' oder '${options[1].spoken}' um zu finishen?`;
     }
 
     function openRulesModal() {
@@ -2304,7 +2339,7 @@
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'de-DE';
-        utterance.rate = 1.02;
+        utterance.rate = 1.2;
 
         const voices = window.speechSynthesis.getVoices();
         const deVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('de'));
@@ -2835,7 +2870,6 @@
       clearSpotlightTimers();
       cancelSpeechQueue();
       tryLockPortrait();
-      tryAutoFullscreenOnStart();
       initParallaxSensors();
       if (playSound) {
         feedbackForThrow('triple20', { isGameStart: true });
@@ -3520,12 +3554,7 @@
       } else {
         wrapper.classList.remove('classic-mode');
 
-        const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-        let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
-        if (redemptionState) {
-          const needed = redemptionState.targetDartsCount - active.totalDarts;
-          dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
-        }
+        const dartsLeft = getRemainingDartsInCurrentTurn();
 
         if (redemptionState) {
           badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
