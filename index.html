@@ -2038,11 +2038,28 @@
       });
     }
 
-    // --- Finish-Optionen mit verbleibenden Pfeilen (max. 1 Pfeil pro Option, erweiterbar auf Restwert <= dartsLeft * 60) ---
+    // --- Finish-Optionen mit verbleibenden Pfeilen (Schwellenwert = dartsLeft * 60) ---
     function getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft) {
       if (score <= 0) return [];
-      const threshold = Math.max(1, dartsLeft) * 60;
+      const darts = Math.max(1, dartsLeft);
+      const threshold = darts * 60;
       if (score > threshold) return [];
+
+      // Spezifische 2-Pfeil-Finishes (z. B. 120 mit 2 Pfeilen -> zwei Mal Triple 20)
+      if (variant === 'classic' && darts >= 2) {
+        if (score === 120) {
+          return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
+        }
+        if (score === 110) {
+          return [{ spoken: 'Triple 20 und Bulls Eye', isPlainSingle: false }];
+        }
+        if (score === 100) {
+          return [
+            { spoken: 'zwei Mal Bulls Eye', isPlainSingle: false },
+            { spoken: 'Triple 20 und Doppel 20', isPlainSingle: false }
+          ];
+        }
+      }
 
       const options = [];
       if (variant === 'classic') {
@@ -2066,6 +2083,9 @@
           options.push({ spoken: `${score}`, isPlainSingle: true });
         }
       } else {
+        if (darts >= 2 && score === 120) {
+          return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
+        }
         if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
         if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
         if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
@@ -2104,9 +2124,9 @@
       }
 
       if (options.length === 1) {
-        return `Dein Restwert ist '${score}'. Schaffst Du '${options[0].spoken}' um zu finishen?`;
+        return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken}?`;
       }
-      return `Dein Restwert ist '${score}'. Schaffst Du '${options[0].spoken}' oder '${options[1].spoken}' um zu finishen?`;
+      return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken} oder ${options[1].spoken}?`;
     }
 
     function openRulesModal() {
@@ -3439,7 +3459,6 @@
       const hasBustingTriple = activeScore < 60;
       const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
 
-      // Letzte Reihe (von unten links): 1. Bulls Eye, 2. Bull, 3. 0, 4. Doppel, 5. Triple
       const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
       const bullseyeBtn = document.createElement('button');
       bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
