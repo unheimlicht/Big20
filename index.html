@@ -149,19 +149,19 @@
       justify-content: center;
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
       will-change: transform, opacity;
     }
 
     .score-card-inner.shutter-out-up {
-      transform: translateY(-42%);
-      opacity: 0.65;
+      transform: translateY(-100%);
+      opacity: 0.35;
     }
 
     .score-card-inner.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(42%);
-      opacity: 0.65;
+      transform: translateY(100%);
+      opacity: 0.35;
     }
 
     .dart-dots-top-row {
@@ -786,19 +786,19 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
       will-change: transform, opacity;
     }
 
     .player-list-track.shutter-out-up {
-      transform: translateY(-42%);
-      opacity: 0.65;
+      transform: translateY(-100%);
+      opacity: 0.35;
     }
 
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(42%);
-      opacity: 0.65;
+      transform: translateY(100%);
+      opacity: 0.35;
     }
 
     .player-row {
@@ -1350,7 +1350,7 @@
       <section class="score-card" id="scoreCard">
         <div class="score-card-inner" id="scoreCardInner">
           <div class="dart-dots-top-row">
-            <span class="card-meta-pill" id="cardMetaPill">Big20 &bull; 301 | R1</span>
+            <span class="card-meta-pill" id="cardMetaPill">Dart &bull; 301 | R1</span>
             <div class="dart-dots" id="dartDots">
               <div class="dart-dot">1</div>
               <div class="dart-dot">2</div>
@@ -1595,7 +1595,7 @@
 
     // --- Spielzustand ---
     const QUALITY_BASELINE_POINTS = 20; // 20 Punkte = 100%, Triple-20 (60) = 300%
-    let selectedVariant = 'big20'; // 'big20' | 'classic'
+    let selectedVariant = 'classic'; // Standardmäßig Dart ('classic' | 'big20')
     let selectedMode = 301;
     let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik-Dart)
     let players = [];
@@ -3451,7 +3451,7 @@
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
 
-    // Direktstart mit den letzten gespeicherten Spielern ohne Start-Modal
+    // Direktstart mit Dart ('classic') und den letzten gespeicherten Spielern ohne Start-Modal
     initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
   </script>
 </body>
