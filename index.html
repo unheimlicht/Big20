@@ -97,8 +97,8 @@
       z-index: 10;
       background: transparent;
       border: none;
-      flex: 0 1 clamp(12px, 3vh, 28px);
-      min-height: 10px;
+      flex: 0 1 clamp(10px, 2.5vh, 22px);
+      min-height: 8px;
       width: 100%;
       pointer-events: none;
       flex-shrink: 1;
@@ -127,14 +127,14 @@
       width: 100%;
     }
 
-    /* Scoreboard Card */
+    /* Scoreboard Card (leicht nach unten erweitert für präzise Teller-Zentrierung) */
     .score-card {
       position: relative;
       z-index: 5;
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 8px 12px 8px;
+      padding: 9px 12px 14px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -273,7 +273,7 @@
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
-      margin: 1px auto 2px;
+      margin: 4px auto 4px;
       text-align: center;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
     }
@@ -573,9 +573,9 @@
 
     .dart-btn:active:not(:disabled),
     .dart-btn.key-pressed-feedback {
-      transform: scale(0.94);
+      transform: scale(0.93);
       background: var(--btn-blue-active);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.45);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.48);
     }
 
     .dart-btn:disabled {
@@ -602,24 +602,27 @@
 
     @keyframes redKeyJitter {
       0%, 100% {
-        transform: translateX(0) scale(0.95);
+        transform: translateX(0) scale(0.94);
       }
-      20% {
-        transform: translateX(-5px) scale(0.95);
+      18% {
+        transform: translateX(-6px) scale(0.94);
       }
-      40% {
-        transform: translateX(5px) scale(0.95);
+      36% {
+        transform: translateX(6px) scale(0.94);
       }
-      60% {
-        transform: translateX(-4px) scale(0.95);
+      54% {
+        transform: translateX(-5px) scale(0.94);
       }
-      80% {
-        transform: translateX(4px) scale(0.95);
+      72% {
+        transform: translateX(5px) scale(0.94);
+      }
+      90% {
+        transform: translateX(-2px) scale(0.94);
       }
     }
 
     .dart-btn.red-key-jitter {
-      animation: redKeyJitter 0.22s ease-in-out;
+      animation: redKeyJitter 0.24s ease-in-out;
     }
 
     @keyframes softBlueRedPulse {
@@ -1708,12 +1711,12 @@
 
       setTimeout(() => {
         btnEl.classList.remove('key-pressed-feedback');
-      }, 150);
+      }, 180);
 
       if (isRedKey) {
         setTimeout(() => {
           btnEl.classList.remove('red-key-jitter');
-        }, 240);
+        }, 250);
       }
     }
 
@@ -2925,9 +2928,12 @@
     }
 
     // --- Klassik-Dart Modifikator-Steuerung ---
-    function toggleClassicMultiplier(mult) {
+    function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn) return;
       triggerHaptic('single20');
+      if (btnEl) {
+        pulseKeyFeedback(btnEl, { isRedKey });
+      }
       if (activeMultiplier === mult) {
         activeMultiplier = null;
       } else {
@@ -3436,28 +3442,33 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
+      // Bei Rest 1 existiert keine nicht-überworfene Doppel-/Triple-Zahl:
+      // Doppel & Triple sind dann vollständig rot markiert, aber klickbar (führen zum Bust)
+      const doubleAlwaysBustAtScore1 = activeScore === 1;
+      const tripleAlwaysBustAtScore1 = activeScore === 1;
+
       const hasValidDouble = activeScore >= 2;
       const hasBustingDouble = activeScore < 40;
-      const pulseDouble = !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
+      const pulseDouble = !doubleAlwaysBustAtScore1 && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
 
       const hasValidTriple = activeScore >= 3;
       const hasBustingTriple = activeScore < 60;
-      const pulseTriple = !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
+      const pulseTriple = !tripleAlwaysBustAtScore1 && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
 
-      const canUseDouble = !isSwitchingTurn && !isTripleSelected && (!isUnder20 || activeScore >= 2);
+      const canUseDouble = !isSwitchingTurn && !isTripleSelected && (!isUnder20 || activeScore >= 2 || doubleAlwaysBustAtScore1);
       const doubleBtn = document.createElement('button');
-      doubleBtn.className = `dart-btn mod-btn ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${!canUseDouble ? 'locked-by-score' : ''}`;
+      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBustAtScore1 ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${!canUseDouble ? 'locked-by-score' : ''}`;
       doubleBtn.disabled = !canUseDouble;
       doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
-      doubleBtn.onclick = () => toggleClassicMultiplier('double');
+      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBustAtScore1);
       keypad.appendChild(doubleBtn);
 
-      const canUseTriple = !isSwitchingTurn && !isDoubleSelected && (!isUnder20 || activeScore >= 3);
+      const canUseTriple = !isSwitchingTurn && !isDoubleSelected && (!isUnder20 || activeScore >= 3 || tripleAlwaysBustAtScore1);
       const tripleBtn = document.createElement('button');
-      tripleBtn.className = `dart-btn mod-btn ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${!canUseTriple ? 'locked-by-score' : ''}`;
+      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBustAtScore1 ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${!canUseTriple ? 'locked-by-score' : ''}`;
       tripleBtn.disabled = !canUseTriple;
       tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
-      tripleBtn.onclick = () => toggleClassicMultiplier('triple');
+      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBustAtScore1);
       keypad.appendChild(tripleBtn);
 
       const bullBustRisk = !anyMultSelected && activeScore < 25;
