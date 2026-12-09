@@ -619,10 +619,10 @@
 
     @keyframes softBlueRedPulse {
       0%, 100% {
-        background: rgba(2, 132, 199, 0.34);
+        background: var(--btn-blue);
       }
       50% {
-        background: rgba(220, 38, 38, 0.30);
+        background: var(--btn-red);
       }
     }
 
@@ -656,7 +656,7 @@
     }
 
     .classic-5x5 .dart-btn.mod-btn {
-      background: rgba(2, 132, 199, 0.34);
+      background: var(--btn-blue);
       font-size: 0.72rem;
     }
 
@@ -670,7 +670,7 @@
     }
 
     .classic-5x5 .dart-btn.mod-btn.selected-mod {
-      background: rgba(29, 78, 216, 0.68);
+      background: var(--btn-blue-active);
       border-color: #ffffff;
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), var(--btn-drop-shadow);
     }
@@ -3394,7 +3394,6 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
-      // Alle Doppel- bzw. Triple-Zahlen würden bei activeScore < 2 bzw. < 3 überwerfen -> rot & klickbar
       const doubleAlwaysBust = activeScore < 2;
       const tripleAlwaysBust = activeScore < 3;
 
@@ -3405,6 +3404,40 @@
       const hasValidTriple = activeScore >= 3;
       const hasBustingTriple = activeScore < 60;
       const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
+
+      // Letzte Reihe (von unten links): 1. Bulls Eye, 2. Bull, 3. 0, 4. Doppel, 5. Triple
+      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
+      const bullseyeBtn = document.createElement('button');
+      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
+      bullseyeBtn.onclick = () => {
+        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
+        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      };
+      keypad.appendChild(bullseyeBtn);
+
+      const bullBustRisk = !anyMultSelected && activeScore < 25;
+      const bullBtn = document.createElement('button');
+      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
+      bullBtn.onclick = () => {
+        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
+        handleThrow('Bull', 25, true, 1, 'bull');
+      };
+      keypad.appendChild(bullBtn);
+
+      const missLocked = anyMultSelected;
+      const missBtn = document.createElement('button');
+      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
+      missBtn.disabled = isSwitchingTurn || missLocked;
+      missBtn.innerHTML = `<span>0</span>`;
+      missBtn.onclick = () => {
+        pulseKeyFeedback(missBtn, { isRedKey: true });
+        handleThrow('0', 0, false, 1, 'miss');
+      };
+      keypad.appendChild(missBtn);
 
       const canUseDouble = !isSwitchingTurn && !isTripleSelected;
       const doubleBtn = document.createElement('button');
@@ -3421,39 +3454,6 @@
       tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
       tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust);
       keypad.appendChild(tripleBtn);
-
-      const bullBustRisk = !anyMultSelected && activeScore < 25;
-      const bullBtn = document.createElement('button');
-      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
-      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
-      bullBtn.onclick = () => {
-        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
-        handleThrow('Bull', 25, true, 1, 'bull');
-      };
-      keypad.appendChild(bullBtn);
-
-      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
-      const bullseyeBtn = document.createElement('button');
-      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
-      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
-      bullseyeBtn.onclick = () => {
-        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
-        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
-      };
-      keypad.appendChild(bullseyeBtn);
-
-      const missLocked = anyMultSelected;
-      const missBtn = document.createElement('button');
-      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
-      missBtn.disabled = isSwitchingTurn || missLocked;
-      missBtn.innerHTML = `<span>0</span>`;
-      missBtn.onclick = () => {
-        pulseKeyFeedback(missBtn, { isRedKey: true });
-        handleThrow('0', 0, false, 1, 'miss');
-      };
-      keypad.appendChild(missBtn);
     }
 
     function renderAll({ skipShutterReset = false } = {}) {
