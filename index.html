@@ -91,7 +91,6 @@
       font-weight: 800;
     }
 
-    /* Oberste Kopfzeile leer & komplett transparent, flexibel für Teller-Zentrierung */
     .top-spacer-header {
       position: relative;
       z-index: 10;
@@ -104,7 +103,6 @@
       flex-shrink: 1;
     }
 
-    /* Main Bereich (Hochkant) */
     main {
       position: relative;
       z-index: 4;
@@ -127,7 +125,6 @@
       width: 100%;
     }
 
-    /* Scoreboard Card (leicht nach unten erweitert für präzise Teller-Zentrierung) */
     .score-card {
       position: relative;
       z-index: 5;
@@ -304,7 +301,6 @@
       color: #78350f;
     }
 
-    /* Dartscheiben-Treffer-Pfeile während der Punkteansage (ohne Einfahr-Animation) */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
@@ -323,7 +319,6 @@
       opacity: 1;
     }
 
-    /* Großer Name des nächsten Spielers in transparenterem Milchglas & Porzellanblau */
     .next-player-spotlight {
       position: fixed;
       top: 50%;
@@ -424,7 +419,6 @@
       color: #991b1b;
     }
 
-    /* Quadratisches Tastenfeld exakt mittig (50% / 50%) über der Dartscheibe */
     .keypad-wrapper {
       position: fixed;
       top: 50%;
@@ -738,7 +732,6 @@
       transform-origin: center;
     }
 
-    /* Bereich unterhalb des aktiven Containers: eine Zeile nach oben gerückte Kreise + passive Spielertabelle */
     .bottom-section {
       position: relative;
       z-index: 5;
@@ -789,7 +782,6 @@
       box-shadow: none;
     }
 
-    /* Player Queue (feste, unveränderliche Containerhöhe während Rolladen-Animation) */
     .players-panel {
       position: relative;
       z-index: 5;
@@ -914,7 +906,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Halbtransparente Milchglas-Modals & animiertes Einfahren */
     @keyframes modalSlideIn {
       0% {
         opacity: 0;
@@ -977,7 +968,6 @@
       text-shadow: var(--text-shadow-light);
     }
 
-    /* Kontextmenü: Hintergrund unverändert, Einflug von unten in die Bildmitte, Ausflug nach unten */
     .context-menu-backdrop {
       background: transparent;
       backdrop-filter: none;
@@ -1442,7 +1432,6 @@
   <div class="parallax-bg" id="parallaxBg"></div>
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
-  <!-- Oberste Kopfzeile leer & komplett transparent -->
   <div class="top-spacer-header" aria-hidden="true"></div>
 
   <div class="toast" id="toastMsg">Überworfen!</div>
@@ -1510,7 +1499,6 @@
     </section>
   </main>
 
-  <!-- Halbtransparentes Kontextmenü über '+' (fliegt von unten in die Bildmitte und nach unten hinaus) -->
   <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
     <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
       <div class="context-menu-list">
@@ -1541,7 +1529,6 @@
     </div>
   </div>
 
-  <!-- Spieler & Startpunkte Modal -->
   <div class="modal-backdrop hidden" id="playersModal" onclick="closePlayersModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2>Spieler &amp; Startpunkte</h2>
@@ -1567,7 +1554,6 @@
     </div>
   </div>
 
-  <!-- Spielregeln Modal -->
   <div class="modal-backdrop hidden" id="rulesModal" onclick="closeRulesModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2 id="rulesTitle">Spielregeln</h2>
@@ -1576,7 +1562,6 @@
     </div>
   </div>
 
-  <!-- Siegertabelle & Weiteren Platz ausspielen? Modal -->
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
@@ -1589,7 +1574,6 @@
     </div>
   </div>
 
-  <!-- Winner / Endstand Modal -->
   <div class="modal-backdrop hidden" id="winnerModal">
     <div class="modal-box" style="text-align: center;">
       <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
@@ -1600,7 +1584,6 @@
     </div>
   </div>
 
-  <!-- Highscore Modal -->
   <div class="modal-backdrop hidden" id="highscoreModal" onclick="closeHighscoreModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2 id="highscoreModalTitle">&#127942; Highscore</h2>
@@ -1613,12 +1596,10 @@
   </div>
 
   <script>
-    // --- Standard-Avatar ---
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     let pendingAvatarRow = null;
     let activeAutocompleteRow = null;
 
-    // --- Ausrichtung & Vollbildmodus (Vollbild vorübergehend deaktiviert) ---
     function tryLockPortrait() {
       try {
         if (screen.orientation && typeof screen.orientation.lock === 'function') {
@@ -1627,11 +1608,8 @@
       } catch (e) {}
     }
 
-    function tryAutoFullscreenOnStart() {
-      // Vorübergehend abgeschaltet, um ungewolltes Umschalten zu vermeiden
-    }
+    function tryAutoFullscreenOnStart() {}
 
-    // --- 3D-Parallaxe & Neigungs-Effekt ---
     let baseBeta = null;
     let baseGamma = null;
     let parallaxActive = false;
@@ -1694,7 +1672,6 @@
       applyParallaxValues(nx * 0.65, ny * 0.65);
     }, { passive: true });
 
-    // --- Tasten-Feedback (kurzes Eindrücken & Zittern bei roten Tasten) ---
     function pulseKeyFeedback(btnEl, { isRedKey = false } = {}) {
       if (!btnEl) return;
       btnEl.classList.remove('key-pressed-feedback', 'red-key-jitter');
@@ -1715,11 +1692,10 @@
       }
     }
 
-    // --- Spielzustand ---
-    const QUALITY_BASELINE_POINTS = 20; // 20 Punkte = 100%, Triple-20 (60) = 300%
-    let selectedVariant = 'classic'; // Standardmäßig Dart ('classic' | 'big20')
+    const QUALITY_BASELINE_POINTS = 20;
+    let selectedVariant = 'classic';
     let selectedMode = 301;
-    let activeMultiplier = null; // null | 'double' | 'triple' (für Klassik-Dart)
+    let activeMultiplier = null;
     let players = [];
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -1756,7 +1732,6 @@
       }
     }
 
-    // --- Synchrone Rolladen-Animation innerhalb aktiver & passiver Container ---
     function animateTurnShutter(mutatorFn, afterRenderFn) {
       if (shutterTimer) {
         clearTimeout(shutterTimer);
@@ -1795,7 +1770,6 @@
       }, 340);
     }
 
-    // --- Kontextmenü & Navigation (fliegt von unten in die Bildmitte und nach unten hinaus) ---
     function openContextMenu() {
       if (contextMenuCloseTimer) {
         clearTimeout(contextMenuCloseTimer);
@@ -1873,7 +1847,6 @@
       openRulesModal();
     }
 
-    // --- Dartscheiben-Koordinaten (in % innerhalb des 170x170 Board-Overlays) ---
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     function getDartboardMarkerPosition(dart, slotIndex) {
@@ -2035,7 +2008,6 @@
       });
     }
 
-    // --- Smarte 1-Dart-Finish-Optionen ---
     function getOneDartFinishOptions(score, variant) {
       if (score <= 0 || score > 60) return [];
 
@@ -2102,7 +2074,6 @@
       return `Dein Restwert ist jetzt ${score}. Wirf ${options[0].spoken} oder ${options[1].spoken} um direkt zu beenden.`;
     }
 
-    // --- Regeln-Popup ---
     function openRulesModal() {
       const titleEl = document.getElementById('rulesTitle');
       const contentEl = document.getElementById('rulesContent');
@@ -2135,7 +2106,6 @@
       document.getElementById('rulesModal').classList.add('hidden');
     }
 
-    // --- Beschriftungs-Helfer für Schaltflächen ---
     function formatButtonLabelHtml(label) {
       if (label === '0') {
         return `<span>0</span>`;
@@ -2173,7 +2143,6 @@
       return parts.join(' ').trim();
     }
 
-    // --- Quotenberechnung relativ zu 20 Punkten = 100% (Triple-20 = 300%) ---
     function getDartRelativeQuality(points) {
       const val = Math.max(0, Number(points) || 0);
       return (val / QUALITY_BASELINE_POINTS) * 100;
@@ -2196,7 +2165,6 @@
       }
     }
 
-    // --- Mathematisch & qualitätsbasiertes Sound-System ---
     function ensureAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
@@ -2281,7 +2249,6 @@
       } catch (e) {}
     }
 
-    // --- Haptik ---
     function triggerHaptic(hapticType) {
       if (!navigator.vibrate) return;
       switch (hapticType) {
@@ -2311,7 +2278,6 @@
       playMathematicalSound(mathParams);
     }
 
-    // --- Sprachausgabe (TTS) ---
     function cancelSpeechQueue() {
       speechSequenceId++;
       if ('speechSynthesis' in window) {
@@ -2368,7 +2334,6 @@
       }
     }
 
-    // --- Getrennte Highscores pro Modus (Big20 vs. Dart/Klassik) ---
     function getHighscoreStorageKey(variant = selectedVariant) {
       return variant === 'classic' ? 'big20_highscores_classic' : 'big20_highscores_big20';
     }
@@ -2508,7 +2473,6 @@
       }[m]));
     }
 
-    // --- Checkout-Kombinationen unter 20 (nur Big20) ---
     function getCheckoutCombinationsUnder20(target) {
       const combos = [];
       if (target < 1 || target >= 20) return combos;
@@ -2543,7 +2507,6 @@
       return combos;
     }
 
-    // --- Bekannte Spieler im Hintergrund (mit Avatar) ---
     function getKnownPlayers() {
       try {
         const raw = JSON.parse(localStorage.getItem('big20_known_players') || '[]');
@@ -2705,7 +2668,6 @@
       }
     });
 
-    // --- Spieler-Avatare & Quadratischer Zuschnitt aus dem Speicher ---
     function cropImageToSquareDataUrl(img, targetSize = 240) {
       const canvas = document.createElement('canvas');
       canvas.width = targetSize;
@@ -2818,7 +2780,6 @@
       });
     }
 
-    // --- Setup & Spielstart ---
     function initSetupInputs() {
       const savedProfiles = getActiveProfilesFromInputsOrStorage();
       upsertKnownPlayers(savedProfiles);
@@ -2922,7 +2883,6 @@
       initGameSession(currentProfiles, { playSound: true });
     }
 
-    // --- Klassik-Dart Modifikator-Steuerung ---
     function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn) return;
       triggerHaptic('single20');
@@ -2958,7 +2918,6 @@
       handleThrow(label, points, true, 1, sound);
     }
 
-    // --- Snapshot & Undo ---
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
         players,
@@ -2996,7 +2955,6 @@
       renderAll();
     }
 
-    // --- Wurfverarbeitung ---
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn) return;
 
@@ -3395,7 +3353,6 @@
       setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
-    // --- Rendering ---
     function renderClassicKeypad(keypad, badgeContainer) {
       const activeScore = players[currentPlayerIndex].score;
       const isUnder20 = activeScore < 20 && activeScore > 0;
@@ -3443,8 +3400,6 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
-      // Bei Rest 1 existiert keine nicht-überworfene Doppel-/Triple-Zahl:
-      // Doppel & Triple sind dann vollständig rot markiert, aber klickbar (führen zum Bust)
       const doubleAlwaysBustAtScore1 = activeScore === 1;
       const tripleAlwaysBustAtScore1 = activeScore === 1;
 
@@ -3684,7 +3639,6 @@
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
 
-    // Direktstart mit Dart ('classic') und den letzten gespeicherten Spielern ohne Start-Modal
     initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
   </script>
 </body>
