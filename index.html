@@ -90,7 +90,7 @@
       font-weight: 800;
     }
 
-    /* Pkt. 4: Oberste Kopfzeile bleibt leer & komplett transparent, flexibel für Teller-Zentrierung */
+    /* Oberste Kopfzeile leer & komplett transparent, flexibel für Teller-Zentrierung */
     .top-spacer-header {
       position: relative;
       z-index: 10;
@@ -147,19 +147,20 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
 
-    /* Pkt. 9: Synchrone Rolladen-Animation innerhalb des aktiven Containers */
     .score-card-inner.shutter-out-up {
-      transform: translateY(-100%);
-      opacity: 0.15;
+      transform: translateY(-76%);
+      opacity: 0.25;
     }
 
     .score-card-inner.shutter-enter-from-bottom {
-      transition: none;
-      transform: translateY(100%);
-      opacity: 0.15;
+      transition: none !important;
+      transform: translateY(76%);
+      opacity: 0.25;
     }
 
     .dart-dots-top-row {
@@ -261,7 +262,6 @@
       border-color: rgba(185, 28, 28, 0.8);
     }
 
-    /* Mittig zentriert innerhalb des mittleren Porzellantellers */
     .main-score {
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
@@ -698,13 +698,13 @@
       transform-origin: center;
     }
 
-    /* Bereich unterhalb des aktiven Containers: runde Icons + passive Spielertabelle */
+    /* Bereich unterhalb des aktiven Containers: eine Zeile nach oben gerückte Kreise + passive Spielertabelle */
     .bottom-section {
       position: relative;
       z-index: 5;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       flex: 1 1 auto;
       min-height: 0;
       justify-content: flex-end;
@@ -714,7 +714,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 2px;
+      padding: 0 2px 4px;
+      margin-top: -12px;
       flex-shrink: 0;
     }
 
@@ -724,17 +725,17 @@
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.62);
       color: #0f172a;
-      text-shadow: var(--text-shadow-light);
+      text-shadow: var(--btn-text-halo);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 1.15rem;
       line-height: 1;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
     }
 
     .circle-icon-btn:active:not(:disabled) {
@@ -757,7 +758,7 @@
       border-radius: 12px;
       padding: 6px 9px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-height: 335px;
+      max-height: 320px;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -782,18 +783,20 @@
     }
 
     .player-list-track {
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
 
     .player-list-track.shutter-out-up {
-      transform: translateY(-28px);
-      opacity: 0.2;
+      transform: translateY(-76%);
+      opacity: 0.25;
     }
 
     .player-list-track.shutter-enter-from-bottom {
-      transition: none;
-      transform: translateY(28px);
-      opacity: 0.2;
+      transition: none !important;
+      transform: translateY(76%);
+      opacity: 0.25;
     }
 
     .player-row {
@@ -872,7 +875,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Pkt. 3, 5 & 10: Halbtransparente Milchglas-Modals & animiertes Einfahren */
+    /* Halbtransparente Milchglas-Modals & animiertes Einfahren */
     @keyframes modalSlideIn {
       0% {
         opacity: 0;
@@ -1335,7 +1338,7 @@
   <div class="parallax-bg" id="parallaxBg"></div>
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
-  <!-- Pkt. 4: Oberste Kopfzeile leer & komplett transparent -->
+  <!-- Oberste Kopfzeile leer & komplett transparent -->
   <div class="top-spacer-header" aria-hidden="true"></div>
 
   <div class="toast" id="toastMsg">Überworfen!</div>
@@ -1403,7 +1406,7 @@
     </section>
   </main>
 
-  <!-- Pkt. 2: Halbtransparentes Kontextmenü über '+' -->
+  <!-- Halbtransparentes Kontextmenü über '+' -->
   <div class="modal-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
     <div class="modal-box context-menu-box" onclick="event.stopPropagation()">
       <div class="context-menu-list">
@@ -1604,7 +1607,7 @@
     let historyStack = [];
     let isSwitchingTurn = false;
     let isAnnouncingNextPlayer = false;
-    let shutterAnimating = false;
+    let shutterTimer = null;
 
     let redemptionState = null;
     let pendingNextRankDecision = null;
@@ -1612,20 +1615,20 @@
     let speechSequenceId = 0;
 
     // --- Synchrone Rolladen-Animation innerhalb aktiver & passiver Container ---
-    function animateTurnShutter(mutatorFn) {
-      if (shutterAnimating) {
-        mutatorFn();
-        renderAll();
-        return;
+    function animateTurnShutter(mutatorFn, afterRenderFn) {
+      if (shutterTimer) {
+        clearTimeout(shutterTimer);
+        shutterTimer = null;
       }
-      shutterAnimating = true;
+
       const cardInner = document.getElementById('scoreCardInner');
       const listTrack = document.getElementById('playerListTrack');
 
       if (cardInner) cardInner.classList.add('shutter-out-up');
       if (listTrack) listTrack.classList.add('shutter-out-up');
 
-      setTimeout(() => {
+      shutterTimer = setTimeout(() => {
+        shutterTimer = null;
         mutatorFn();
         renderAll();
 
@@ -1635,13 +1638,17 @@
         if (freshListTrack) freshListTrack.classList.add('shutter-enter-from-bottom');
 
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (freshCardInner) freshCardInner.classList.remove('shutter-enter-from-bottom');
-            if (freshListTrack) freshListTrack.classList.remove('shutter-enter-from-bottom');
-            shutterAnimating = false;
-          });
+          if (freshCardInner) {
+            void freshCardInner.offsetHeight;
+            freshCardInner.classList.remove('shutter-enter-from-bottom');
+          }
+          if (freshListTrack) {
+            void freshListTrack.offsetHeight;
+            freshListTrack.classList.remove('shutter-enter-from-bottom');
+          }
+          if (afterRenderFn) afterRenderFn();
         });
-      }, 210);
+      }, 240);
     }
 
     // --- Kontextmenü & Navigation ---
@@ -1814,9 +1821,8 @@
 
       spotlightEl.classList.add('slide-in-ready');
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          spotlightEl.classList.remove('slide-in-ready');
-        });
+        void spotlightEl.offsetHeight;
+        spotlightEl.classList.remove('slide-in-ready');
       });
     }
 
@@ -2933,8 +2939,9 @@
           turnDarts = [];
           turnStartScore = players[currentPlayerIndex].score;
           announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
         });
-        announceNextPlayerWithSpotlight(players[nextIdx], true);
       } else {
         finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
       }
@@ -2963,9 +2970,9 @@
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
         announcedFinishScoreInTurn = null;
+      }, () => {
+        announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
       });
-
-      announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
     }
 
     function advanceRedemptionQueue() {
@@ -2976,8 +2983,9 @@
           turnDarts = [];
           turnStartScore = players[currentPlayerIndex].score;
           announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
         });
-        announceNextPlayerWithSpotlight(players[nextIdx], true);
       } else {
         const winnerIdx = redemptionState.candidatePlayerIndex;
         const rankAssigned = redemptionState.pendingRank;
