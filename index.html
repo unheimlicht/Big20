@@ -134,7 +134,7 @@
       background: var(--glass-card);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      padding: 9px 12px 14px;
+      padding: 10px 12px 15px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -273,7 +273,7 @@
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
-      margin: 4px auto 4px;
+      margin: 5px auto 3px;
       text-align: center;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
     }
@@ -571,11 +571,10 @@
       min-height: 0;
     }
 
-    .dart-btn:active:not(:disabled),
     .dart-btn.key-pressed-feedback {
-      transform: scale(0.93);
+      transform: scale(0.92);
       background: var(--btn-blue-active);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.48);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.52);
     }
 
     .dart-btn:disabled {
@@ -595,7 +594,6 @@
       border-color: rgba(255, 255, 255, 0.68);
     }
 
-    .dart-btn.bust-risk-btn:active:not(:disabled),
     .dart-btn.bust-risk-btn.key-pressed-feedback {
       background: var(--btn-red-active);
     }
@@ -605,24 +603,24 @@
         transform: translateX(0) scale(0.94);
       }
       18% {
-        transform: translateX(-6px) scale(0.94);
+        transform: translateX(-7px) scale(0.94);
       }
       36% {
-        transform: translateX(6px) scale(0.94);
+        transform: translateX(7px) scale(0.94);
       }
       54% {
-        transform: translateX(-5px) scale(0.94);
+        transform: translateX(-6px) scale(0.94);
       }
       72% {
-        transform: translateX(5px) scale(0.94);
+        transform: translateX(6px) scale(0.94);
       }
       90% {
-        transform: translateX(-2px) scale(0.94);
+        transform: translateX(-3px) scale(0.94);
       }
     }
 
     .dart-btn.red-key-jitter {
-      animation: redKeyJitter 0.24s ease-in-out;
+      animation: redKeyJitter 0.26s ease-in-out;
     }
 
     @keyframes softBlueRedPulse {
@@ -644,7 +642,6 @@
       padding: 4px 3px;
     }
 
-    .dart-btn.checkout-btn:active:not(:disabled),
     .dart-btn.checkout-btn.key-pressed-feedback {
       background: var(--btn-checkout-active);
     }
@@ -654,7 +651,6 @@
       font-size: 1.45rem;
     }
 
-    .dart-btn.miss-btn:active:not(:disabled),
     .dart-btn.miss-btn.key-pressed-feedback {
       background: var(--btn-red-active);
     }
@@ -675,7 +671,6 @@
       border-color: rgba(255, 255, 255, 0.68);
     }
 
-    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn:active:not(:disabled),
     .classic-5x5 .dart-btn.mod-btn.bust-risk-btn.key-pressed-feedback {
       background: var(--btn-red-active);
     }
@@ -1716,7 +1711,7 @@
       if (isRedKey) {
         setTimeout(() => {
           btnEl.classList.remove('red-key-jitter');
-        }, 250);
+        }, 260);
       }
     }
 
@@ -3310,6 +3305,8 @@
         speakGerman(askText, () => {
           isSwitchingTurn = false;
           isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
           renderAll();
           document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
           document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
@@ -3334,6 +3331,8 @@
         speakGerman(announcement, () => {
           isSwitchingTurn = false;
           isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
           renderAll();
           showFinalWinnerModal(winner, quality, hsInfo);
         });
@@ -3346,13 +3345,15 @@
       pendingNextRankDecision = null;
       if (!decision) return;
 
-      if (playNext) {
+      if (playNext && Array.isArray(activePoolIndices) && activePoolIndices.length >= 2) {
         currentRankToAssign = decision.nextRank;
         currentPlayerIndex = activePoolIndices[0];
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
         announcedFinishScoreInTurn = null;
         isSwitchingTurn = true;
+        isSlidingSpotlightOut = false;
+        revealAvatarDuringExit = false;
         announceNextPlayerWithSpotlight(
           players[currentPlayerIndex],
           false,
