@@ -150,17 +150,17 @@
       justify-content: center;
       transform: translateY(0);
       opacity: 1;
-      transition: opacity 0.42s ease-out;
-      will-change: opacity;
+      transition: transform 0.36s ease-out;
+      will-change: transform;
     }
 
     .score-card-inner.shutter-out-up {
-      opacity: 0.45;
+      transform: translateY(-4px);
     }
 
     .score-card-inner.shutter-enter-from-bottom {
       transition: none !important;
-      opacity: 0.45;
+      transform: translateY(4px);
     }
 
     .dart-dots-top-row {
@@ -792,17 +792,17 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: opacity 0.42s ease-out;
-      will-change: opacity;
+      transition: transform 0.36s ease-out;
+      will-change: transform;
     }
 
     .player-list-track.shutter-out-up {
-      opacity: 0.45;
+      transform: translateY(-4px);
     }
 
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
-      opacity: 0.45;
+      transform: translateY(4px);
     }
 
     .player-row {
@@ -1645,11 +1645,11 @@
         requestAnimationFrame(() => {
           if (freshCardInner) {
             void freshCardInner.offsetHeight;
-            freshCardInner.classList.remove('shutter-enter-from-bottom');
+            freshCardInner.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
           }
           if (freshListTrack) {
             void freshListTrack.offsetHeight;
-            freshListTrack.classList.remove('shutter-enter-from-bottom');
+            freshListTrack.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
           }
           if (afterRenderFn) afterRenderFn();
         });
@@ -1841,7 +1841,7 @@
       speakGerman(fullText, () => {
         isAnnouncingNextPlayer = false;
         isSwitchingTurn = false;
-        renderAll({ skipShutterReset: true });
+        renderAll();
       });
     }
 
