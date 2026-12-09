@@ -334,7 +334,7 @@
       z-index: 8;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.24s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: center;
       padding: 18px 18px;
       border-radius: 16px;
@@ -357,9 +357,9 @@
 
     .next-player-spotlight.slide-out-up {
       opacity: 0;
-      transition: opacity 0.2s ease-in, transform 0.22s ease-in;
+      transition: opacity 0.24s ease-in, transform 0.26s ease-in;
       transform:
-        translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - 140px - var(--parallax-y) * 0.35), 0);
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-85vh - var(--parallax-y) * 0.35), 0);
     }
 
     .spotlight-avatar {
@@ -570,10 +570,11 @@
       min-height: 0;
     }
 
-    .dart-btn:active:not(:disabled) {
-      transform: scale(0.96);
+    .dart-btn:active:not(:disabled),
+    .dart-btn.key-pressed-feedback {
+      transform: scale(0.94);
       background: var(--btn-blue-active);
-      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.38);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.45);
     }
 
     .dart-btn:disabled {
@@ -593,8 +594,31 @@
       border-color: rgba(255, 255, 255, 0.68);
     }
 
-    .dart-btn.bust-risk-btn:active:not(:disabled) {
+    .dart-btn.bust-risk-btn:active:not(:disabled),
+    .dart-btn.bust-risk-btn.key-pressed-feedback {
       background: var(--btn-red-active);
+    }
+
+    @keyframes redKeyJitter {
+      0%, 100% {
+        transform: translateX(0) scale(0.95);
+      }
+      20% {
+        transform: translateX(-5px) scale(0.95);
+      }
+      40% {
+        transform: translateX(5px) scale(0.95);
+      }
+      60% {
+        transform: translateX(-4px) scale(0.95);
+      }
+      80% {
+        transform: translateX(4px) scale(0.95);
+      }
+    }
+
+    .dart-btn.red-key-jitter {
+      animation: redKeyJitter 0.22s ease-in-out;
     }
 
     @keyframes softBlueRedPulse {
@@ -616,7 +640,8 @@
       padding: 4px 3px;
     }
 
-    .dart-btn.checkout-btn:active:not(:disabled) {
+    .dart-btn.checkout-btn:active:not(:disabled),
+    .dart-btn.checkout-btn.key-pressed-feedback {
       background: var(--btn-checkout-active);
     }
 
@@ -625,7 +650,8 @@
       font-size: 1.45rem;
     }
 
-    .dart-btn.miss-btn:active:not(:disabled) {
+    .dart-btn.miss-btn:active:not(:disabled),
+    .dart-btn.miss-btn.key-pressed-feedback {
       background: var(--btn-red-active);
     }
 
@@ -645,7 +671,8 @@
       border-color: rgba(255, 255, 255, 0.68);
     }
 
-    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn:active:not(:disabled) {
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn:active:not(:disabled),
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn.key-pressed-feedback {
       background: var(--btn-red-active);
     }
 
@@ -1600,6 +1627,27 @@
       applyParallaxValues(nx * 0.65, ny * 0.65);
     }, { passive: true });
 
+    // --- Tasten-Feedback (kurzes Eindrücken & Zittern bei roten Tasten) ---
+    function pulseKeyFeedback(btnEl, { isRedKey = false } = {}) {
+      if (!btnEl) return;
+      btnEl.classList.remove('key-pressed-feedback', 'red-key-jitter');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('key-pressed-feedback');
+      if (isRedKey) {
+        btnEl.classList.add('red-key-jitter');
+      }
+
+      setTimeout(() => {
+        btnEl.classList.remove('key-pressed-feedback');
+      }, 150);
+
+      if (isRedKey) {
+        setTimeout(() => {
+          btnEl.classList.remove('red-key-jitter');
+        }, 240);
+      }
+    }
+
     // --- Spielzustand ---
     const QUALITY_BASELINE_POINTS = 20; // 20 Punkte = 100%, Triple-20 (60) = 300%
     let selectedVariant = 'classic'; // Standardmäßig Dart ('classic' | 'big20')
@@ -1874,7 +1922,7 @@
           avatarRevealTimer = null;
           revealAvatarDuringExit = true;
           renderAll({ skipShutterReset: true });
-        }, 110);
+        }, 120);
 
         spotlightExitTimer = setTimeout(() => {
           spotlightExitTimer = null;
@@ -1883,7 +1931,7 @@
           isAnnouncingNextPlayer = false;
           isSwitchingTurn = false;
           renderAll();
-        }, 220);
+        }, 260);
       });
     }
 
@@ -2786,8 +2834,9 @@
       renderAll();
     }
 
-    function handleClassicNumberClick(num) {
+    function handleClassicNumberClick(num, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn) return;
+      pulseKeyFeedback(btnEl, { isRedKey });
       let points = num;
       let label = `${num}`;
       let sound = 'single20';
@@ -3277,7 +3326,7 @@
         } else {
           btn.textContent = `${num}`;
         }
-        btn.onclick = () => handleClassicNumberClick(num);
+        btn.onclick = () => handleClassicNumberClick(num, btn, wouldBust);
         keypad.appendChild(btn);
       }
 
@@ -3314,7 +3363,10 @@
       bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
       bullBtn.disabled = isSwitchingTurn || anyMultSelected;
       bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
-      bullBtn.onclick = () => handleThrow('Bull', 25, true, 1, 'bull');
+      bullBtn.onclick = () => {
+        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
+        handleThrow('Bull', 25, true, 1, 'bull');
+      };
       keypad.appendChild(bullBtn);
 
       const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
@@ -3322,7 +3374,10 @@
       bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
       bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
       bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
-      bullseyeBtn.onclick = () => handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      bullseyeBtn.onclick = () => {
+        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
+        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      };
       keypad.appendChild(bullseyeBtn);
 
       const missLocked = anyMultSelected;
@@ -3330,7 +3385,10 @@
       missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
       missBtn.disabled = isSwitchingTurn || missLocked;
       missBtn.innerHTML = `<span>0</span>`;
-      missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
+      missBtn.onclick = () => {
+        pulseKeyFeedback(missBtn, { isRedKey: true });
+        handleThrow('0', 0, false, 1, 'miss');
+      };
       keypad.appendChild(missBtn);
     }
 
@@ -3423,7 +3481,10 @@
             btn.className = 'dart-btn checkout-btn';
             btn.disabled = isSwitchingTurn;
             btn.innerHTML = formatButtonLabelHtml(combo.label);
-            btn.onclick = () => handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
+            btn.onclick = () => {
+              pulseKeyFeedback(btn, { isRedKey: false });
+              handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
+            };
             keypad.appendChild(btn);
           });
 
@@ -3431,7 +3492,10 @@
           missBtn.className = 'dart-btn miss-btn';
           missBtn.disabled = isSwitchingTurn;
           missBtn.innerHTML = formatButtonLabelHtml('0');
-          missBtn.onclick = () => handleThrow('0', 0, false, 1, 'miss');
+          missBtn.onclick = () => {
+            pulseKeyFeedback(missBtn, { isRedKey: true });
+            handleThrow('0', 0, false, 1, 'miss');
+          };
           keypad.appendChild(missBtn);
         } else {
           keypad.className = 'keypad-grid';
@@ -3450,7 +3514,10 @@
             btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
             btn.disabled = isSwitchingTurn || item.locked;
             btn.innerHTML = formatButtonLabelHtml(item.label);
-            btn.onclick = () => handleThrow(item.label, item.points, item.isHit, 1, item.sound);
+            btn.onclick = () => {
+              pulseKeyFeedback(btn, { isRedKey: !item.isHit });
+              handleThrow(item.label, item.points, item.isHit, 1, item.sound);
+            };
             keypad.appendChild(btn);
           });
         }
