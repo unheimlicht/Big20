@@ -928,9 +928,9 @@
       }
     }
 
-    @keyframes menuFlyUpIn {
+    @keyframes menuFlyUpToCenter {
       0% {
-        opacity: 0;
+        opacity: 0.4;
         transform: translateY(85vh);
       }
       100% {
@@ -942,15 +942,15 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.24);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
       z-index: 100;
-      transition: opacity 0.22s ease-out;
+      transition: opacity 0.24s ease-out;
     }
 
     .modal-backdrop.hidden {
@@ -963,9 +963,9 @@
     }
 
     .modal-box {
-      background: var(--glass-modal);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(240, 246, 255, 0.34);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 18px;
       width: 100%;
@@ -979,25 +979,33 @@
       text-shadow: var(--text-shadow-light);
     }
 
-    /* Kontextmenü: fliegt von unten ein und nach unten wieder hinaus */
+    /* Kontextmenü: Hintergrund unverändert, Einflug von unten in die Bildmitte, Ausflug nach unten */
     .context-menu-backdrop {
-      align-items: flex-end;
-      padding-bottom: 18px;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      align-items: center;
+      justify-content: center;
+      transition: none;
+    }
+
+    .context-menu-backdrop.closing {
+      opacity: 1;
     }
 
     .context-menu-box {
       max-width: 340px;
       padding: 14px;
-      background: rgba(240, 246, 255, 0.42);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(240, 246, 255, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       border: 1px solid rgba(255, 255, 255, 0.68);
-      animation: menuFlyUpIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: transform 0.26s ease-in, opacity 0.24s ease-in;
+      animation: menuFlyUpToCenter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.26s ease-in, opacity 0.22s ease-in;
     }
 
     .context-menu-box.fly-down-out {
-      opacity: 0;
+      opacity: 0.2;
       transform: translateY(85vh);
     }
 
@@ -1012,7 +1020,7 @@
       padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.72);
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.34);
       color: #0f172a;
       font-size: 0.96rem;
       text-align: left;
@@ -1026,7 +1034,7 @@
 
     .context-menu-item:active {
       transform: scale(0.98);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.62);
     }
 
     .context-menu-item.hidden {
@@ -1039,7 +1047,7 @@
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.72);
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.24);
       color: #0f172a;
       font-size: 0.92rem;
       cursor: pointer;
@@ -1050,7 +1058,7 @@
 
     .context-menu-close-btn:active {
       transform: scale(0.98);
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.52);
     }
 
     .rules-dart-red {
@@ -1093,8 +1101,8 @@
     }
 
     .hs-compare-box {
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
       padding: 9px 10px;
       margin-top: 10px;
@@ -1140,7 +1148,7 @@
     .mode-btn {
       padding: 8px 0;
       border: 2px solid rgba(255, 255, 255, 0.7);
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.34);
       border-radius: 9px;
       font-size: 0.9rem;
       cursor: pointer;
@@ -1178,7 +1186,7 @@
       border-radius: 50%;
       padding: 0;
       border: 2px solid rgba(255, 255, 255, 0.82);
-      background: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.42);
       overflow: hidden;
       cursor: pointer;
       flex-shrink: 0;
@@ -1192,7 +1200,7 @@
     }
 
     .reset-avatar-btn {
-      background: rgba(255, 255, 255, 0.48);
+      background: rgba(255, 255, 255, 0.38);
       color: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.75);
       border-radius: 8px;
@@ -1208,7 +1216,7 @@
       min-width: 0;
       padding: 8px 10px;
       border: 1px solid rgba(255, 255, 255, 0.78);
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.56);
       border-radius: 8px;
       font-size: 0.92rem;
       color: #0f172a;
@@ -1219,8 +1227,8 @@
       top: calc(100% + 3px);
       left: 46px;
       right: 40px;
-      background: rgba(248, 250, 252, 0.86);
-      backdrop-filter: blur(10px);
+      background: rgba(248, 250, 252, 0.78);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 10px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
@@ -1254,7 +1262,7 @@
 
     .autocomplete-item:hover,
     .autocomplete-item:active {
-      background: rgba(219, 234, 254, 0.75);
+      background: rgba(219, 234, 254, 0.65);
     }
 
     .autocomplete-item img {
@@ -1268,8 +1276,8 @@
     }
 
     .known-players-section {
-      background: rgba(255, 255, 255, 0.36);
-      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 12px;
@@ -1300,14 +1308,14 @@
       padding: 4px 8px 4px 4px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.45);
       color: #0f172a;
       font-size: 0.8rem;
       cursor: pointer;
     }
 
     .known-player-chip:active {
-      background: rgba(219, 234, 254, 0.85);
+      background: rgba(219, 234, 254, 0.75);
     }
 
     .known-player-chip img {
@@ -1334,7 +1342,7 @@
     .add-player-btn {
       width: 100%;
       padding: 8px;
-      background: rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.28);
       border: 1px dashed rgba(15, 23, 42, 0.35);
       border-radius: 8px;
       font-size: 0.86rem;
@@ -1346,7 +1354,7 @@
     .start-btn {
       width: 100%;
       padding: 11px;
-      background: rgba(54, 79, 107, 0.84);
+      background: rgba(54, 79, 107, 0.82);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
@@ -1368,7 +1376,7 @@
 
     .choice-yes {
       padding: 10px;
-      background: rgba(54, 79, 107, 0.84);
+      background: rgba(54, 79, 107, 0.82);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 9px;
@@ -1379,7 +1387,7 @@
 
     .choice-no {
       padding: 10px;
-      background: rgba(255, 255, 255, 0.48);
+      background: rgba(255, 255, 255, 0.38);
       color: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 9px;
@@ -1504,7 +1512,7 @@
     </section>
   </main>
 
-  <!-- Halbtransparentes Kontextmenü über '+' (fliegt von unten ein und nach unten hinaus) -->
+  <!-- Halbtransparentes Kontextmenü über '+' (fliegt von unten in die Bildmitte und nach unten hinaus) -->
   <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
     <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
       <div class="context-menu-list">
@@ -1574,7 +1582,7 @@
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
-      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.42); border:1px solid rgba(255,255,255,0.68); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
+      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.34); border:1px solid rgba(255,255,255,0.65); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
       <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 0 0 8px; line-height: 1.45;"></p>
       <div class="choice-row">
         <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
@@ -1789,7 +1797,7 @@
       }, 340);
     }
 
-    // --- Kontextmenü & Navigation (fliegt von unten ein und nach unten hinaus) ---
+    // --- Kontextmenü & Navigation (fliegt von unten in die Bildmitte und nach unten hinaus) ---
     function openContextMenu() {
       if (contextMenuCloseTimer) {
         clearTimeout(contextMenuCloseTimer);
