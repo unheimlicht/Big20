@@ -149,18 +149,19 @@
       justify-content: center;
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      will-change: transform, opacity;
     }
 
     .score-card-inner.shutter-out-up {
-      transform: translateY(-76%);
-      opacity: 0.25;
+      transform: translateY(-42%);
+      opacity: 0.65;
     }
 
     .score-card-inner.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(76%);
-      opacity: 0.25;
+      transform: translateY(42%);
+      opacity: 0.65;
     }
 
     .dart-dots-top-row {
@@ -345,7 +346,7 @@
     .next-player-spotlight.slide-in-ready {
       opacity: 0;
       transform:
-        translate3d(calc(58px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+        translate3d(calc(46px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
     }
 
     .spotlight-avatar {
@@ -785,18 +786,19 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      will-change: transform, opacity;
     }
 
     .player-list-track.shutter-out-up {
-      transform: translateY(-76%);
-      opacity: 0.25;
+      transform: translateY(-42%);
+      opacity: 0.65;
     }
 
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(76%);
-      opacity: 0.25;
+      transform: translateY(42%);
+      opacity: 0.65;
     }
 
     .player-row {
@@ -1607,6 +1609,7 @@
     let historyStack = [];
     let isSwitchingTurn = false;
     let isAnnouncingNextPlayer = false;
+    let isShutterTransitioning = false;
     let shutterTimer = null;
 
     let redemptionState = null;
@@ -1621,6 +1624,7 @@
         shutterTimer = null;
       }
 
+      isShutterTransitioning = true;
       const cardInner = document.getElementById('scoreCardInner');
       const listTrack = document.getElementById('playerListTrack');
 
@@ -1630,7 +1634,8 @@
       shutterTimer = setTimeout(() => {
         shutterTimer = null;
         mutatorFn();
-        renderAll();
+        isShutterTransitioning = false;
+        renderAll({ skipShutterReset: true });
 
         const freshCardInner = document.getElementById('scoreCardInner');
         const freshListTrack = document.getElementById('playerListTrack');
@@ -1828,7 +1833,7 @@
 
     function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
       isAnnouncingNextPlayer = true;
-      renderAll();
+      renderAll({ skipShutterReset: true });
 
       const baseTurnText = formatTurnAnnouncement(player, isRedemption);
       const fullText = prefixText ? `${prefixText} ${baseTurnText}` : baseTurnText;
@@ -1836,7 +1841,7 @@
       speakGerman(fullText, () => {
         isAnnouncingNextPlayer = false;
         isSwitchingTurn = false;
-        renderAll();
+        renderAll({ skipShutterReset: true });
       });
     }
 
@@ -2706,6 +2711,7 @@
       historyStack = [];
       isSwitchingTurn = false;
       isAnnouncingNextPlayer = false;
+      isShutterTransitioning = false;
       redemptionState = null;
       pendingNextRankDecision = null;
 
@@ -3280,7 +3286,7 @@
       keypad.appendChild(missBtn);
     }
 
-    function renderAll() {
+    function renderAll({ skipShutterReset = false } = {}) {
       if (players.length === 0) return;
 
       const active = players[currentPlayerIndex];
@@ -3431,6 +3437,16 @@
         `;
         listTrack.appendChild(row);
       });
+
+      if (!skipShutterReset && !isShutterTransitioning) {
+        const cardInner = document.getElementById('scoreCardInner');
+        if (cardInner) {
+          cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+        }
+        if (listTrack) {
+          listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+        }
+      }
 
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
