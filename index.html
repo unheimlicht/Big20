@@ -19,7 +19,7 @@
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --glass-card: rgba(240, 246, 255, 0.16);
       --glass-panel: rgba(240, 246, 255, 0.25);
-      --glass-modal: rgba(240, 246, 255, 0.78);
+      --glass-modal: rgba(240, 246, 255, 0.56);
       --glass-border: rgba(255, 255, 255, 0.48);
       --btn-blue: rgba(37, 99, 235, 0.28);
       --btn-blue-active: rgba(29, 78, 216, 0.56);
@@ -920,50 +920,85 @@
     @keyframes modalSlideIn {
       0% {
         opacity: 0;
-        transform: translateX(48px) scale(0.97);
+        transform: translateY(36px) scale(0.98);
       }
       100% {
         opacity: 1;
-        transform: translateX(0) scale(1);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes menuFlyUpIn {
+      0% {
+        opacity: 0;
+        transform: translateY(85vh);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.36);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.24);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
       z-index: 100;
+      transition: opacity 0.22s ease-out;
     }
 
     .modal-backdrop.hidden {
       display: none;
     }
 
+    .modal-backdrop.closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .modal-box {
       background: var(--glass-modal);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 18px;
       width: 100%;
       max-width: 410px;
       padding: 18px;
-      box-shadow: 0 20px 42px rgba(15, 23, 42, 0.34);
+      box-shadow: var(--container-drop-shadow);
       max-height: 90vh;
       overflow-y: auto;
       animation: modalSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
       color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    /* Kontextmenü: fliegt von unten ein und nach unten wieder hinaus */
+    .context-menu-backdrop {
+      align-items: flex-end;
+      padding-bottom: 18px;
     }
 
     .context-menu-box {
-      max-width: 300px;
+      max-width: 340px;
       padding: 14px;
+      background: rgba(240, 246, 255, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      animation: menuFlyUpIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.26s ease-in, opacity 0.24s ease-in;
+    }
+
+    .context-menu-box.fly-down-out {
+      opacity: 0;
+      transform: translateY(85vh);
     }
 
     .context-menu-list {
@@ -976,8 +1011,8 @@
       width: 100%;
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.42);
       color: #0f172a;
       font-size: 0.96rem;
       text-align: left;
@@ -991,11 +1026,31 @@
 
     .context-menu-item:active {
       transform: scale(0.98);
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.72);
     }
 
     .context-menu-item.hidden {
       display: none;
+    }
+
+    .context-menu-close-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.32);
+      color: #0f172a;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .context-menu-close-btn:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.62);
     }
 
     .rules-dart-red {
@@ -1038,8 +1093,8 @@
     }
 
     .hs-compare-box {
-      background: rgba(255, 255, 255, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       border-radius: 10px;
       padding: 9px 10px;
       margin-top: 10px;
@@ -1085,7 +1140,7 @@
     .mode-btn {
       padding: 8px 0;
       border: 2px solid rgba(255, 255, 255, 0.7);
-      background: rgba(255, 255, 255, 0.48);
+      background: rgba(255, 255, 255, 0.42);
       border-radius: 9px;
       font-size: 0.9rem;
       cursor: pointer;
@@ -1123,7 +1178,7 @@
       border-radius: 50%;
       padding: 0;
       border: 2px solid rgba(255, 255, 255, 0.82);
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.5);
       overflow: hidden;
       cursor: pointer;
       flex-shrink: 0;
@@ -1137,7 +1192,7 @@
     }
 
     .reset-avatar-btn {
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.48);
       color: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.75);
       border-radius: 8px;
@@ -1153,7 +1208,7 @@
       min-width: 0;
       padding: 8px 10px;
       border: 1px solid rgba(255, 255, 255, 0.78);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.62);
       border-radius: 8px;
       font-size: 0.92rem;
       color: #0f172a;
@@ -1164,7 +1219,7 @@
       top: calc(100% + 3px);
       left: 46px;
       right: 40px;
-      background: rgba(248, 250, 252, 0.94);
+      background: rgba(248, 250, 252, 0.86);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 10px;
@@ -1213,8 +1268,8 @@
     }
 
     .known-players-section {
-      background: rgba(255, 255, 255, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 12px;
@@ -1244,15 +1299,15 @@
       gap: 6px;
       padding: 4px 8px 4px 4px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.52);
       color: #0f172a;
       font-size: 0.8rem;
       cursor: pointer;
     }
 
     .known-player-chip:active {
-      background: rgba(219, 234, 254, 0.9);
+      background: rgba(219, 234, 254, 0.85);
     }
 
     .known-player-chip img {
@@ -1279,7 +1334,7 @@
     .add-player-btn {
       width: 100%;
       padding: 8px;
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.38);
       border: 1px dashed rgba(15, 23, 42, 0.35);
       border-radius: 8px;
       font-size: 0.86rem;
@@ -1291,12 +1346,13 @@
     .start-btn {
       width: 100%;
       padding: 11px;
-      background: rgba(54, 79, 107, 0.88);
+      background: rgba(54, 79, 107, 0.84);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
       font-size: 0.98rem;
       cursor: pointer;
+      text-shadow: none;
     }
 
     .start-btn:active {
@@ -1312,17 +1368,18 @@
 
     .choice-yes {
       padding: 10px;
-      background: rgba(54, 79, 107, 0.88);
+      background: rgba(54, 79, 107, 0.84);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 9px;
       font-size: 0.94rem;
       cursor: pointer;
+      text-shadow: none;
     }
 
     .choice-no {
       padding: 10px;
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.48);
       color: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 9px;
@@ -1447,31 +1504,34 @@
     </section>
   </main>
 
-  <!-- Halbtransparentes Kontextmenü über '+' -->
-  <div class="modal-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
-    <div class="modal-box context-menu-box" onclick="event.stopPropagation()">
+  <!-- Halbtransparentes Kontextmenü über '+' (fliegt von unten ein und nach unten hinaus) -->
+  <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
+    <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
       <div class="context-menu-list">
-        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="switchVariantAndRestart('classic')">
+        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="selectContextAction(() => switchVariantAndRestart('classic'))">
           <span>&#127919;</span>
           <span>Dart</span>
         </button>
-        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="switchVariantAndRestart('big20')">
+        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="selectContextAction(() => switchVariantAndRestart('big20'))">
           <span>&#127919;</span>
           <span>Big20</span>
         </button>
-        <button type="button" class="context-menu-item" onclick="openPlayersModalFromMenu()">
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openPlayersModalFromMenu)">
           <span>&#128101;</span>
           <span>Spieler</span>
         </button>
-        <button type="button" class="context-menu-item" onclick="openHighscoreModalFromMenu()">
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openHighscoreModalFromMenu)">
           <span>&#127942;</span>
           <span>Highscore</span>
         </button>
-        <button type="button" class="context-menu-item" onclick="openRulesModalFromMenu()">
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openRulesModalFromMenu)">
           <span class="rules-dart-red">&#127919;</span>
           <span>Regeln</span>
         </button>
       </div>
+      <button type="button" class="context-menu-close-btn" onclick="closeContextMenu()">
+        Schließen
+      </button>
     </div>
   </div>
 
@@ -1514,7 +1574,7 @@
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
-      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.48); border:1px solid rgba(255,255,255,0.72); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
+      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.42); border:1px solid rgba(255,255,255,0.68); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
       <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 0 0 8px; line-height: 1.45;"></p>
       <div class="choice-row">
         <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
@@ -1671,6 +1731,8 @@
     let avatarRevealTimer = null;
     let isShutterTransitioning = false;
     let shutterTimer = null;
+    let isClosingContextMenu = false;
+    let contextMenuCloseTimer = null;
 
     let redemptionState = null;
     let pendingNextRankDecision = null;
@@ -1727,26 +1789,59 @@
       }, 340);
     }
 
-    // --- Kontextmenü & Navigation ---
+    // --- Kontextmenü & Navigation (fliegt von unten ein und nach unten hinaus) ---
     function openContextMenu() {
+      if (contextMenuCloseTimer) {
+        clearTimeout(contextMenuCloseTimer);
+        contextMenuCloseTimer = null;
+      }
+      isClosingContextMenu = false;
+      const modal = document.getElementById('contextMenuModal');
+      const box = document.getElementById('contextMenuBox');
+
       document.getElementById('menuItemClassic').classList.toggle('hidden', selectedVariant === 'classic');
       document.getElementById('menuItemBig20').classList.toggle('hidden', selectedVariant === 'big20');
-      document.getElementById('contextMenuModal').classList.remove('hidden');
+
+      modal.classList.remove('hidden', 'closing');
+      box.classList.remove('fly-down-out');
+      void box.offsetWidth;
+    }
+
+    function hideContextMenuAfterFlight(afterCloseCallback = null) {
+      if (isClosingContextMenu) return;
+      isClosingContextMenu = true;
+      const modal = document.getElementById('contextMenuModal');
+      const box = document.getElementById('contextMenuBox');
+
+      if (box) box.classList.add('fly-down-out');
+      if (modal) modal.classList.add('closing');
+
+      contextMenuCloseTimer = setTimeout(() => {
+        contextMenuCloseTimer = null;
+        isClosingContextMenu = false;
+        if (modal) modal.classList.add('hidden');
+        if (box) box.classList.remove('fly-down-out');
+        if (afterCloseCallback) afterCloseCallback();
+      }, 260);
     }
 
     function closeContextMenu(event) {
       if (event && event.target && event.target.id !== 'contextMenuModal') return;
-      document.getElementById('contextMenuModal').classList.add('hidden');
+      hideContextMenuAfterFlight();
+    }
+
+    function selectContextAction(actionFn) {
+      hideContextMenuAfterFlight(() => {
+        if (actionFn) actionFn();
+      });
     }
 
     function switchVariantAndRestart(variant) {
       selectedVariant = variant;
-      document.getElementById('contextMenuModal').classList.add('hidden');
       initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: true });
     }
 
     function openPlayersModalFromMenu() {
-      document.getElementById('contextMenuModal').classList.add('hidden');
       initSetupInputs();
       document.getElementById('playersModal').classList.remove('hidden');
     }
@@ -1765,12 +1860,10 @@
     }
 
     function openHighscoreModalFromMenu() {
-      document.getElementById('contextMenuModal').classList.add('hidden');
       openHighscoreModal();
     }
 
     function openRulesModalFromMenu() {
-      document.getElementById('contextMenuModal').classList.add('hidden');
       openRulesModal();
     }
 
