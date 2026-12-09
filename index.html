@@ -805,6 +805,10 @@
       flex-shrink: 0;
     }
 
+    .players-panel.hidden {
+      display: none;
+    }
+
     .players-header {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
@@ -840,7 +844,6 @@
       transform: translateY(4px);
     }
 
-    /* Solo-Rundenlog im Code-Stil mit Schreibmaschinen-Animation */
     @keyframes typewriterReveal {
       0% {
         max-width: 0;
