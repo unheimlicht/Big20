@@ -19,8 +19,8 @@
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --glass-card: rgba(240, 246, 255, 0.16);
       --glass-panel: rgba(240, 246, 255, 0.25);
-      --glass-header: rgba(240, 246, 255, 0.32);
-      --glass-border: rgba(255, 255, 255, 0.46);
+      --glass-modal: rgba(240, 246, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.48);
       --btn-blue: rgba(37, 99, 235, 0.28);
       --btn-blue-active: rgba(29, 78, 216, 0.56);
       --btn-checkout: rgba(2, 132, 199, 0.30);
@@ -90,117 +90,29 @@
       font-weight: 800;
     }
 
-    /* Header */
-    header {
+    /* Pkt. 4: Oberste Kopfzeile bleibt leer & komplett transparent, flexibel für Teller-Zentrierung */
+    .top-spacer-header {
       position: relative;
-      background: var(--glass-header);
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.38);
-      flex-shrink: 0;
       z-index: 10;
-    }
-
-    .header-title-group {
-      text-align: left;
-      min-width: 0;
-    }
-
-    .title-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       background: transparent;
       border: none;
-      padding: 0;
-      margin: 0;
-      color: var(--text-dark);
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .title-trigger h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      line-height: 1.15;
-      letter-spacing: 0.3px;
-      text-shadow: var(--text-shadow-light);
-    }
-
-    .dart-icon-btn {
-      font-size: 1rem;
-      line-height: 1;
-      text-shadow: var(--text-shadow-light);
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .sub-stats {
-      font-size: 0.76rem;
-      line-height: 1.25;
-      color: var(--accent-blue-deep);
-      text-shadow: var(--text-shadow-light);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .highscore-btn {
-      background: rgba(255, 255, 255, 0.38);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      border-radius: 9px;
-      padding: 6px 10px;
-      color: #0f172a;
-      cursor: pointer;
-      box-shadow: 0 9px 20px rgba(15, 23, 42, 0.34);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      max-width: 145px;
-    }
-
-    .highscore-btn:active {
-      transform: scale(0.96);
-      background: rgba(255, 255, 255, 0.65);
-    }
-
-    .hs-btn-top {
-      font-size: 0.8rem;
-      line-height: 1.15;
-      text-shadow: var(--text-shadow-light);
-    }
-
-    .hs-btn-sub {
-      font-size: 0.7rem;
-      line-height: 1.15;
-      color: var(--accent-blue-deep);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: var(--text-shadow-light);
+      flex: 0 1 clamp(28px, 6.5vh, 64px);
+      min-height: 24px;
+      width: 100%;
+      pointer-events: none;
+      flex-shrink: 1;
     }
 
     /* Main Bereich (Hochkant) */
     main {
       position: relative;
       z-index: 4;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px 12px 7px;
+      padding: 2px 12px 10px;
       overflow: hidden;
     }
 
@@ -228,14 +140,43 @@
       text-align: center;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .score-card-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    /* Pkt. 9: Synchrone Rolladen-Animation innerhalb des aktiven Containers */
+    .score-card-inner.shutter-out-up {
+      transform: translateY(-100%);
+      opacity: 0.15;
+    }
+
+    .score-card-inner.shutter-enter-from-bottom {
+      transition: none;
+      transform: translateY(100%);
+      opacity: 0.15;
     }
 
     .dart-dots-top-row {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
       margin-bottom: 0;
       min-height: 20px;
+      gap: 8px;
+    }
+
+    .card-meta-pill {
+      font-size: 0.72rem;
+      line-height: 1.15;
+      color: var(--accent-blue-deep);
+      text-shadow: var(--text-shadow-light);
+      white-space: nowrap;
     }
 
     .active-player-banner {
@@ -243,7 +184,7 @@
       justify-content: flex-start;
       align-items: center;
       gap: 10px;
-      margin-top: -4px;
+      margin-top: -2px;
       margin-bottom: 1px;
     }
 
@@ -320,11 +261,13 @@
       border-color: rgba(185, 28, 28, 0.8);
     }
 
+    /* Mittig zentriert innerhalb des mittleren Porzellantellers */
     .main-score {
-      font-size: 3.25rem;
+      font-size: 3.3rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
-      margin: 1px 0 2px;
+      margin: 4px auto;
+      text-align: center;
       text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
     }
 
@@ -354,7 +297,7 @@
       color: #78350f;
     }
 
-    /* Dartscheiben-Treffer-Pfeile während der Punkteansage */
+    /* Dartscheiben-Treffer-Pfeile während der Punkteansage (ohne Einfahr-Animation) */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
@@ -373,7 +316,7 @@
       opacity: 1;
     }
 
-    /* Großer Name des nächsten Spielers in Milchglas & Porzellanblau über die volle Containerbreite */
+    /* Großer Name des nächsten Spielers in Milchglas & Porzellanblau */
     .next-player-spotlight {
       position: fixed;
       top: 50%;
@@ -384,19 +327,25 @@
       z-index: 8;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.24s ease, transform 0.24s ease;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: center;
       padding: 18px 18px;
-      border-radius: 14px;
-      background: rgba(240, 246, 255, 0.34);
+      border-radius: 16px;
+      background: rgba(240, 246, 255, 0.42);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.30);
     }
 
     .next-player-spotlight.visible {
       opacity: 1;
+    }
+
+    .next-player-spotlight.slide-in-ready {
+      opacity: 0;
+      transform:
+        translate3d(calc(58px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
     }
 
     .spotlight-avatar {
@@ -490,7 +439,6 @@
       pointer-events: none;
     }
 
-    /* Querformat / Fernsehmodus: Linke Spalte (Scoreboard oben, Spielerliste unten), Tastenfeld rechts */
     @media (orientation: landscape) {
       :root {
         --square-size: min(265px, 56vh);
@@ -750,7 +698,57 @@
       transform-origin: center;
     }
 
-    /* Player Queue */
+    /* Bereich unterhalb des aktiven Containers: runde Icons + passive Spielertabelle */
+    .bottom-section {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-height: 0;
+      justify-content: flex-end;
+    }
+
+    .quick-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .circle-icon-btn {
+      width: 34px;
+      height: 34px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .circle-icon-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .circle-icon-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Player Queue (feste, unveränderliche Containerhöhe während Rolladen-Animation) */
     .players-panel {
       position: relative;
       z-index: 5;
@@ -759,8 +757,8 @@
       border-radius: 12px;
       padding: 6px 9px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-      max-height: 295px;
-      overflow-y: auto;
+      max-height: 335px;
+      overflow: hidden;
       flex-shrink: 0;
     }
 
@@ -776,6 +774,26 @@
 
     .players-header span:not(:first-child) {
       text-align: right;
+    }
+
+    #playerList {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-list-track {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .player-list-track.shutter-out-up {
+      transform: translateY(-28px);
+      opacity: 0.2;
+    }
+
+    .player-list-track.shutter-enter-from-bottom {
+      transition: none;
+      transform: translateY(28px);
+      opacity: 0.2;
     }
 
     .player-row {
@@ -854,60 +872,24 @@
       text-overflow: ellipsis;
     }
 
-    /* Footer */
-    footer {
-      position: relative;
-      z-index: 10;
-      background: var(--glass-header);
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.38);
-      flex-shrink: 0;
+    /* Pkt. 3, 5 & 10: Halbtransparente Milchglas-Modals & animiertes Einfahren */
+    @keyframes modalSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(48px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
     }
 
-    .footer-btn {
-      border: 1px solid rgba(255, 255, 255, 0.52);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.30);
-    }
-
-    .btn-undo {
-      background: rgba(255, 255, 255, 0.48);
-      color: #0f172a;
-    }
-
-    .btn-undo:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-new-game {
-      background: rgba(220, 38, 38, 0.55);
-      color: #0f172a;
-      text-shadow: var(--text-shadow-light);
-    }
-
-    .version-tag {
-      font-size: 0.76rem;
-      color: #0f172a;
-      text-shadow: var(--text-shadow-light);
-    }
-
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -920,22 +902,62 @@
     }
 
     .modal-box {
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 16px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 18px;
       width: 100%;
       max-width: 410px;
       padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 20px 42px rgba(15, 23, 42, 0.34);
       max-height: 90vh;
       overflow-y: auto;
+      animation: modalSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      color: #0f172a;
     }
 
-    .modal-box.rules-box {
-      background: rgba(240, 246, 255, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    .context-menu-box {
+      max-width: 300px;
+      padding: 14px;
+    }
+
+    .context-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .context-menu-item {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.56);
       color: #0f172a;
+      font-size: 0.96rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .context-menu-item:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .context-menu-item.hidden {
+      display: none;
+    }
+
+    .rules-dart-red {
+      color: var(--accent-red);
+      font-size: 1.1rem;
+      line-height: 1;
     }
 
     .rules-list {
@@ -957,11 +979,12 @@
       line-height: 1.3;
       text-align: center;
       color: #0f172a;
+      text-shadow: var(--text-shadow-light);
     }
 
     .record-banner {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(2, 132, 199, 0.22));
-      border: 1px solid rgba(37, 99, 235, 0.45);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(2, 132, 199, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.72);
       color: var(--accent-blue-deep);
       border-radius: 10px;
       padding: 7px 10px;
@@ -971,15 +994,15 @@
     }
 
     .hs-compare-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 10px;
       padding: 9px 10px;
       margin-top: 10px;
       text-align: left;
       font-size: 0.8rem;
       line-height: 1.45;
-      color: #1e293b;
+      color: #0f172a;
     }
 
     .hs-compare-title {
@@ -994,7 +1017,7 @@
       display: flex;
       justify-content: space-between;
       padding: 2px 0;
-      border-bottom: 1px dashed #e2e8f0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.16);
     }
 
     .hs-compare-row:last-child {
@@ -1002,40 +1025,33 @@
     }
 
     .hs-compare-row.highlight-you {
-      background: rgba(37, 99, 235, 0.14);
+      background: rgba(37, 99, 235, 0.18);
       border-radius: 5px;
       padding: 2px 5px;
       color: var(--accent-blue-deep);
-    }
-
-    .game-variant-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
     }
 
     .mode-selector {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .mode-btn {
-      padding: 9px 0;
-      border: 2px solid #cbd5e1;
-      background: #f8fafc;
+      padding: 8px 0;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.48);
       border-radius: 9px;
       font-size: 0.9rem;
       cursor: pointer;
-      color: #334155;
+      color: #0f172a;
     }
 
     .mode-btn.selected {
-      border-color: var(--accent-blue);
-      background: rgba(77, 107, 138, 0.16);
-      color: var(--accent-blue-deep);
+      border-color: var(--accent-blue-deep);
+      background: rgba(77, 107, 138, 0.34);
+      color: #0f172a;
     }
 
     .player-inputs {
@@ -1062,8 +1078,8 @@
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       padding: 0;
-      border: 2px solid #cbd5e1;
-      background: #f8fafc;
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.55);
       overflow: hidden;
       cursor: pointer;
       flex-shrink: 0;
@@ -1077,9 +1093,9 @@
     }
 
     .reset-avatar-btn {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.55);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.75);
       border-radius: 8px;
       padding: 0 8px;
       height: 36px;
@@ -1092,9 +1108,11 @@
       flex: 1;
       min-width: 0;
       padding: 8px 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.72);
       border-radius: 8px;
       font-size: 0.92rem;
+      color: #0f172a;
     }
 
     .autocomplete-dropdown {
@@ -1102,10 +1120,11 @@
       top: calc(100% + 3px);
       left: 46px;
       right: 40px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: 10px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
       z-index: 40;
       max-height: 168px;
       overflow-y: auto;
@@ -1119,7 +1138,7 @@
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       padding: 7px 10px;
       display: flex;
       align-items: center;
@@ -1136,7 +1155,7 @@
 
     .autocomplete-item:hover,
     .autocomplete-item:active {
-      background: #eff6ff;
+      background: rgba(219, 234, 254, 0.75);
     }
 
     .autocomplete-item img {
@@ -1146,12 +1165,12 @@
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
-      border: 1px solid #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
     .known-players-section {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 12px;
@@ -1163,7 +1182,7 @@
 
     .known-players-label {
       font-size: 0.76rem;
-      color: #475569;
+      color: #0f172a;
       margin-bottom: 6px;
     }
 
@@ -1181,16 +1200,15 @@
       gap: 6px;
       padding: 4px 8px 4px 4px;
       border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.65);
       color: #0f172a;
       font-size: 0.8rem;
       cursor: pointer;
     }
 
     .known-player-chip:active {
-      background: #dbeafe;
-      border-color: var(--accent-blue);
+      background: rgba(219, 234, 254, 0.9);
     }
 
     .known-player-chip img {
@@ -1203,9 +1221,9 @@
     }
 
     .remove-player-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
+      background: rgba(220, 38, 38, 0.24);
+      color: #7f1d1d;
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 8px;
       padding: 0 11px;
       height: 36px;
@@ -1217,11 +1235,11 @@
     .add-player-btn {
       width: 100%;
       padding: 8px;
-      background: #f1f5f9;
-      border: 1px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px dashed rgba(15, 23, 42, 0.35);
       border-radius: 8px;
       font-size: 0.86rem;
-      color: #334155;
+      color: #0f172a;
       cursor: pointer;
       margin-bottom: 10px;
     }
@@ -1229,9 +1247,9 @@
     .start-btn {
       width: 100%;
       padding: 11px;
-      background: var(--accent-blue);
+      background: rgba(54, 79, 107, 0.88);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 10px;
       font-size: 0.98rem;
       cursor: pointer;
@@ -1250,9 +1268,9 @@
 
     .choice-yes {
       padding: 10px;
-      background: var(--accent-blue);
+      background: rgba(54, 79, 107, 0.88);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 9px;
       font-size: 0.94rem;
       cursor: pointer;
@@ -1260,9 +1278,9 @@
 
     .choice-no {
       padding: 10px;
-      background: #e2e8f0;
-      color: #1e293b;
-      border: none;
+      background: rgba(255, 255, 255, 0.58);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 9px;
       font-size: 0.94rem;
       cursor: pointer;
@@ -1277,7 +1295,7 @@
 
     .highscore-table th, .highscore-table td {
       padding: 7px 4px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.14);
       text-align: left;
       line-height: 1.3;
     }
@@ -1289,10 +1307,11 @@
 
     .toast {
       position: fixed;
-      top: 58px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
       color: #fff;
       padding: 8px 14px;
       border-radius: 999px;
@@ -1301,7 +1320,7 @@
       z-index: 95;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.24s ease;
       max-width: 90%;
       text-align: center;
     }
@@ -1316,56 +1335,59 @@
   <div class="parallax-bg" id="parallaxBg"></div>
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
-  <header>
-    <div class="header-title-group">
-      <button class="title-trigger" type="button" onclick="openRulesModal()" title="Spielregeln anzeigen">
-        <span class="dart-icon-btn">&#127919;</span>
-        <h1 id="appTitle">Big20</h1>
-      </button>
-      <div class="sub-stats" id="headerInfo">301 | R1</div>
-    </div>
-    <div class="header-actions">
-      <button class="highscore-btn" onclick="openHighscoreModal()">
-        <span class="hs-btn-top">&#127942; Highscore</span>
-        <span class="hs-btn-sub" id="highscoreLeaderLabel">–</span>
-      </button>
-    </div>
-  </header>
+  <!-- Pkt. 4: Oberste Kopfzeile leer & komplett transparent -->
+  <div class="top-spacer-header" aria-hidden="true"></div>
 
   <div class="toast" id="toastMsg">Überworfen!</div>
 
   <main>
     <div class="left-column">
-      <section class="score-card">
-        <div class="dart-dots-top-row">
-          <div class="dart-dots" id="dartDots">
-            <div class="dart-dot">1</div>
-            <div class="dart-dot">2</div>
-            <div class="dart-dot">3</div>
-          </div>
-        </div>
-        <div class="active-player-banner">
-          <div class="active-player-left">
-            <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
-            <div class="active-player-text-col">
-              <span id="activePlayerLabel">Spieler 1 ist dran</span>
-              <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
+      <section class="score-card" id="scoreCard">
+        <div class="score-card-inner" id="scoreCardInner">
+          <div class="dart-dots-top-row">
+            <span class="card-meta-pill" id="cardMetaPill">Big20 &bull; 301 | R1</span>
+            <div class="dart-dots" id="dartDots">
+              <div class="dart-dot">1</div>
+              <div class="dart-dot">2</div>
+              <div class="dart-dot">3</div>
             </div>
           </div>
+          <div class="active-player-banner">
+            <div class="active-player-left">
+              <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
+              <div class="active-player-text-col">
+                <span id="activePlayerLabel">Spieler 1 ist dran</span>
+                <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
+              </div>
+            </div>
+          </div>
+          <div class="main-score" id="mainScore">301</div>
+          <div id="badgeContainer"></div>
         </div>
-        <div class="main-score" id="mainScore">301</div>
-        <div id="badgeContainer"></div>
       </section>
 
-      <section class="players-panel" id="playersPanel">
-        <div class="players-header">
-          <span>Als nächstes</span>
-          <span>Rest</span>
-          <span>Würfe</span>
-          <span>Quote</span>
+      <div class="bottom-section">
+        <div class="quick-action-bar">
+          <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">
+            &#8630;
+          </button>
+          <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">
+            +
+          </button>
         </div>
-        <div id="playerList"></div>
-      </section>
+
+        <section class="players-panel" id="playersPanel">
+          <div class="players-header">
+            <span>Als nächstes</span>
+            <span>Rest</span>
+            <span>Würfe</span>
+            <span>Quote</span>
+          </div>
+          <div id="playerList">
+            <div class="player-list-track" id="playerListTrack"></div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
@@ -1381,37 +1403,40 @@
     </section>
   </main>
 
-  <footer>
-    <button class="footer-btn btn-undo" id="undoBtn" onclick="undoLastAction()" disabled>
-      &#8630; Rückgängig
-    </button>
-    <span class="version-tag">Big20 &bull; v5.37</span>
-    <button class="footer-btn btn-new-game" onclick="openSetupModal()">
-      Neues Spiel
-    </button>
-  </footer>
-
-  <!-- Spielregeln Modal -->
-  <div class="modal-backdrop hidden" id="rulesModal" onclick="closeRulesModal(event)">
-    <div class="modal-box rules-box" onclick="event.stopPropagation()">
-      <h2 id="rulesTitle">Spielregeln</h2>
-      <ul class="rules-list" id="rulesContent"></ul>
-      <button class="start-btn" onclick="closeRulesModal()">Schließen</button>
+  <!-- Pkt. 2: Halbtransparentes Kontextmenü über '+' -->
+  <div class="modal-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
+    <div class="modal-box context-menu-box" onclick="event.stopPropagation()">
+      <div class="context-menu-list">
+        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="switchVariantAndRestart('classic')">
+          <span>&#127919;</span>
+          <span>Dart</span>
+        </button>
+        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="switchVariantAndRestart('big20')">
+          <span>&#127919;</span>
+          <span>Big20</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="openPlayersModalFromMenu()">
+          <span>&#128101;</span>
+          <span>Spieler</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="openHighscoreModalFromMenu()">
+          <span>&#127942;</span>
+          <span>Highscore</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="openRulesModalFromMenu()">
+          <span class="rules-dart-red">&#127919;</span>
+          <span>Regeln</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Setup Modal -->
-  <div class="modal-backdrop" id="setupModal">
-    <div class="modal-box">
-      <h2>Neues Spiel</h2>
+  <!-- Spieler & Startpunkte Modal -->
+  <div class="modal-backdrop hidden" id="playersModal" onclick="closePlayersModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2>Spieler &amp; Startpunkte</h2>
 
-      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spielvariante wählen:</div>
-      <div class="game-variant-selector" id="variantSelector">
-        <button class="mode-btn selected" data-variant="big20" onclick="selectGameVariant('big20')">Big20</button>
-        <button class="mode-btn" data-variant="classic" onclick="selectGameVariant('classic')">Klassik-Dart</button>
-      </div>
-
-      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Startpunkte wählen:</div>
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Startpunkte wählen:</div>
       <div class="mode-selector" id="modeSelector">
         <button class="mode-btn selected" data-score="301" onclick="selectStartScore(301)">301</button>
         <button class="mode-btn" data-score="501" onclick="selectStartScore(501)">501</button>
@@ -1419,7 +1444,7 @@
         <button class="mode-btn" data-score="901" onclick="selectStartScore(901)">901</button>
       </div>
 
-      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #475569;">Spieler &amp; Foto (Reihenfolge):</div>
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Spieler &amp; Foto (Reihenfolge):</div>
       <div class="player-inputs" id="playerInputs"></div>
       <button class="add-player-btn" onclick="addPlayerInput()">+ Spieler hinzufügen</button>
 
@@ -1428,7 +1453,16 @@
         <div class="known-players-chips" id="knownPlayersChips"></div>
       </div>
 
-      <button class="start-btn" onclick="startGame()">Spiel starten</button>
+      <button class="start-btn" onclick="applyPlayersAndRestart()">Übernehmen &amp; starten</button>
+    </div>
+  </div>
+
+  <!-- Spielregeln Modal -->
+  <div class="modal-backdrop hidden" id="rulesModal" onclick="closeRulesModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 id="rulesTitle">Spielregeln</h2>
+      <ul class="rules-list" id="rulesContent"></ul>
+      <button class="start-btn" onclick="closeRulesModal()">Schließen</button>
     </div>
   </div>
 
@@ -1436,8 +1470,8 @@
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
-      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#1e293b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:10px;"></div>
-      <p id="nextRankText" style="font-size: 0.9rem; color: #334155; margin: 0 0 8px; line-height: 1.45;"></p>
+      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.48); border:1px solid rgba(255,255,255,0.72); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
+      <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 0 0 8px; line-height: 1.45;"></p>
       <div class="choice-row">
         <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
         <button class="choice-no" onclick="confirmPlayNextRank(false)">Nein</button>
@@ -1451,15 +1485,15 @@
       <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
       <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
       <div id="winnerRecordBanner"></div>
-      <div id="winnerSummary" style="font-size: 0.9rem; color: #334155; margin-bottom: 14px; line-height: 1.55;"></div>
-      <button class="start-btn" onclick="openSetupModal()">Neues Spiel starten</button>
+      <div id="winnerSummary" style="font-size: 0.9rem; color: #0f172a; margin-bottom: 14px; line-height: 1.55;"></div>
+      <button class="start-btn" onclick="startNewRoundWithCurrentProfiles()">Neues Spiel</button>
     </div>
   </div>
 
   <!-- Highscore Modal -->
-  <div class="modal-backdrop hidden" id="highscoreModal">
-    <div class="modal-box">
-      <h2 id="highscoreModalTitle">&#127942; Big20 Highscore</h2>
+  <div class="modal-backdrop hidden" id="highscoreModal" onclick="closeHighscoreModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 id="highscoreModalTitle">&#127942; Highscore</h2>
       <div id="highscoreContent"></div>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
         <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
@@ -1570,11 +1604,92 @@
     let historyStack = [];
     let isSwitchingTurn = false;
     let isAnnouncingNextPlayer = false;
+    let shutterAnimating = false;
 
     let redemptionState = null;
     let pendingNextRankDecision = null;
     let audioCtx = null;
     let speechSequenceId = 0;
+
+    // --- Synchrone Rolladen-Animation innerhalb aktiver & passiver Container ---
+    function animateTurnShutter(mutatorFn) {
+      if (shutterAnimating) {
+        mutatorFn();
+        renderAll();
+        return;
+      }
+      shutterAnimating = true;
+      const cardInner = document.getElementById('scoreCardInner');
+      const listTrack = document.getElementById('playerListTrack');
+
+      if (cardInner) cardInner.classList.add('shutter-out-up');
+      if (listTrack) listTrack.classList.add('shutter-out-up');
+
+      setTimeout(() => {
+        mutatorFn();
+        renderAll();
+
+        const freshCardInner = document.getElementById('scoreCardInner');
+        const freshListTrack = document.getElementById('playerListTrack');
+        if (freshCardInner) freshCardInner.classList.add('shutter-enter-from-bottom');
+        if (freshListTrack) freshListTrack.classList.add('shutter-enter-from-bottom');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (freshCardInner) freshCardInner.classList.remove('shutter-enter-from-bottom');
+            if (freshListTrack) freshListTrack.classList.remove('shutter-enter-from-bottom');
+            shutterAnimating = false;
+          });
+        });
+      }, 210);
+    }
+
+    // --- Kontextmenü & Navigation ---
+    function openContextMenu() {
+      document.getElementById('menuItemClassic').classList.toggle('hidden', selectedVariant === 'classic');
+      document.getElementById('menuItemBig20').classList.toggle('hidden', selectedVariant === 'big20');
+      document.getElementById('contextMenuModal').classList.remove('hidden');
+    }
+
+    function closeContextMenu(event) {
+      if (event && event.target && event.target.id !== 'contextMenuModal') return;
+      document.getElementById('contextMenuModal').classList.add('hidden');
+    }
+
+    function switchVariantAndRestart(variant) {
+      selectedVariant = variant;
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: true });
+    }
+
+    function openPlayersModalFromMenu() {
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      initSetupInputs();
+      document.getElementById('playersModal').classList.remove('hidden');
+    }
+
+    function closePlayersModal(event) {
+      if (event && event.target && event.target.id !== 'playersModal') return;
+      document.getElementById('playersModal').classList.add('hidden');
+    }
+
+    function applyPlayersAndRestart() {
+      const profiles = collectProfilesFromInputs();
+      if (profiles.length === 0) return;
+      savePlayerProfilesToStorage(profiles);
+      document.getElementById('playersModal').classList.add('hidden');
+      initGameSession(profiles, { playSound: true });
+    }
+
+    function openHighscoreModalFromMenu() {
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      openHighscoreModal();
+    }
+
+    function openRulesModalFromMenu() {
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      openRulesModal();
+    }
 
     // --- Dartscheiben-Koordinaten (in % innerhalb des 170x170 Board-Overlays) ---
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
@@ -1684,6 +1799,7 @@
       spotlightEl.classList.toggle('visible', showSpotlight);
 
       if (!showSpotlight) {
+        spotlightEl.classList.remove('slide-in-ready');
         nameEl.textContent = '';
         subEl.textContent = '';
         return;
@@ -1695,6 +1811,13 @@
       subEl.textContent = isRedemption
         ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
         : `Deine Wurfquote auf 20 = ${q}%`;
+
+      spotlightEl.classList.add('slide-in-ready');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          spotlightEl.classList.remove('slide-in-ready');
+        });
+      });
     }
 
     function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
@@ -1711,7 +1834,7 @@
       });
     }
 
-    // --- Smarte 1-Dart-Finish-Optionen (nur wenn 1 oder 2 Optionen und keine reine Einzelzahl ohne D/T) ---
+    // --- Smarte 1-Dart-Finish-Optionen ---
     function getOneDartFinishOptions(score, variant) {
       if (score <= 0 || score > 60) return [];
 
@@ -1784,7 +1907,7 @@
       const contentEl = document.getElementById('rulesContent');
 
       if (selectedVariant === 'classic') {
-        titleEl.textContent = 'Regeln – Klassik-Dart';
+        titleEl.textContent = 'Regeln – Dart';
         contentEl.innerHTML = `
           <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong> (einfaches Checkout).</li>
           <li><strong>Felder 1–20 &amp; Sonderfelder:</strong> Zahlen 1–20 sowie Doppel, Triple, Bull (25) und Bulls Eye (50) zählen.</li>
@@ -2044,7 +2167,7 @@
       }
     }
 
-    // --- Getrennte Highscores pro Modus (Big20 vs. Klassik-Dart) ---
+    // --- Getrennte Highscores pro Modus (Big20 vs. Dart/Klassik) ---
     function getHighscoreStorageKey(variant = selectedVariant) {
       return variant === 'classic' ? 'big20_highscores_classic' : 'big20_highscores_big20';
     }
@@ -2119,7 +2242,6 @@
       });
 
       localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(currentList));
-      updateHighscoreButtonLabel();
 
       const boardPosition = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey) + 1;
       const isNewHighscore = wasBetterThanTop1 || (wasBetterThanOwn && boardPosition <= 3);
@@ -2134,30 +2256,19 @@
       };
     }
 
-    function updateHighscoreButtonLabel() {
-      const list = getHighscores(selectedVariant);
-      const labelEl = document.getElementById('highscoreLeaderLabel');
-      if (!labelEl) return;
-      if (list.length > 0) {
-        labelEl.textContent = `${list[0].name} • ${list[0].quality}%`;
-      } else {
-        labelEl.textContent = '–';
-      }
-    }
-
     function openHighscoreModal() {
       const list = getHighscores(selectedVariant);
       const container = document.getElementById('highscoreContent');
       const modalTitle = document.getElementById('highscoreModalTitle');
-      const variantName = selectedVariant === 'classic' ? 'Klassik-Dart' : 'Big20';
+      const variantName = selectedVariant === 'classic' ? 'Dart' : 'Big20';
       modalTitle.innerHTML = `&#127942; ${variantName} Highscore`;
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#475569; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Ergebnisse gespeichert.</p>`;
+        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Ergebnisse gespeichert.</p>`;
       } else {
         const rows = list.slice(0, 10).map((item, idx) => `
           <tr>
-            <td><strong>#${idx + 1}</strong> ${escapeHtml(item.name)} <span style="color:#64748b;">(${item.mode})</span></td>
+            <td><strong>#${idx + 1}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
             <td><strong>${item.quality}%</strong></td>
             <td>${item.hits}/${item.darts}</td>
           </tr>
@@ -2180,13 +2291,13 @@
       document.getElementById('highscoreModal').classList.remove('hidden');
     }
 
-    function closeHighscoreModal() {
+    function closeHighscoreModal(event) {
+      if (event && event.target && event.target.id !== 'highscoreModal') return;
       document.getElementById('highscoreModal').classList.add('hidden');
     }
 
     function resetHighscore() {
       localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
-      updateHighscoreButtonLabel();
       openHighscoreModal();
     }
 
@@ -2467,18 +2578,48 @@
       }
     }
 
-    // --- Setup & Spielstart ---
-    function initSetupInputs() {
+    function getActiveProfilesFromInputsOrStorage() {
       let savedProfiles = null;
       try {
         savedProfiles = JSON.parse(localStorage.getItem('big20_player_profiles') || 'null');
       } catch (e) {}
 
-      if (!Array.isArray(savedProfiles) || savedProfiles.length === 0) {
-        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
-        savedProfiles = savedNames.map((name) => ({ name, avatar: DEFAULT_AVATAR_URL }));
+      if (Array.isArray(savedProfiles) && savedProfiles.length > 0) {
+        return savedProfiles.map((p, idx) => ({
+          name: (p.name || '').trim() || `Spieler ${idx + 1}`,
+          avatar: p.avatar || DEFAULT_AVATAR_URL
+        }));
       }
 
+      try {
+        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
+        if (Array.isArray(savedNames) && savedNames.length > 0) {
+          return savedNames.map((name, idx) => ({
+            name: (name || '').trim() || `Spieler ${idx + 1}`,
+            avatar: DEFAULT_AVATAR_URL
+          }));
+        }
+      } catch (e) {}
+
+      return [
+        { name: 'Spieler 1', avatar: DEFAULT_AVATAR_URL },
+        { name: 'Spieler 2', avatar: DEFAULT_AVATAR_URL }
+      ];
+    }
+
+    function collectProfilesFromInputs() {
+      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
+      return rows.map((row, idx) => {
+        const inp = row.querySelector('input[type="text"]');
+        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
+        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
+        return { name, avatar };
+      });
+    }
+
+    // --- Setup & Spielstart ---
+    function initSetupInputs() {
+      const savedProfiles = getActiveProfilesFromInputsOrStorage();
       upsertKnownPlayers(savedProfiles);
 
       const container = document.getElementById('playerInputs');
@@ -2487,15 +2628,6 @@
         addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL);
       });
       renderKnownPlayersBar();
-      updateHighscoreButtonLabel();
-    }
-
-    function selectGameVariant(variant) {
-      selectedVariant = variant;
-      document.querySelectorAll('#variantSelector .mode-btn').forEach((btn) => {
-        btn.classList.toggle('selected', btn.dataset.variant === variant);
-      });
-      updateHighscoreButtonLabel();
     }
 
     function selectStartScore(score) {
@@ -2534,37 +2666,17 @@
       }
     }
 
-    function openSetupModal() {
-      cancelSpeechQueue();
-      isSwitchingTurn = false;
-      isAnnouncingNextPlayer = false;
-      activeMultiplier = null;
-      announcedFinishScoreInTurn = null;
-      redemptionState = null;
-      pendingNextRankDecision = null;
-      renderKnownPlayersBar();
-      document.getElementById('winnerModal').classList.add('hidden');
-      document.getElementById('nextRankModal').classList.add('hidden');
-      document.getElementById('setupModal').classList.remove('hidden');
-    }
-
-    function startGame() {
-      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
-      const profiles = rows.map((row, idx) => {
-        const inp = row.querySelector('input[type="text"]');
-        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
-        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
-        return { name, avatar };
-      });
-
-      if (profiles.length === 0) return;
+    function initGameSession(profiles, { playSound = false } = {}) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
       savePlayerProfilesToStorage(profiles);
 
       cancelSpeechQueue();
       tryLockPortrait();
       tryAutoFullscreenOnStart();
       initParallaxSensors();
-      feedbackForThrow('triple20', { isGameStart: true });
+      if (playSound) {
+        feedbackForThrow('triple20', { isGameStart: true });
+      }
 
       players = profiles.map((prof, idx) => ({
         id: idx,
@@ -2591,10 +2703,18 @@
       redemptionState = null;
       pendingNextRankDecision = null;
 
-      document.getElementById('setupModal').classList.add('hidden');
       document.getElementById('winnerModal').classList.add('hidden');
       document.getElementById('nextRankModal').classList.add('hidden');
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      document.getElementById('playersModal').classList.add('hidden');
       renderAll();
+    }
+
+    function startNewRoundWithCurrentProfiles() {
+      const currentProfiles = players.length > 0
+        ? players.map((p) => ({ name: p.name, avatar: p.avatar || DEFAULT_AVATAR_URL }))
+        : getActiveProfilesFromInputsOrStorage();
+      initGameSession(currentProfiles, { playSound: true });
     }
 
     // --- Klassik-Dart Modifikator-Steuerung ---
@@ -2808,11 +2928,13 @@
           pendingRank: currentRankToAssign
         };
         const nextIdx = redemptionState.remainingPoolIndices.shift();
-        currentPlayerIndex = nextIdx;
-        turnDarts = [];
-        turnStartScore = players[currentPlayerIndex].score;
-        announcedFinishScoreInTurn = null;
-        announceNextPlayerWithSpotlight(players[currentPlayerIndex], true);
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        });
+        announceNextPlayerWithSpotlight(players[nextIdx], true);
       } else {
         finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
       }
@@ -2830,27 +2952,32 @@
       const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
       const isLastInRound = posInPool === activePoolIndices.length - 1;
 
-      if (isLastInRound) {
-        roundNumber++;
-        currentPlayerIndex = activePoolIndices[0];
-      } else {
-        currentPlayerIndex = activePoolIndices[posInPool + 1];
-      }
+      animateTurnShutter(() => {
+        if (isLastInRound) {
+          roundNumber++;
+          currentPlayerIndex = activePoolIndices[0];
+        } else {
+          currentPlayerIndex = activePoolIndices[posInPool + 1];
+        }
 
-      turnDarts = [];
-      turnStartScore = players[currentPlayerIndex].score;
-      announcedFinishScoreInTurn = null;
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
+      });
+
       announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
     }
 
     function advanceRedemptionQueue() {
       if (redemptionState && redemptionState.remainingPoolIndices.length > 0) {
         const nextIdx = redemptionState.remainingPoolIndices.shift();
-        currentPlayerIndex = nextIdx;
-        turnDarts = [];
-        turnStartScore = players[currentPlayerIndex].score;
-        announcedFinishScoreInTurn = null;
-        announceNextPlayerWithSpotlight(players[currentPlayerIndex], true);
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        });
+        announceNextPlayerWithSpotlight(players[nextIdx], true);
       } else {
         const winnerIdx = redemptionState.candidatePlayerIndex;
         const rankAssigned = redemptionState.pendingRank;
@@ -3034,7 +3161,7 @@
       document.getElementById('winnerSummary').innerHTML = `
         <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${winner.totalDarts}</strong> Würfen.<br>
         Trefferquote: <strong>${quality}%</strong>
-        <hr style="border:none; border-top:1px solid #e2e8f0; margin:10px 0;">
+        <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
         <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
         ${compareHtml}
       `;
@@ -3148,16 +3275,12 @@
     function renderAll() {
       if (players.length === 0) return;
 
-      updateHighscoreButtonLabel();
-
       const active = players[currentPlayerIndex];
       const quality = getPlayerQualityPercent(active);
 
       const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
-      document.getElementById('appTitle').textContent = selectedVariant === 'classic'
-        ? 'Klassik-Dart'
-        : 'Big20';
-      document.getElementById('headerInfo').textContent = `${selectedMode} | R${roundNumber}${rankInfo}`;
+      const variantLabel = selectedVariant === 'classic' ? 'Dart' : 'Big20';
+      document.getElementById('cardMetaPill').textContent = `${variantLabel} • ${selectedMode} | R${roundNumber}${rankInfo}`;
 
       document.getElementById('activePlayerAvatar').src = active.avatar || DEFAULT_AVATAR_URL;
       document.getElementById('activePlayerLabel').textContent =
@@ -3268,8 +3391,8 @@
       }
 
       const playersPanel = document.getElementById('playersPanel');
-      const listContainer = document.getElementById('playerList');
-      listContainer.innerHTML = '';
+      const listTrack = document.getElementById('playerListTrack');
+      listTrack.innerHTML = '';
 
       const upcomingIndices = [];
       for (let offset = 1; offset < players.length; offset++) {
@@ -3298,13 +3421,14 @@
           <span>${p.totalDarts}</span>
           <span>${qualityText}</span>
         `;
-        listContainer.appendChild(row);
+        listTrack.appendChild(row);
       });
 
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
 
-    initSetupInputs();
+    // Direktstart mit den letzten gespeicherten Spielern ohne Start-Modal
+    initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
   </script>
 </body>
 </html>
