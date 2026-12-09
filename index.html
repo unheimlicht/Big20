@@ -17,6 +17,7 @@
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
       --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
       --glass-card: rgba(240, 246, 255, 0.16);
       --glass-panel: rgba(240, 246, 255, 0.25);
       --glass-modal: rgba(240, 246, 255, 0.56);
@@ -839,6 +840,75 @@
       transform: translateY(4px);
     }
 
+    /* Solo-Rundenlog im Code-Stil mit Schreibmaschinen-Animation */
+    @keyframes typewriterReveal {
+      0% {
+        max-width: 0;
+        opacity: 0.25;
+      }
+      100% {
+        max-width: 100%;
+        opacity: 1;
+      }
+    }
+
+    .solo-log-panel {
+      position: relative;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      box-shadow: var(--container-drop-shadow);
+      max-height: 156px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      font-family: var(--font-code);
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .solo-log-panel.hidden {
+      display: none;
+    }
+
+    .solo-log-header {
+      font-size: 0.7rem;
+      letter-spacing: 0.3px;
+      color: var(--accent-blue-deep);
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.22);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .solo-log-empty {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      opacity: 0.78;
+      padding: 3px 0;
+    }
+
+    .solo-log-line {
+      font-size: 0.76rem;
+      line-height: 1.32;
+      padding: 2px 4px;
+      margin-top: 2px;
+      border-radius: 5px;
+      background: rgba(240, 246, 255, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solo-log-line.typewriter-new {
+      animation: typewriterReveal 0.45s steps(36, end) both;
+    }
+
     .player-row {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
@@ -1484,6 +1554,14 @@
           </button>
         </div>
 
+        <section class="solo-log-panel hidden" id="soloLogPanel">
+          <div class="solo-log-header">
+            <span>// solo_round_log</span>
+            <span id="soloLogCount">0 Runden</span>
+          </div>
+          <div id="soloLogEntries"></div>
+        </section>
+
         <section class="players-panel" id="playersPanel">
           <div class="players-header">
             <span>Als nächstes</span>
@@ -1717,6 +1795,8 @@
     let selectedMode = 301;
     let activeMultiplier = null;
     let players = [];
+    let soloRoundLogs = [];
+    let latestLoggedRoundNumber = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
@@ -1740,6 +1820,46 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
     let speechSequenceId = 0;
+
+    function isSoloGame() {
+      return players.length === 1;
+    }
+
+    function recordSoloRoundLogIfApplicable(completedRoundNum) {
+      if (!isSoloGame() || turnDarts.length === 0) return;
+      if (soloRoundLogs.some((item) => item.round === completedRoundNum)) return;
+
+      let totalPts = 0;
+      let totalDartsInTurn = 0;
+      const throwTokens = [];
+
+      turnDarts.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        totalPts += Number(d.points) || 0;
+        totalDartsInTurn += used;
+
+        if (d.label === 'Bust') {
+          throwTokens.push('Bust');
+        } else if (used > 1) {
+          for (let i = 0; i < used; i++) {
+            throwTokens.push(String(d.label));
+          }
+        } else {
+          throwTokens.push(String(d.label));
+        }
+      });
+
+      const avgPtsPerDart = totalDartsInTurn > 0 ? totalPts / totalDartsInTurn : 0;
+      const roundQuality = Math.round(getDartRelativeQuality(avgPtsPerDart));
+      const throwsFormatted = throwTokens.join(' - ');
+      const lineText = `Runde ${completedRoundNum} | Wurfqualität ${roundQuality}% | ${throwsFormatted}`;
+
+      soloRoundLogs.push({
+        round: completedRoundNum,
+        text: lineText
+      });
+      latestLoggedRoundNumber = completedRoundNum;
+    }
 
     function getRemainingDartsInCurrentTurn() {
       const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
@@ -1992,7 +2112,7 @@
       }
 
       avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
-      nameEl.textContent = player.name;
+      nameEl.textContent = isSoloGame() ? `Runde ${roundNumber}` : player.name;
       const q = getPlayerQualityPercent(player) ?? 0;
       subEl.textContent = isRedemption
         ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
@@ -2038,14 +2158,12 @@
       });
     }
 
-    // --- Finish-Optionen mit verbleibenden Pfeilen (Schwellenwert = dartsLeft * 60) ---
     function getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft) {
       if (score <= 0) return [];
       const darts = Math.max(1, dartsLeft);
       const threshold = darts * 60;
       if (score > threshold) return [];
 
-      // Spezifische 2-Pfeil-Finishes (z. B. 120 mit 2 Pfeilen -> zwei Mal Triple 20)
       if (variant === 'classic' && darts >= 2) {
         if (score === 120) {
           return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
@@ -2183,13 +2301,17 @@
 
     function formatTurnAnnouncement(player, isRedemption) {
       const parts = [];
-      if (players.length > 1) {
+      if (isSoloGame()) {
+        if (roundNumber > 1) {
+          parts.push(`Runde ${roundNumber}.`);
+        }
+      } else if (players.length > 1) {
         parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
       }
       const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
       if (finishSentence) {
         parts.push(finishSentence);
-      } else {
+      } else if (!isSoloGame()) {
         const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
         if (!isFreshStartInFirstRound) {
           parts.push(`Der Restwert beträgt ${player.score}.`);
@@ -2906,6 +3028,8 @@
         rank: null
       }));
 
+      soloRoundLogs = [];
+      latestLoggedRoundNumber = null;
       activePoolIndices = players.map((_, idx) => idx);
       currentRankToAssign = 1;
       currentPlayerIndex = activePoolIndices[0];
@@ -2975,6 +3099,8 @@
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
         players,
+        soloRoundLogs,
+        latestLoggedRoundNumber,
         activePoolIndices,
         currentRankToAssign,
         currentPlayerIndex,
@@ -2997,6 +3123,8 @@
       isAnnouncingNextPlayer = false;
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
+      soloRoundLogs = prev.soloRoundLogs || [];
+      latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
       activePoolIndices = prev.activePoolIndices;
       currentRankToAssign = prev.currentRankToAssign;
       currentPlayerIndex = prev.currentPlayerIndex;
@@ -3085,6 +3213,7 @@
       turnDarts.push({ label, points, isHit, dartsUsed });
 
       if (player.score === 0) {
+        recordSoloRoundLogIfApplicable(roundNumber);
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
         renderAll();
@@ -3166,6 +3295,8 @@
     }
 
     function finishTurnAfterAnnouncement() {
+      recordSoloRoundLogIfApplicable(roundNumber);
+
       if (redemptionState) {
         if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
           redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
@@ -3514,6 +3645,7 @@
 
       const active = players[currentPlayerIndex];
       const quality = getPlayerQualityPercent(active);
+      const soloMode = isSoloGame();
 
       const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
       const variantLabel = selectedVariant === 'classic' ? 'Dart' : 'Big20';
@@ -3524,8 +3656,9 @@
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
-      document.getElementById('activePlayerLabel').textContent =
-        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+      document.getElementById('activePlayerLabel').textContent = soloMode
+        ? `Runde ${roundNumber}`
+        : (redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`);
 
       document.getElementById('mainScore').textContent = active.score;
       document.getElementById('scoreDetails').textContent =
@@ -3635,39 +3768,60 @@
         }
       }
 
+      const soloLogPanel = document.getElementById('soloLogPanel');
+      const soloLogEntries = document.getElementById('soloLogEntries');
+      const soloLogCount = document.getElementById('soloLogCount');
       const playersPanel = document.getElementById('playersPanel');
       const listTrack = document.getElementById('playerListTrack');
-      listTrack.innerHTML = '';
 
-      const upcomingIndices = [];
-      for (let offset = 1; offset < players.length; offset++) {
-        upcomingIndices.push((currentPlayerIndex + offset) % players.length);
+      if (soloMode) {
+        playersPanel.classList.add('hidden');
+        soloLogPanel.classList.remove('hidden');
+        soloLogCount.textContent = `${soloRoundLogs.length} ${soloRoundLogs.length === 1 ? 'Runde' : 'Runden'}`;
+
+        if (soloRoundLogs.length === 0) {
+          soloLogEntries.innerHTML = `<div class="solo-log-empty">// Bereit – abgeschlossene Runden erscheinen hier...</div>`;
+        } else {
+          const reversedLogs = [...soloRoundLogs].reverse();
+          soloLogEntries.innerHTML = reversedLogs.map((entry) => {
+            const isNewest = entry.round === latestLoggedRoundNumber;
+            return `<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.text)}</div>`;
+          }).join('');
+        }
+      } else {
+        soloLogPanel.classList.add('hidden');
+        listTrack.innerHTML = '';
+
+        const upcomingIndices = [];
+        for (let offset = 1; offset < players.length; offset++) {
+          upcomingIndices.push((currentPlayerIndex + offset) % players.length);
+        }
+
+        playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
+        playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
+        playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
+
+        upcomingIndices.forEach((idx, i) => {
+          const p = players[idx];
+          const pQuality = getPlayerQualityPercent(p);
+          const qualityText = pQuality !== null ? pQuality + '%' : '0%';
+          const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
+
+          const row = document.createElement('div');
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          const statusTag = p.rank ? ` (P${p.rank})` : '';
+          row.innerHTML = `
+            <span class="player-name-cell">
+              <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
+              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
+            </span>
+            <span>${p.score}</span>
+            <span>${p.totalDarts}</span>
+            <span>${qualityText}</span>
+          `;
+          listTrack.appendChild(row);
+        });
       }
-
-      playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
-      playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
-      playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
-
-      upcomingIndices.forEach((idx, i) => {
-        const p = players[idx];
-        const pQuality = getPlayerQualityPercent(p);
-        const qualityText = pQuality !== null ? pQuality + '%' : '0%';
-        const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
-
-        const row = document.createElement('div');
-        row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
-        const statusTag = p.rank ? ` (P${p.rank})` : '';
-        row.innerHTML = `
-          <span class="player-name-cell">
-            <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
-            <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
-          </span>
-          <span>${p.score}</span>
-          <span>${p.totalDarts}</span>
-          <span>${qualityText}</span>
-        `;
-        listTrack.appendChild(row);
-      });
 
       if (!skipShutterReset && !isShutterTransitioning) {
         const cardInner = document.getElementById('scoreCardInner');
