@@ -218,7 +218,7 @@
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.4);
       opacity: 1;
-      transition: opacity 0.26s ease-out;
+      transition: opacity 0.18s ease-out;
     }
 
     .player-avatar-hero.hidden-during-overlay {
@@ -334,7 +334,7 @@
       z-index: 8;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.24s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: center;
       padding: 18px 18px;
       border-radius: 16px;
@@ -353,6 +353,13 @@
       opacity: 0;
       transform:
         translate3d(calc(36px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+    }
+
+    .next-player-spotlight.slide-out-up {
+      opacity: 0;
+      transition: opacity 0.2s ease-in, transform 0.22s ease-in;
+      transform:
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - 140px - var(--parallax-y) * 0.35), 0);
     }
 
     .spotlight-avatar {
@@ -1609,6 +1616,10 @@
     let historyStack = [];
     let isSwitchingTurn = false;
     let isAnnouncingNextPlayer = false;
+    let isSlidingSpotlightOut = false;
+    let revealAvatarDuringExit = false;
+    let spotlightExitTimer = null;
+    let avatarRevealTimer = null;
     let isShutterTransitioning = false;
     let shutterTimer = null;
 
@@ -1616,6 +1627,17 @@
     let pendingNextRankDecision = null;
     let audioCtx = null;
     let speechSequenceId = 0;
+
+    function clearSpotlightTimers() {
+      if (spotlightExitTimer) {
+        clearTimeout(spotlightExitTimer);
+        spotlightExitTimer = null;
+      }
+      if (avatarRevealTimer) {
+        clearTimeout(avatarRevealTimer);
+        avatarRevealTimer = null;
+      }
+    }
 
     // --- Synchrone Rolladen-Animation innerhalb aktiver & passiver Container ---
     function animateTurnShutter(mutatorFn, afterRenderFn) {
@@ -1808,10 +1830,11 @@
       const subEl = document.getElementById('spotlightSub');
 
       const showSpotlight = isSwitchingTurn && isAnnouncingNextPlayer && !!player;
-      spotlightEl.classList.toggle('visible', showSpotlight);
+      spotlightEl.classList.toggle('visible', showSpotlight && !isSlidingSpotlightOut);
+      spotlightEl.classList.toggle('slide-out-up', showSpotlight && isSlidingSpotlightOut);
 
       if (!showSpotlight) {
-        spotlightEl.classList.remove('slide-in-ready');
+        spotlightEl.classList.remove('slide-in-ready', 'slide-out-up');
         nameEl.textContent = '';
         subEl.textContent = '';
         return;
@@ -1824,14 +1847,19 @@
         ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
         : `Deine Wurfquote auf 20 = ${q}%`;
 
-      spotlightEl.classList.add('slide-in-ready');
-      requestAnimationFrame(() => {
-        void spotlightEl.offsetHeight;
-        spotlightEl.classList.remove('slide-in-ready');
-      });
+      if (!isSlidingSpotlightOut) {
+        spotlightEl.classList.add('slide-in-ready');
+        requestAnimationFrame(() => {
+          void spotlightEl.offsetHeight;
+          spotlightEl.classList.remove('slide-in-ready');
+        });
+      }
     }
 
     function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
+      clearSpotlightTimers();
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
       isAnnouncingNextPlayer = true;
       renderAll({ skipShutterReset: true });
 
@@ -1839,9 +1867,23 @@
       const fullText = prefixText ? `${prefixText} ${baseTurnText}` : baseTurnText;
 
       speakGerman(fullText, () => {
-        isAnnouncingNextPlayer = false;
-        isSwitchingTurn = false;
-        renderAll();
+        isSlidingSpotlightOut = true;
+        renderAll({ skipShutterReset: true });
+
+        avatarRevealTimer = setTimeout(() => {
+          avatarRevealTimer = null;
+          revealAvatarDuringExit = true;
+          renderAll({ skipShutterReset: true });
+        }, 110);
+
+        spotlightExitTimer = setTimeout(() => {
+          spotlightExitTimer = null;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          isAnnouncingNextPlayer = false;
+          isSwitchingTurn = false;
+          renderAll();
+        }, 220);
       });
     }
 
@@ -2681,6 +2723,7 @@
       if (!Array.isArray(profiles) || profiles.length === 0) return;
       savePlayerProfilesToStorage(profiles);
 
+      clearSpotlightTimers();
       cancelSpeechQueue();
       tryLockPortrait();
       tryAutoFullscreenOnStart();
@@ -2711,6 +2754,8 @@
       historyStack = [];
       isSwitchingTurn = false;
       isAnnouncingNextPlayer = false;
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
       isShutterTransitioning = false;
       redemptionState = null;
       pendingNextRankDecision = null;
@@ -2780,6 +2825,9 @@
 
     function undoLastAction() {
       if (historyStack.length === 0 || isSwitchingTurn) return;
+      clearSpotlightTimers();
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
       cancelSpeechQueue();
       isAnnouncingNextPlayer = false;
       const prev = JSON.parse(historyStack.pop());
@@ -3298,7 +3346,7 @@
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
       heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
-      const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer;
+      const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
       document.getElementById('activePlayerLabel').textContent =
