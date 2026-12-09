@@ -2084,7 +2084,7 @@
           <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong> (einfaches Checkout).</li>
           <li><strong>Felder 1–20 &amp; Sonderfelder:</strong> Zahlen 1–20 sowie Doppel, Triple, Bull (25) und Bulls Eye (50) zählen.</li>
           <li><strong>Doppel / Triple Sperre:</strong> Nach Klick auf Doppel oder Triple wird eine Zahl erwartet; erneutes Klicken löst die Sperre.</li>
-          <li><strong>Restwert unter 20:</strong> Überwurf-Felder sind rot markiert; bei aktivem Doppel/Triple bleiben nur nicht-überworfene Zahlen übrig.</li>
+          <li><strong>Restwert unter 20:</strong> Überwurf-Felder sind rot markiert; Überwürfe bleiben klickbar und lösen sofort Bust aus.</li>
           <li><strong>Überwerfen &amp; Nachwurf:</strong> Bei Überwurf geht der Score auf den Stand vor dem überworfenen Wurf zurück und die Aufnahme endet; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
         `;
       } else {
@@ -3371,15 +3371,9 @@
         badgeContainer.innerHTML = '';
       }
 
-      const showOnlyValidMultNumbers = isUnder20 && activeMultiplier !== null;
-
       for (let num = 1; num <= 20; num++) {
         const resultingPoints = num * multFactor;
         const wouldBust = resultingPoints > activeScore;
-
-        if (showOnlyValidMultNumbers && wouldBust) {
-          continue;
-        }
 
         const btn = document.createElement('button');
         btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
@@ -3400,31 +3394,32 @@
       const isTripleSelected = activeMultiplier === 'triple';
       const anyMultSelected = activeMultiplier !== null;
 
-      const doubleAlwaysBustAtScore1 = activeScore === 1;
-      const tripleAlwaysBustAtScore1 = activeScore === 1;
+      // Alle Doppel- bzw. Triple-Zahlen würden bei activeScore < 2 bzw. < 3 überwerfen -> rot & klickbar
+      const doubleAlwaysBust = activeScore < 2;
+      const tripleAlwaysBust = activeScore < 3;
 
       const hasValidDouble = activeScore >= 2;
       const hasBustingDouble = activeScore < 40;
-      const pulseDouble = !doubleAlwaysBustAtScore1 && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
+      const pulseDouble = !doubleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
 
       const hasValidTriple = activeScore >= 3;
       const hasBustingTriple = activeScore < 60;
-      const pulseTriple = !tripleAlwaysBustAtScore1 && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
+      const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
 
-      const canUseDouble = !isSwitchingTurn && !isTripleSelected && (!isUnder20 || activeScore >= 2 || doubleAlwaysBustAtScore1);
+      const canUseDouble = !isSwitchingTurn && !isTripleSelected;
       const doubleBtn = document.createElement('button');
-      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBustAtScore1 ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${!canUseDouble ? 'locked-by-score' : ''}`;
+      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
       doubleBtn.disabled = !canUseDouble;
       doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
-      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBustAtScore1);
+      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust);
       keypad.appendChild(doubleBtn);
 
-      const canUseTriple = !isSwitchingTurn && !isDoubleSelected && (!isUnder20 || activeScore >= 3 || tripleAlwaysBustAtScore1);
+      const canUseTriple = !isSwitchingTurn && !isDoubleSelected;
       const tripleBtn = document.createElement('button');
-      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBustAtScore1 ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${!canUseTriple ? 'locked-by-score' : ''}`;
+      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
       tripleBtn.disabled = !canUseTriple;
       tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
-      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBustAtScore1);
+      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust);
       keypad.appendChild(tripleBtn);
 
       const bullBustRisk = !anyMultSelected && activeScore < 25;
