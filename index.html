@@ -334,7 +334,7 @@
       z-index: 8;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.28s ease-out, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       text-align: center;
       padding: 18px 18px;
       border-radius: 16px;
@@ -351,8 +351,9 @@
 
     .next-player-spotlight.slide-in-ready {
       opacity: 0;
+      transition: none !important;
       transform:
-        translate3d(calc(36px - var(--parallax-x) * 0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-85vh - var(--parallax-y) * 0.35), 0);
     }
 
     .next-player-spotlight.slide-out-up {
