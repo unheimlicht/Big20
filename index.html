@@ -844,7 +844,6 @@
       transform: translateY(4px);
     }
 
-    /* Solo-Rundenlog im Code-Stil mit Schreibmaschinen-Animation & Cursor */
     @keyframes typewriterReveal {
       0% {
         max-width: 0;
@@ -1841,7 +1840,7 @@
     let players = [];
     let soloCompletedRoundLogs = [];
     let latestLoggedRoundNumber = null;
-    let cursorJumpTarget = 'end'; // 'quote' | 'throw' | 'end'
+    let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -1930,11 +1929,12 @@
       const avgPtsPerDart = totalDartsInTurn > 0 ? totalPts / totalDartsInTurn : 0;
       const roundQuality = Math.round(getDartRelativeQuality(avgPtsPerDart));
       const throwsFormatted = throwTokens.length > 0 ? throwTokens.join(' - ') : '00 - 00 - 00';
+      const cumulativeDarts = player ? player.totalDarts : totalDartsInTurn;
       const hsTag = getHighscoreBadgeForRound(player, roundQuality);
 
       return {
         round: completedRoundNum,
-        baseText: `Runde ${pad2(completedRoundNum)} | ${totalDartsInTurn} Würfe | Quote ${pad3(roundQuality)}% | ${throwsFormatted}`,
+        baseText: `Runde ${pad2(completedRoundNum)} | ${pad2(cumulativeDarts)} Würfe | Quote ${pad3(roundQuality)}% | ${throwsFormatted}`,
         hsTag
       };
     }
@@ -1969,6 +1969,7 @@
         ? Math.round(getDartRelativeQuality(ptsInTurn / dartsAlreadyThrown))
         : 0;
       const throwsPart = tokens.length > 0 ? tokens.join(' - ') : '00';
+      const cumulativeDarts = player ? player.totalDarts : dartsAlreadyThrown;
       const hsTag = dartsAlreadyThrown > 0
         ? getHighscoreBadgeForRound(player, liveQuality)
         : '';
@@ -1980,7 +1981,7 @@
       const endCursor = cursorJumpTarget === 'end' ? cursorHtml : '';
       const hsHtml = hsTag ? ` <span class="solo-hs-tag">${escapeHtml(hsTag)}</span>` : '';
 
-      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${escapeHtml(pad2(dartsAlreadyThrown))} Würfe | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}${endCursor}`;
+      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${escapeHtml(pad2(cumulativeDarts))} Würfe | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}${endCursor}`;
     }
 
     function getRemainingDartsInCurrentTurn() {
@@ -2234,7 +2235,7 @@
       }
 
       avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
-      nameEl.textContent = isSoloGame() ? `Runde ${roundNumber}` : player.name;
+      nameEl.textContent = isSoloGame() ? `Runde ${pad2(roundNumber)}` : player.name;
       const q = getPlayerQualityPercent(player) ?? 0;
       subEl.textContent = isRedemption
         ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
@@ -3908,7 +3909,7 @@
       if (soloMode) {
         playersPanel.classList.add('hidden');
         soloLogPanel.classList.remove('hidden');
-        soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Pfeile`;
+        soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
 
         const htmlLines = [];
 
