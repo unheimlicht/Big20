@@ -15,6 +15,7 @@
   <style>
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
+      --stereo-easter-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/5d1569d2ec4fb15b38badaa70108f20294448234/1796933918655.jpg');
       --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -87,6 +88,63 @@
       will-change: transform;
     }
 
+    /* Querformat-Easter-Egg: Stereo-Bild in voller Breite auf 3D-Wackelhintergrund ohne Anzeigen */
+    .landscape-stereo-stage {
+      display: none;
+    }
+
+    @media (orientation: landscape) {
+      .parallax-bg,
+      .top-spacer-header,
+      main,
+      .swipe-zone-left,
+      .swipe-zone-right,
+      .mode-ribbon-strip,
+      .board-markers-overlay,
+      .next-player-spotlight,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .landscape-stereo-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #d8dee6;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .landscape-stereo-wobble {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform:
+          translate3d(calc(var(--parallax-x) * -0.55), calc(var(--parallax-y) * -0.55), 0)
+          perspective(750px)
+          rotateX(calc(var(--tilt-rx) * 0.65))
+          rotateY(calc(var(--tilt-ry) * 0.65))
+          scale(1.05);
+        transition: transform 0.14s ease-out;
+        will-change: transform;
+      }
+
+      .landscape-stereo-img {
+        width: 100vw;
+        height: auto;
+        max-height: 100vh;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+      }
+    }
+
     button, input {
       font-family: inherit;
       font-weight: 800;
@@ -116,7 +174,6 @@
       overflow: hidden;
     }
 
-    /* Swipe-Zonen links & rechts vom Spielfeld sowie unterhalb des Spielfeldes */
     .swipe-zone-left,
     .swipe-zone-right {
       position: fixed;
@@ -144,7 +201,6 @@
       touch-action: pan-y;
     }
 
-    /* Vollbreite 1:1-Bandstreifen mit den tatsächlichen Tastenfeldern */
     .mode-ribbon-strip {
       position: fixed;
       top: 50%;
@@ -523,81 +579,6 @@
     .keypad-wrapper.ribbon-dragging {
       opacity: 0;
       pointer-events: none;
-    }
-
-    @media (orientation: landscape) {
-      :root {
-        --square-size: min(265px, 56vh);
-        --classic-square-size: min(295px, 66vh);
-      }
-
-      main {
-        flex-direction: row;
-        align-items: stretch;
-        justify-content: space-between;
-        gap: 14px;
-        padding: 10px 14px;
-      }
-
-      .left-column {
-        flex: 1 1 0;
-        min-width: 0;
-        height: 100%;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .score-card {
-        padding: 10px 14px;
-        min-height: 150px;
-      }
-
-      .main-score {
-        font-size: clamp(2.5rem, 9vh, 3.8rem);
-      }
-
-      .score-details {
-        font-size: clamp(1rem, 3.2vh, 1.3rem);
-      }
-
-      .players-panel {
-        flex: 1 1 auto;
-        max-height: none;
-        min-height: 0;
-      }
-
-      .keypad-wrapper,
-      .board-markers-overlay {
-        position: relative;
-        top: auto;
-        left: auto;
-        flex: 0 0 auto;
-        align-self: center;
-        margin-right: clamp(8px, 3vw, 48px);
-      }
-
-      .keypad-wrapper {
-        transform:
-          translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
-          perspective(700px)
-          rotateX(var(--tilt-rx))
-          rotateY(var(--tilt-ry));
-      }
-
-      .board-markers-overlay {
-        position: fixed;
-        top: 50%;
-        left: calc(100% - clamp(156px, 18vw, 240px));
-        margin-right: 0;
-        transform: translate3d(calc(var(--parallax-x) * -0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
-      }
-
-      .next-player-spotlight {
-        top: 50%;
-        left: calc(50% + 7px);
-        right: 14px;
-        transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
-      }
     }
 
     .keypad-grid {
@@ -1603,9 +1584,20 @@
 <body>
 
   <div class="parallax-bg" id="parallaxBg"></div>
+
+  <!-- Querformat-Easter-Egg -->
+  <div class="landscape-stereo-stage" id="landscapeStereoStage" aria-hidden="true">
+    <div class="landscape-stereo-wobble" id="landscapeStereoWobble">
+      <img
+        class="landscape-stereo-img"
+        src="https://raw.githubusercontent.com/unheimlicht/Big20/5d1569d2ec4fb15b38badaa70108f20294448234/1796933918655.jpg"
+        alt=""
+      />
+    </div>
+  </div>
+
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
-  <!-- Swipe-Zonen links & rechts vom Spielfeld -->
   <div class="swipe-zone-left" id="swipeZoneLeft" aria-hidden="true"></div>
   <div class="swipe-zone-right" id="swipeZoneRight" aria-hidden="true"></div>
 
@@ -1613,7 +1605,6 @@
 
   <div class="toast" id="toastMsg">Überworfen!</div>
 
-  <!-- Vollbreite 1:1-Bandstreifen mit den tatsächlichen Tastenfeldern -->
   <div class="mode-ribbon-strip" id="modeRibbonStrip" aria-hidden="true">
     <div class="mode-ribbon-track" id="modeRibbonTrack"></div>
   </div>
@@ -1824,11 +1815,7 @@
     }
 
     function tryLockPortrait() {
-      try {
-        if (screen.orientation && typeof screen.orientation.lock === 'function') {
-          screen.orientation.lock('portrait').catch(() => {});
-        }
-      } catch (e) {}
+      // Ausrichtung wird nicht erzwungen, damit das Querformat-Easter-Egg beim Drehen greift
     }
 
     function toggleFullscreenMode() {
@@ -1956,7 +1943,6 @@
     let audioCtx = null;
     let speechSequenceId = 0;
 
-    // --- Vollbreite 1:1-Swipe der echten Tastenfelder zwischen Dart und Big20 ---
     let swipeStartX = 0;
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
@@ -1982,7 +1968,6 @@
       const activeScore = active ? active.score : selectedMode;
 
       if (variant === 'classic') {
-        const isUnder20 = activeScore < 20 && activeScore > 0;
         const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
         const isDoubleSelected = activeMultiplier === 'double';
         const isTripleSelected = activeMultiplier === 'triple';
@@ -2056,7 +2041,6 @@
         </div>
       `;
 
-      // Index 1 ist Mitte (-fullWidth px); bei dx = ±fullWidth/2 sind beide Felder je ca. zur Hälfte sichtbar
       track.innerHTML = slideHtml(other) + slideHtml(selectedVariant) + slideHtml(other);
       track.style.transition = 'none';
       track.style.transform = `translate3d(${(-fullWidth + dx).toFixed(1)}px, 0, 0)`;
