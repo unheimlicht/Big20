@@ -123,8 +123,8 @@
       top: 50%;
       transform: translateY(-50%);
       width: calc((100vw - var(--classic-square-size)) / 2 - 2px);
-      min-width: 22px;
-      height: calc(var(--classic-square-size) + 24px);
+      min-width: 24px;
+      height: calc(var(--classic-square-size) + 28px);
       z-index: 12;
       touch-action: none;
       background: transparent;
@@ -144,19 +144,19 @@
       touch-action: pan-y;
     }
 
-    /* 1:1-Band-Streifen für Dart <-> Big20 (überlagert keine Swipe-Zonen, folgt exakt dem Finger) */
+    /* Vollbreite 1:1-Bandstreifen mit den tatsächlichen Tastenfeldern */
     .mode-ribbon-strip {
       position: fixed;
       top: 50%;
-      left: 50%;
-      width: var(--classic-square-size);
+      left: 0;
+      right: 0;
+      width: 100%;
       height: var(--classic-square-size);
-      transform: translate3d(-50%, -50%, 0);
+      transform: translate3d(0, -50%, 0);
       z-index: 8;
       pointer-events: none;
       opacity: 0;
       overflow: hidden;
-      border-radius: 10px;
       transition: opacity 0.12s linear;
     }
 
@@ -175,41 +175,17 @@
       flex: 0 0 33.3333%;
       width: 33.3333%;
       height: 100%;
-      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .mode-ribbon-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      background: rgba(77, 107, 138, 0.24);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      box-shadow: var(--container-drop-shadow);
+    .mode-ribbon-keypad-frame {
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 12px;
-      color: #0f172a;
-      text-shadow: var(--text-shadow-light);
-    }
-
-    .mode-ribbon-name {
-      font-size: 1.55rem;
-      color: var(--wallpaper-blue);
-      line-height: 1.1;
-    }
-
-    .mode-ribbon-meta {
-      margin-top: 6px;
-      font-size: 0.88rem;
-      color: #0f172a;
     }
 
     .left-column {
@@ -591,8 +567,7 @@
       }
 
       .keypad-wrapper,
-      .board-markers-overlay,
-      .mode-ribbon-strip {
+      .board-markers-overlay {
         position: relative;
         top: auto;
         left: auto;
@@ -607,14 +582,6 @@
           perspective(700px)
           rotateX(var(--tilt-rx))
           rotateY(var(--tilt-ry));
-      }
-
-      .mode-ribbon-strip {
-        position: fixed;
-        top: 50%;
-        left: calc(100% - clamp(156px, 18vw, 240px));
-        margin-right: 0;
-        transform: translate3d(calc(var(--parallax-x) * -0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
       }
 
       .board-markers-overlay {
@@ -879,15 +846,6 @@
       cursor: pointer;
       box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
       transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
-    }
-
-    .circle-icon-btn.subtle-fullscreen-btn {
-      width: 32px;
-      height: 32px;
-      font-size: 0.96rem;
-      opacity: 0.58;
-      border-color: rgba(255, 255, 255, 0.42);
-      box-shadow: none;
     }
 
     .circle-icon-btn:active:not(:disabled) {
@@ -1655,7 +1613,7 @@
 
   <div class="toast" id="toastMsg">Überworfen!</div>
 
-  <!-- 1:1-Bandstreifen zwischen Dart und Big20 -->
+  <!-- Vollbreite 1:1-Bandstreifen mit den tatsächlichen Tastenfeldern -->
   <div class="mode-ribbon-strip" id="modeRibbonStrip" aria-hidden="true">
     <div class="mode-ribbon-track" id="modeRibbonTrack"></div>
   </div>
@@ -1691,7 +1649,7 @@
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">
             &#8630;
           </button>
-          <button type="button" class="circle-icon-btn subtle-fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">
+          <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">
             &#9974;
           </button>
           <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">
@@ -1998,7 +1956,7 @@
     let audioCtx = null;
     let speechSequenceId = 0;
 
-    // --- 1:1-Swipe zwischen Dart und Big20 (Spielstand bleibt erhalten) ---
+    // --- Vollbreite 1:1-Swipe der echten Tastenfelder zwischen Dart und Big20 ---
     let swipeStartX = 0;
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
@@ -2019,30 +1977,89 @@
       showToast(`Modus: ${getVariantLabel(targetVariant)}`);
     }
 
+    function buildKeypadGridHtmlForVariant(variant) {
+      const active = players[currentPlayerIndex];
+      const activeScore = active ? active.score : selectedMode;
+
+      if (variant === 'classic') {
+        const isUnder20 = activeScore < 20 && activeScore > 0;
+        const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+        const isDoubleSelected = activeMultiplier === 'double';
+        const isTripleSelected = activeMultiplier === 'triple';
+        const anyMultSelected = activeMultiplier !== null;
+        const doubleAlwaysBust = activeScore < 2;
+        const tripleAlwaysBust = activeScore < 3;
+        const bullBustRisk = !anyMultSelected && activeScore < 25;
+        const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
+
+        let html = `<div class="keypad-grid classic-5x5">`;
+        for (let num = 1; num <= 20; num++) {
+          const wouldBust = (num * multFactor) > activeScore;
+          const label = activeMultiplier === 'double'
+            ? `D${num}`
+            : activeMultiplier === 'triple'
+              ? `T${num}`
+              : `${num}`;
+          html += `<button type="button" class="dart-btn ${wouldBust ? 'bust-risk-btn' : ''}">${escapeHtml(label)}</button>`;
+        }
+        html += `<button type="button" class="dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span></button>`;
+        html += `<button type="button" class="dart-btn miss-btn ${anyMultSelected ? 'locked-by-score' : ''}"><span>0</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${isTripleSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span></button>`;
+        html += `</div>`;
+        return html;
+      }
+
+      if (activeScore <= 19 && activeScore > 0) {
+        const combos = getCheckoutCombinationsUnder20(activeScore);
+        let html = `<div class="keypad-grid checkout-mode">`;
+        combos.forEach((c) => {
+          html += `<button type="button" class="dart-btn checkout-btn">${formatButtonLabelHtml(c.label)}</button>`;
+        });
+        html += `<button type="button" class="dart-btn miss-btn">${formatButtonLabelHtml('0')}</button>`;
+        html += `</div>`;
+        return html;
+      }
+
+      const standardButtons = [
+        { label: 'Triple-20', isHit: true, locked: activeScore <= 59 },
+        { label: 'Bulls Eye', isHit: true, locked: activeScore <= 49 },
+        { label: 'Doppel-20', isHit: true, locked: activeScore <= 39 },
+        { label: 'Bull', isHit: true, locked: activeScore <= 24 },
+        { label: 'Single-20', isHit: true, locked: false },
+        { label: '0', isHit: false, locked: false }
+      ];
+
+      let html = `<div class="keypad-grid">`;
+      standardButtons.forEach((item) => {
+        html += `<button type="button" class="dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}">${formatButtonLabelHtml(item.label)}</button>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+
     function renderRibbonAtPixelOffset(dx) {
       const strip = document.getElementById('modeRibbonStrip');
       const track = document.getElementById('modeRibbonTrack');
       const wrapper = document.getElementById('keypadWrapper');
       if (!strip || !track) return;
 
-      const cardWidth = Math.max(180, strip.clientWidth || 258);
+      const fullWidth = Math.max(240, window.innerWidth || strip.clientWidth || 360);
       const other = getOtherVariant(selectedVariant);
-      const active = players[currentPlayerIndex];
-      const infoText = active ? `Rest ${active.score} • R${pad2(roundNumber)}` : `${selectedMode}`;
 
       const slideHtml = (v) => `
         <div class="mode-ribbon-slide">
-          <div class="mode-ribbon-box">
-            <div class="mode-ribbon-name">${escapeHtml(getVariantLabel(v))}</div>
-            <div class="mode-ribbon-meta">${escapeHtml(infoText)}</div>
+          <div class="mode-ribbon-keypad-frame">
+            ${buildKeypadGridHtmlForVariant(v)}
           </div>
         </div>
       `;
 
-      // Index 1 ist Mitte (-cardWidth px); bei dx = ±cardWidth/2 sind beide Seiten je zur Hälfte sichtbar
+      // Index 1 ist Mitte (-fullWidth px); bei dx = ±fullWidth/2 sind beide Felder je ca. zur Hälfte sichtbar
       track.innerHTML = slideHtml(other) + slideHtml(selectedVariant) + slideHtml(other);
       track.style.transition = 'none';
-      track.style.transform = `translate3d(${(-cardWidth + dx).toFixed(1)}px, 0, 0)`;
+      track.style.transform = `translate3d(${(-fullWidth + dx).toFixed(1)}px, 0, 0)`;
 
       strip.classList.add('visible');
       if (wrapper) {
@@ -2056,13 +2073,13 @@
       const wrapper = document.getElementById('keypadWrapper');
       if (!strip || !track) return;
 
-      const cardWidth = Math.max(180, strip.clientWidth || 258);
-      const threshold = Math.min(72, cardWidth * 0.28);
+      const fullWidth = Math.max(240, window.innerWidth || strip.clientWidth || 360);
+      const threshold = Math.min(84, fullWidth * 0.24);
       const shouldSwitch = Math.abs(dx) >= threshold;
-      const targetDx = shouldSwitch ? (dx < 0 ? -cardWidth : cardWidth) : 0;
+      const targetDx = shouldSwitch ? (dx < 0 ? -fullWidth : fullWidth) : 0;
 
       track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      track.style.transform = `translate3d(${(-cardWidth + targetDx).toFixed(1)}px, 0, 0)`;
+      track.style.transform = `translate3d(${(-fullWidth + targetDx).toFixed(1)}px, 0, 0)`;
 
       setTimeout(() => {
         if (shouldSwitch) {
@@ -2071,7 +2088,7 @@
         }
         strip.classList.remove('visible');
         track.style.transition = 'none';
-        track.style.transform = `translate3d(${(-cardWidth).toFixed(1)}px, 0, 0)`;
+        track.style.transform = `translate3d(${(-fullWidth).toFixed(1)}px, 0, 0)`;
         if (wrapper) {
           wrapper.classList.remove('ribbon-dragging');
         }
