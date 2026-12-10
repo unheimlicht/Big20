@@ -88,9 +88,36 @@
       will-change: transform;
     }
 
-    /* Querformat-Easter-Egg: Stereo-Bild in voller Breite auf 3D-Wackelhintergrund ohne Anzeigen */
+    /* Querformat-Easter-Egg: Blick von oben in den Pool mit reflektierenden Sonnenstrahlen */
     .landscape-stereo-stage {
       display: none;
+    }
+
+    @keyframes poolCausticDrift {
+      0% {
+        transform: translate3d(-2%, -1.5%, 0) scale(1.06) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(2%, 1.5%, 0) scale(1.09) rotate(1.5deg);
+      }
+      100% {
+        transform: translate3d(-2%, -1.5%, 0) scale(1.06) rotate(0deg);
+      }
+    }
+
+    @keyframes poolSunbeamShimmer {
+      0% {
+        opacity: 0.34;
+        transform: translate3d(-4%, -2%, 0) rotate(-18deg);
+      }
+      50% {
+        opacity: 0.56;
+        transform: translate3d(4%, 2%, 0) rotate(-15deg);
+      }
+      100% {
+        opacity: 0.34;
+        transform: translate3d(-4%, -2%, 0) rotate(-18deg);
+      }
     }
 
     @media (orientation: landscape) {
@@ -114,12 +141,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #d8dee6;
+        background-color: #cfe4ee;
         overflow: hidden;
         pointer-events: none;
       }
 
       .landscape-stereo-wobble {
+        position: relative;
         width: 100vw;
         height: 100vh;
         display: flex;
@@ -142,6 +170,60 @@
         object-fit: cover;
         display: block;
         pointer-events: none;
+        filter: saturate(1.06) contrast(1.02);
+      }
+
+      /* Klares Poolwasser & sanftes Lichtnetz auf dem Beckengrund */
+      .landscape-pool-caustics {
+        position: fixed;
+        inset: -12%;
+        z-index: 51;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        opacity: 0.42;
+        background:
+          radial-gradient(ellipse 26% 18% at 22% 28%, rgba(210, 248, 255, 0.55) 0%, rgba(125, 211, 252, 0.14) 55%, transparent 80%),
+          radial-gradient(ellipse 30% 20% at 74% 34%, rgba(224, 249, 255, 0.52) 0%, rgba(56, 189, 248, 0.12) 55%, transparent 80%),
+          radial-gradient(ellipse 28% 22% at 34% 72%, rgba(207, 250, 254, 0.48) 0%, rgba(103, 232, 249, 0.10) 55%, transparent 80%),
+          radial-gradient(ellipse 25% 19% at 78% 70%, rgba(224, 249, 255, 0.50) 0%, rgba(125, 211, 252, 0.12) 55%, transparent 80%),
+          linear-gradient(180deg, rgba(186, 230, 253, 0.22) 0%, rgba(14, 165, 233, 0.10) 100%);
+        animation: poolCausticDrift 9s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      /* Schräg einfallende, reflektierende Sonnenstrahlen */
+      .landscape-sunbeams {
+        position: fixed;
+        inset: -25%;
+        z-index: 52;
+        pointer-events: none;
+        mix-blend-mode: soft-light;
+        background:
+          repeating-linear-gradient(
+            98deg,
+            transparent 0%,
+            transparent 7%,
+            rgba(255, 255, 255, 0.48) 10%,
+            rgba(224, 247, 255, 0.22) 13%,
+            transparent 17%,
+            transparent 24%,
+            rgba(255, 255, 255, 0.42) 27%,
+            transparent 31%
+          );
+        filter: blur(8px);
+        animation: poolSunbeamShimmer 7.5s ease-in-out infinite;
+        will-change: transform, opacity;
+      }
+
+      /* Dezente Wasseroberflächen-Parallaxe bei Gerätebewegung */
+      .landscape-pool-parallax-wrap {
+        position: fixed;
+        inset: 0;
+        z-index: 51;
+        pointer-events: none;
+        transform: translate3d(calc(var(--parallax-x) * 0.45), calc(var(--parallax-y) * 0.45), 0);
+        transition: transform 0.16s ease-out;
+        will-change: transform;
       }
     }
 
@@ -1585,7 +1667,7 @@
 
   <div class="parallax-bg" id="parallaxBg"></div>
 
-  <!-- Querformat-Easter-Egg -->
+  <!-- Querformat-Easter-Egg: Blick von oben in den Pool mit reflektierenden Sonnenstrahlen -->
   <div class="landscape-stereo-stage" id="landscapeStereoStage" aria-hidden="true">
     <div class="landscape-stereo-wobble" id="landscapeStereoWobble">
       <img
@@ -1593,6 +1675,10 @@
         src="https://raw.githubusercontent.com/unheimlicht/Big20/5d1569d2ec4fb15b38badaa70108f20294448234/1796933918655.jpg"
         alt=""
       />
+    </div>
+    <div class="landscape-pool-parallax-wrap">
+      <div class="landscape-pool-caustics"></div>
+      <div class="landscape-sunbeams"></div>
     </div>
   </div>
 
