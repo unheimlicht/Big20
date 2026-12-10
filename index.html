@@ -116,16 +116,16 @@
       overflow: hidden;
     }
 
-    /* Seitliche & untere Swipe-Zonen links/rechts vom Spielfeld sowie unterhalb des Spielfeldes */
+    /* Swipe-Zonen links & rechts vom Spielfeld sowie unterhalb des Spielfeldes */
     .swipe-zone-left,
     .swipe-zone-right {
       position: fixed;
       top: 50%;
       transform: translateY(-50%);
-      width: calc((100vw - var(--classic-square-size)) / 2 - 4px);
-      min-width: 18px;
-      height: calc(var(--classic-square-size) + 28px);
-      z-index: 9;
+      width: calc((100vw - var(--classic-square-size)) / 2 - 2px);
+      min-width: 22px;
+      height: calc(var(--classic-square-size) + 24px);
+      z-index: 12;
       touch-action: none;
       background: transparent;
     }
@@ -140,71 +140,76 @@
 
     .swipe-zone-below {
       position: relative;
-      z-index: 9;
+      z-index: 12;
       touch-action: pan-y;
     }
 
-    /* Endlos-Band Overlay (zeigt beim Swipen oder Halten zwischen zwei Elementen beide je ca. zur Hälfte) */
-    .swipe-ribbon-overlay {
+    /* 1:1-Band-Streifen für Dart <-> Big20 (überlagert keine Swipe-Zonen, folgt exakt dem Finger) */
+    .mode-ribbon-strip {
       position: fixed;
       top: 50%;
-      left: 0;
-      right: 0;
-      transform: translateY(-50%);
-      z-index: 20;
+      left: 50%;
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
+      transform: translate3d(-50%, -50%, 0);
+      z-index: 8;
       pointer-events: none;
       opacity: 0;
       overflow: hidden;
-      padding: 8px 0;
-      transition: opacity 0.16s ease-out;
+      border-radius: 10px;
+      transition: opacity 0.12s linear;
     }
 
-    .swipe-ribbon-overlay.active {
+    .mode-ribbon-strip.visible {
       opacity: 1;
-      pointer-events: auto;
-      touch-action: none;
     }
 
-    .swipe-ribbon-track {
+    .mode-ribbon-track {
       display: flex;
-      width: 100%;
+      width: 300%;
+      height: 100%;
       will-change: transform;
     }
 
-    .swipe-ribbon-card {
-      flex: 0 0 100%;
-      width: 100%;
-      padding: 0 14px;
-    }
-
-    .swipe-ribbon-inner {
-      background: rgba(240, 246, 255, 0.36);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: var(--container-drop-shadow);
-      color: #0f172a;
-      text-shadow: var(--text-shadow-light);
-      min-height: 150px;
+    .mode-ribbon-slide {
+      flex: 0 0 33.3333%;
+      width: 33.3333%;
+      height: 100%;
+      padding: 2px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: center;
     }
 
-    .swipe-ribbon-title {
-      font-size: 1.25rem;
-      color: var(--wallpaper-blue);
-      margin-bottom: 6px;
+    .mode-ribbon-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(77, 107, 138, 0.24);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: var(--container-drop-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
+      padding: 12px;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
     }
 
-    .swipe-ribbon-body {
-      font-size: 0.84rem;
-      line-height: 1.42;
-      max-height: 165px;
-      overflow-y: auto;
+    .mode-ribbon-name {
+      font-size: 1.55rem;
+      color: var(--wallpaper-blue);
+      line-height: 1.1;
+    }
+
+    .mode-ribbon-meta {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: #0f172a;
     }
 
     .left-column {
@@ -538,7 +543,8 @@
       height: var(--classic-square-size);
     }
 
-    .keypad-wrapper.speaking-hidden {
+    .keypad-wrapper.speaking-hidden,
+    .keypad-wrapper.ribbon-dragging {
       opacity: 0;
       pointer-events: none;
     }
@@ -585,7 +591,8 @@
       }
 
       .keypad-wrapper,
-      .board-markers-overlay {
+      .board-markers-overlay,
+      .mode-ribbon-strip {
         position: relative;
         top: auto;
         left: auto;
@@ -600,6 +607,14 @@
           perspective(700px)
           rotateX(var(--tilt-rx))
           rotateY(var(--tilt-ry));
+      }
+
+      .mode-ribbon-strip {
+        position: fixed;
+        top: 50%;
+        left: calc(100% - clamp(156px, 18vw, 240px));
+        margin-right: 0;
+        transform: translate3d(calc(var(--parallax-x) * -0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
       }
 
       .board-markers-overlay {
@@ -1632,7 +1647,7 @@
   <div class="parallax-bg" id="parallaxBg"></div>
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
-  <!-- Seitliche Swipe-Zonen links & rechts vom Spielfeld -->
+  <!-- Swipe-Zonen links & rechts vom Spielfeld -->
   <div class="swipe-zone-left" id="swipeZoneLeft" aria-hidden="true"></div>
   <div class="swipe-zone-right" id="swipeZoneRight" aria-hidden="true"></div>
 
@@ -1640,9 +1655,9 @@
 
   <div class="toast" id="toastMsg">Überworfen!</div>
 
-  <!-- Endlos-Band-Vorschau beim Swipen / Halten zwischen zwei Elementen -->
-  <div class="swipe-ribbon-overlay" id="swipeRibbonOverlay">
-    <div class="swipe-ribbon-track" id="swipeRibbonTrack"></div>
+  <!-- 1:1-Bandstreifen zwischen Dart und Big20 -->
+  <div class="mode-ribbon-strip" id="modeRibbonStrip" aria-hidden="true">
+    <div class="mode-ribbon-track" id="modeRibbonTrack"></div>
   </div>
 
   <main>
@@ -1726,11 +1741,11 @@
           <span>&#128260;</span>
           <span>Neues Spiel starten</span>
         </button>
-        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="selectContextAction(() => switchBandSection('classic'))">
+        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="selectContextAction(() => switchVariantKeepState('classic'))">
           <span>&#127919;</span>
           <span>Dart</span>
         </button>
-        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="selectContextAction(() => switchBandSection('big20'))">
+        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="selectContextAction(() => switchVariantKeepState('big20'))">
           <span>&#127919;</span>
           <span>Big20</span>
         </button>
@@ -1825,15 +1840,8 @@
   <script>
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     const TOP10_LIMIT = 10;
-    const BAND_ITEMS = ['classic', 'big20', 'highscore', 'rules', 'players'];
-    let currentBandIndex = 0; // 0: Dart, 1: Big20, 2: Highscore, 3: Spielregeln, 4: Spieler
     let pendingAvatarRow = null;
     let activeAutocompleteRow = null;
-
-    function modBand(idx) {
-      const n = BAND_ITEMS.length;
-      return ((idx % n) + n) % n;
-    }
 
     function pad2(val) {
       return String(Math.max(0, Math.floor(Number(val) || 0))).padStart(2, '0');
@@ -1990,131 +1998,98 @@
     let audioCtx = null;
     let speechSequenceId = 0;
 
-    // --- Endlos-Band (Swipe links/rechts & unterhalb des Spielfeldes, Spielstand bleibt erhalten) ---
+    // --- 1:1-Swipe zwischen Dart und Big20 (Spielstand bleibt erhalten) ---
     let swipeStartX = 0;
     let swipeStartY = 0;
-    let isSwipingBand = false;
-    let swipeDeltaX = 0;
+    let swipeCurrentDx = 0;
+    let isDraggingVariantRibbon = false;
 
-    function buildBandCardHtml(bandIdx) {
-      const key = BAND_ITEMS[modBand(bandIdx)];
+    function getVariantLabel(variant) {
+      return variant === 'classic' ? 'Dart' : 'Big20';
+    }
+
+    function getOtherVariant(variant) {
+      return variant === 'classic' ? 'big20' : 'classic';
+    }
+
+    function switchVariantKeepState(targetVariant) {
+      selectedVariant = targetVariant;
+      activeMultiplier = null;
+      renderAll();
+      showToast(`Modus: ${getVariantLabel(targetVariant)}`);
+    }
+
+    function renderRibbonAtPixelOffset(dx) {
+      const strip = document.getElementById('modeRibbonStrip');
+      const track = document.getElementById('modeRibbonTrack');
+      const wrapper = document.getElementById('keypadWrapper');
+      if (!strip || !track) return;
+
+      const cardWidth = Math.max(180, strip.clientWidth || 258);
+      const other = getOtherVariant(selectedVariant);
       const active = players[currentPlayerIndex];
-      const activeScore = active ? active.score : selectedMode;
+      const infoText = active ? `Rest ${active.score} • R${pad2(roundNumber)}` : `${selectedMode}`;
 
-      if (key === 'classic') {
-        return `
-          <div class="swipe-ribbon-inner">
-            <div class="swipe-ribbon-title">&#127919; Dart (1–20)</div>
-            <div class="swipe-ribbon-body" style="text-align:center;">
-              Aktiver Restwert: <strong>${activeScore}</strong> &bull; Runde ${pad2(roundNumber)}<br>
-              Spielstand bleibt beim Wechsel erhalten.
-            </div>
+      const slideHtml = (v) => `
+        <div class="mode-ribbon-slide">
+          <div class="mode-ribbon-box">
+            <div class="mode-ribbon-name">${escapeHtml(getVariantLabel(v))}</div>
+            <div class="mode-ribbon-meta">${escapeHtml(infoText)}</div>
           </div>
-        `;
-      }
-      if (key === 'big20') {
-        return `
-          <div class="swipe-ribbon-inner">
-            <div class="swipe-ribbon-title">&#127919; Big20</div>
-            <div class="swipe-ribbon-body" style="text-align:center;">
-              Aktiver Restwert: <strong>${activeScore}</strong> &bull; Runde ${pad2(roundNumber)}<br>
-              Spielstand bleibt beim Wechsel erhalten.
-            </div>
-          </div>
-        `;
-      }
-      if (key === 'highscore') {
-        const list = getHighscores(selectedVariant);
-        const rows = list.length === 0
-          ? '<div>Noch keine Top-10-Einträge vorhanden.</div>'
-          : list.slice(0, 5).map((item, idx) =>
-              `<div>#${pad2(idx + 1)} ${escapeHtml(item.name)} &bull; ${pad3(item.quality)}% &bull; ${pad2(item.darts)}W</div>`
-            ).join('');
-        return `
-          <div class="swipe-ribbon-inner">
-            <div class="swipe-ribbon-title">&#127942; Highscore (${selectedVariant === 'classic' ? 'Dart' : 'Big20'})</div>
-            <div class="swipe-ribbon-body">${rows}</div>
-          </div>
-        `;
-      }
-      if (key === 'rules') {
-        return `
-          <div class="swipe-ribbon-inner">
-            <div class="swipe-ribbon-title">&#127919; Spielregeln</div>
-            <div class="swipe-ribbon-body">
-              Startwerte 301/501/701/901 bis exakt 0. Überwürfe bleiben klickbar und setzen zurück. Im Solo-Modus läuft das Runden-Log live mit.
-            </div>
-          </div>
-        `;
-      }
-      const namesPreview = players.map((p, i) => `<div>${pad2(i + 1)}. ${escapeHtml(p.name)} (Rest ${p.score})</div>`).join('');
-      return `
-        <div class="swipe-ribbon-inner">
-          <div class="swipe-ribbon-title">&#128101; Spieler (${players.length})</div>
-          <div class="swipe-ribbon-body">${namesPreview || '–'}</div>
         </div>
       `;
-    }
 
-    function updateSwipeRibbonPosition(offsetRatio) {
-      const overlay = document.getElementById('swipeRibbonOverlay');
-      const track = document.getElementById('swipeRibbonTrack');
-      if (!overlay || !track) return;
+      // Index 1 ist Mitte (-cardWidth px); bei dx = ±cardWidth/2 sind beide Seiten je zur Hälfte sichtbar
+      track.innerHTML = slideHtml(other) + slideHtml(selectedVariant) + slideHtml(other);
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(${(-cardWidth + dx).toFixed(1)}px, 0, 0)`;
 
-      const prevIdx = modBand(currentBandIndex - 1);
-      const currIdx = modBand(currentBandIndex);
-      const nextIdx = modBand(currentBandIndex + 1);
-
-      track.innerHTML = `
-        <div class="swipe-ribbon-card">${buildBandCardHtml(prevIdx)}</div>
-        <div class="swipe-ribbon-card">${buildBandCardHtml(currIdx)}</div>
-        <div class="swipe-ribbon-card">${buildBandCardHtml(nextIdx)}</div>
-      `;
-
-      // Mittlere Karte (Index 1) liegt bei -100%; bei offsetRatio = -0.5 sind beide Elemente je ca. zur Hälfte sichtbar
-      const clamped = Math.max(-1, Math.min(1, offsetRatio));
-      const percentShift = (-100 + clamped * 100).toFixed(2);
-      track.style.transform = `translate3d(${percentShift}%, 0, 0)`;
-      overlay.classList.add('active');
-    }
-
-    function hideSwipeRibbon() {
-      const overlay = document.getElementById('swipeRibbonOverlay');
-      const track = document.getElementById('swipeRibbonTrack');
-      if (overlay) overlay.classList.remove('active');
-      if (track) track.style.transform = 'translate3d(-100%, 0, 0)';
-    }
-
-    function commitBandSelection(newIdx) {
-      currentBandIndex = modBand(newIdx);
-      const chosen = BAND_ITEMS[currentBandIndex];
-
-      if (chosen === 'classic' || chosen === 'big20') {
-        selectedVariant = chosen;
-        activeMultiplier = null;
-        renderAll();
-        showToast(`Modus: ${chosen === 'classic' ? 'Dart' : 'Big20'} (Spielstand aktiv)`);
-      } else if (chosen === 'highscore') {
-        renderAll();
-        openHighscoreModal();
-      } else if (chosen === 'rules') {
-        renderAll();
-        openRulesModal();
-      } else if (chosen === 'players') {
-        renderAll();
-        openPlayersModalFromMenu();
+      strip.classList.add('visible');
+      if (wrapper) {
+        wrapper.classList.add('ribbon-dragging');
       }
     }
 
-    function bindBandSwipeZone(zoneEl) {
+    function settleVariantRibbon(dx) {
+      const strip = document.getElementById('modeRibbonStrip');
+      const track = document.getElementById('modeRibbonTrack');
+      const wrapper = document.getElementById('keypadWrapper');
+      if (!strip || !track) return;
+
+      const cardWidth = Math.max(180, strip.clientWidth || 258);
+      const threshold = Math.min(72, cardWidth * 0.28);
+      const shouldSwitch = Math.abs(dx) >= threshold;
+      const targetDx = shouldSwitch ? (dx < 0 ? -cardWidth : cardWidth) : 0;
+
+      track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      track.style.transform = `translate3d(${(-cardWidth + targetDx).toFixed(1)}px, 0, 0)`;
+
+      setTimeout(() => {
+        if (shouldSwitch) {
+          selectedVariant = getOtherVariant(selectedVariant);
+          activeMultiplier = null;
+        }
+        strip.classList.remove('visible');
+        track.style.transition = 'none';
+        track.style.transform = `translate3d(${(-cardWidth).toFixed(1)}px, 0, 0)`;
+        if (wrapper) {
+          wrapper.classList.remove('ribbon-dragging');
+        }
+        renderAll();
+        if (shouldSwitch) {
+          showToast(`Modus: ${getVariantLabel(selectedVariant)}`);
+        }
+      }, 220);
+    }
+
+    function bindVariantSwipeZone(zoneEl) {
       if (!zoneEl) return;
 
       zoneEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn) return;
+        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isDraggingVariantRibbon) return;
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
-        swipeDeltaX = 0;
-        isSwipingBand = false;
+        swipeCurrentDx = 0;
       }, { passive: true });
 
       zoneEl.addEventListener('touchmove', (e) => {
@@ -2122,59 +2097,31 @@
         const dx = e.touches[0].clientX - swipeStartX;
         const dy = e.touches[0].clientY - swipeStartY;
 
-        if (!isSwipingBand && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-          isSwipingBand = true;
+        if (!isDraggingVariantRibbon && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          isDraggingVariantRibbon = true;
         }
 
-        if (isSwipingBand) {
+        if (isDraggingVariantRibbon) {
           if (e.cancelable) e.preventDefault();
-          swipeDeltaX = dx;
-          const width = Math.max(160, window.innerWidth * 0.75);
-          updateSwipeRibbonPosition(dx / width);
+          swipeCurrentDx = dx;
+          renderRibbonAtPixelOffset(dx);
         }
       }, { passive: false });
 
       zoneEl.addEventListener('touchend', () => {
-        if (!isSwipingBand) return;
-        const threshold = 55;
-        let targetIdx = currentBandIndex;
-
-        if (swipeDeltaX <= -threshold) {
-          targetIdx = currentBandIndex + 1;
-        } else if (swipeDeltaX >= threshold) {
-          targetIdx = currentBandIndex - 1;
-        }
-
-        isSwipingBand = false;
-        swipeDeltaX = 0;
-        hideSwipeRibbon();
-        commitBandSelection(targetIdx);
+        if (!isDraggingVariantRibbon) return;
+        const finalDx = swipeCurrentDx;
+        isDraggingVariantRibbon = false;
+        swipeCurrentDx = 0;
+        settleVariantRibbon(finalDx);
       }, { passive: true });
 
       zoneEl.addEventListener('touchcancel', () => {
-        isSwipingBand = false;
-        swipeDeltaX = 0;
-        hideSwipeRibbon();
+        if (!isDraggingVariantRibbon) return;
+        isDraggingVariantRibbon = false;
+        swipeCurrentDx = 0;
+        settleVariantRibbon(0);
       }, { passive: true });
-    }
-
-    function switchBandSection(targetKey) {
-      const idx = BAND_ITEMS.indexOf(targetKey);
-      if (idx >= 0) {
-        currentBandIndex = idx;
-      }
-      if (targetKey === 'classic' || targetKey === 'big20') {
-        selectedVariant = targetKey;
-        activeMultiplier = null;
-        renderAll();
-        showToast(`Modus: ${targetKey === 'classic' ? 'Dart' : 'Big20'}`);
-      } else if (targetKey === 'highscore') {
-        openHighscoreModal();
-      } else if (targetKey === 'rules') {
-        openRulesModal();
-      } else if (targetKey === 'players') {
-        openPlayersModalFromMenu();
-      }
     }
 
     function triggerSoloCursorJump(target = 'throw') {
@@ -3025,7 +2972,7 @@
       const list = getHighscores(selectedVariant);
       const container = document.getElementById('highscoreContent');
       const modalTitle = document.getElementById('highscoreModalTitle');
-      const variantName = selectedVariant === 'classic' ? 'Dart' : 'Big20';
+      const variantName = getVariantLabel(selectedVariant);
       modalTitle.innerHTML = `&#127942; ${variantName} Top 10`;
 
       if (list.length === 0) {
@@ -3456,7 +3403,6 @@
         rank: null
       }));
 
-      currentBandIndex = selectedVariant === 'classic' ? 0 : 1;
       soloCompletedRoundLogs = [];
       latestLoggedRoundNumber = null;
       activePoolIndices = players.map((_, idx) => idx);
@@ -4087,7 +4033,7 @@
       const soloMode = isSoloGame();
 
       const rankInfo = players.length >= 3 ? ` | P${pad2(currentRankToAssign)}` : '';
-      const variantLabel = selectedVariant === 'classic' ? 'Dart' : 'Big20';
+      const variantLabel = getVariantLabel(selectedVariant);
       const top1Summary = getTop1HeaderSummary(selectedVariant);
       document.getElementById('cardMetaPill').textContent =
         `${variantLabel} • ${selectedMode} | R${pad2(roundNumber)}${rankInfo} • ${top1Summary}`;
@@ -4288,10 +4234,9 @@
       document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
     }
 
-    bindBandSwipeZone(document.getElementById('swipeZoneLeft'));
-    bindBandSwipeZone(document.getElementById('swipeZoneRight'));
-    bindBandSwipeZone(document.getElementById('swipeZoneBelow'));
-    bindBandSwipeZone(document.getElementById('swipeRibbonOverlay'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneLeft'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneRight'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneBelow'));
 
     initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
   </script>
