@@ -167,7 +167,7 @@
       align-items: center;
       margin-bottom: 1px;
       min-height: 20px;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-meta-pill {
@@ -176,6 +176,9 @@
       color: var(--accent-blue-deep);
       text-shadow: var(--text-shadow-light);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .active-player-banner {
@@ -1051,6 +1054,12 @@
       pointer-events: none;
     }
 
+    .modal-backdrop.winner-clear-backdrop {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
     .modal-box {
       background: rgba(240, 246, 255, 0.34);
       backdrop-filter: blur(7px);
@@ -1541,7 +1550,7 @@
       <section class="score-card" id="scoreCard">
         <div class="score-card-inner" id="scoreCardInner">
           <div class="dart-dots-top-row">
-            <span class="card-meta-pill" id="cardMetaPill">Dart &bull; 301 | R1</span>
+            <span class="card-meta-pill" id="cardMetaPill">Dart &bull; 301 | R01</span>
             <div class="dart-dots" id="dartDots">
               <div class="dart-dot">1</div>
               <div class="dart-dot">2</div>
@@ -1685,19 +1694,22 @@
     </div>
   </div>
 
-  <div class="modal-backdrop hidden" id="winnerModal">
-    <div class="modal-box" style="text-align: center;">
+  <div class="modal-backdrop winner-clear-backdrop hidden" id="winnerModal" onclick="closeWinnerModal(event)">
+    <div class="modal-box" style="text-align: center;" onclick="event.stopPropagation()">
       <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
       <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
       <div id="winnerRecordBanner"></div>
       <div id="winnerSummary" style="font-size: 0.9rem; color: #0f172a; margin-bottom: 14px; line-height: 1.55;"></div>
-      <button class="start-btn" onclick="startNewRoundWithCurrentProfiles()">Neues Spiel</button>
+      <div class="choice-row" style="margin-top: 0;">
+        <button class="start-btn" onclick="startNewRoundWithCurrentProfiles()">Neues Spiel</button>
+        <button class="choice-no" onclick="closeWinnerModal()">Schließen</button>
+      </div>
     </div>
   </div>
 
   <div class="modal-backdrop hidden" id="highscoreModal" onclick="closeHighscoreModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h2 id="highscoreModalTitle">&#127942; Highscore</h2>
+      <h2 id="highscoreModalTitle">&#127942; Highscore Top 10</h2>
       <div id="highscoreContent"></div>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
         <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
@@ -1708,6 +1720,7 @@
 
   <script>
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
+    const TOP10_LIMIT = 10;
     let pendingAvatarRow = null;
     let activeAutocompleteRow = null;
 
@@ -2634,8 +2647,9 @@
       }
     }
 
+    // --- Separate Top-10 Highscore-Listen für Dart und Big20 ---
     function getHighscoreStorageKey(variant = selectedVariant) {
-      return variant === 'classic' ? 'big20_highscores_classic' : 'big20_highscores_big20';
+      return variant === 'classic' ? 'big20_top10_classic' : 'big20_top10_big20';
     }
 
     function isBetterScore(candidate, existing) {
@@ -2649,23 +2663,24 @@
       try {
         const keyName = getHighscoreStorageKey(variant);
         const raw = JSON.parse(localStorage.getItem(keyName) || '[]');
-        const bestByPlayer = new Map();
-        raw.forEach((entry) => {
-          const key = entry.name.trim().toLowerCase();
-          if (isBetterScore(entry, bestByPlayer.get(key))) {
-            bestByPlayer.set(key, entry);
-          }
-        });
-        const deduped = Array.from(bestByPlayer.values());
-        deduped.sort((a, b) => {
+        const list = Array.isArray(raw) ? raw.filter((e) => e && e.name) : [];
+        list.sort((a, b) => {
           if (b.quality !== a.quality) return b.quality - a.quality;
           if (a.darts !== b.darts) return a.darts - b.darts;
           return b.mode - a.mode;
         });
-        return deduped;
+        return list.slice(0, TOP10_LIMIT);
       } catch (e) {
         return [];
       }
+    }
+
+    function getTop1HeaderSummary(variant = selectedVariant) {
+      const top1 = getHighscores(variant)[0];
+      if (!top1) {
+        return 'Highscore – Würfe 00 Quote 000%';
+      }
+      return `Highscore ${top1.name} Würfe ${pad2(top1.darts)} Quote ${pad3(top1.quality)}%`;
     }
 
     function recordHighscore(player, rank) {
@@ -2684,41 +2699,33 @@
 
       const prevList = getHighscores(selectedVariant);
       const prevTop = prevList.length > 0 ? prevList[0] : null;
-      const playerKey = candidate.name.toLowerCase();
-      const prevPlayerEntry = prevList.find((item) => item.name.trim().toLowerCase() === playerKey);
-
-      const wasBetterThanOwn = !prevPlayerEntry || isBetterScore(candidate, prevPlayerEntry);
       const wasBetterThanTop1 = !prevTop || isBetterScore(candidate, prevTop);
 
-      const currentList = [...prevList];
-      const existingIndex = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey);
-
-      if (existingIndex >= 0) {
-        if (isBetterScore(candidate, currentList[existingIndex])) {
-          currentList[existingIndex] = candidate;
-        }
-      } else {
-        currentList.push(candidate);
-      }
-
-      currentList.sort((a, b) => {
+      const merged = [...prevList, candidate];
+      merged.sort((a, b) => {
         if (b.quality !== a.quality) return b.quality - a.quality;
         if (a.darts !== b.darts) return a.darts - b.darts;
         return b.mode - a.mode;
       });
+      const top10List = merged.slice(0, TOP10_LIMIT);
 
-      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(currentList));
+      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(top10List));
 
-      const boardPosition = currentList.findIndex((item) => item.name.trim().toLowerCase() === playerKey) + 1;
-      const isNewHighscore = wasBetterThanTop1 || (wasBetterThanOwn && boardPosition <= 3);
+      const boardPosition = top10List.findIndex(
+        (item) =>
+          item.name.trim().toLowerCase() === candidate.name.toLowerCase() &&
+          item.quality === candidate.quality &&
+          item.darts === candidate.darts
+      ) + 1;
+      const isNewHighscore = boardPosition > 0 && (wasBetterThanTop1 || boardPosition <= TOP10_LIMIT);
 
       return {
         isNewHighscore,
         isNewTop1: wasBetterThanTop1,
-        boardPosition,
-        totalEntries: currentList.length,
+        boardPosition: boardPosition > 0 ? boardPosition : top10List.length,
+        totalEntries: top10List.length,
         previousTop: prevTop,
-        list: currentList
+        list: top10List
       };
     }
 
@@ -2727,16 +2734,16 @@
       const container = document.getElementById('highscoreContent');
       const modalTitle = document.getElementById('highscoreModalTitle');
       const variantName = selectedVariant === 'classic' ? 'Dart' : 'Big20';
-      modalTitle.innerHTML = `&#127942; ${variantName} Highscore`;
+      modalTitle.innerHTML = `&#127942; ${variantName} Top 10`;
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Ergebnisse gespeichert.</p>`;
+        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Top-10-Einträge gespeichert.</p>`;
       } else {
-        const rows = list.slice(0, 10).map((item, idx) => `
+        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => `
           <tr>
-            <td><strong>#${idx + 1}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
-            <td><strong>${item.quality}%</strong></td>
-            <td>${item.hits}/${item.darts}</td>
+            <td><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
+            <td><strong>${pad3(item.quality)}%</strong></td>
+            <td>${pad2(item.darts)}W</td>
           </tr>
         `).join('');
 
@@ -2744,9 +2751,9 @@
           <table class="highscore-table">
             <thead>
               <tr>
-                <th>Spieler</th>
+                <th>Platz / Spieler</th>
                 <th>Quote</th>
-                <th>Treffer</th>
+                <th>Würfe</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -2765,6 +2772,7 @@
     function resetHighscore() {
       localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
       openHighscoreModal();
+      renderAll();
     }
 
     function escapeHtml(str) {
@@ -3189,6 +3197,11 @@
       initGameSession(currentProfiles, { playSound: true });
     }
 
+    function closeWinnerModal(event) {
+      if (event && event.target && event.target.id !== 'winnerModal') return;
+      document.getElementById('winnerModal').classList.add('hidden');
+    }
+
     function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn) return;
       triggerHaptic('single20');
@@ -3490,8 +3503,8 @@
         })
         .map((p) => {
           const q = getPlayerQualityPercent(p) ?? 0;
-          const rankLabel = p.rank ? `Platz ${p.rank}` : `Rest ${p.score}`;
-          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${p.totalDarts}W, ${q}%)</div>`;
+          const rankLabel = p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`;
+          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${pad2(p.totalDarts)}W, ${pad3(q)}%)</div>`;
         })
         .join('');
     }
@@ -3499,25 +3512,25 @@
     function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
       const list = hsInfo.list || getHighscores(selectedVariant);
       const top5 = list.slice(0, 5);
-      const posText = `Highscore-Rang: <strong>#${hsInfo.boardPosition}</strong> von ${hsInfo.totalEntries}`;
+      const posText = `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}`;
       const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
       const diffLabel = hsInfo.boardPosition === 1
         ? 'Neue Bestmarke!'
-        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${list[0].quality}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
+        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
 
       const rowsHtml = top5.map((item, idx) => {
         const isWinnerRow = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
         return `
           <div class="hs-compare-row ${isWinnerRow ? 'highlight-you' : ''}">
-            <span>#${idx + 1} ${escapeHtml(item.name)}</span>
-            <span><strong>${item.quality}%</strong> (${item.darts}W)</span>
+            <span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span>
+            <span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span>
           </div>
         `;
       }).join('');
 
       return `
         <div class="hs-compare-box">
-          <div class="hs-compare-title">&#127942; Highscore-Vergleich</div>
+          <div class="hs-compare-title">&#127942; Highscore Top 10</div>
           <div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>
           ${rowsHtml}
         </div>
@@ -3646,7 +3659,7 @@
     function showFinalWinnerModal(winner, quality, hsInfo = null) {
       const bannerEl = document.getElementById('winnerRecordBanner');
       if (hsInfo && hsInfo.isNewHighscore) {
-        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Highscore! (#${hsInfo.boardPosition})</div>`;
+        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Top-10-Highscore! (#${pad2(hsInfo.boardPosition)})</div>`;
       } else {
         bannerEl.innerHTML = '';
       }
@@ -3655,8 +3668,8 @@
 
       document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
       document.getElementById('winnerSummary').innerHTML = `
-        <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${winner.totalDarts}</strong> Würfen.<br>
-        Trefferquote: <strong>${quality}%</strong>
+        <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
+        Trefferquote: <strong>${pad3(quality)}%</strong>
         <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
         <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
         ${compareHtml}
@@ -3780,9 +3793,11 @@
       const quality = getPlayerQualityPercent(active);
       const soloMode = isSoloGame();
 
-      const rankInfo = players.length >= 3 ? ` | P${currentRankToAssign}` : '';
+      const rankInfo = players.length >= 3 ? ` | P${pad2(currentRankToAssign)}` : '';
       const variantLabel = selectedVariant === 'classic' ? 'Dart' : 'Big20';
-      document.getElementById('cardMetaPill').textContent = `${variantLabel} • ${selectedMode} | R${roundNumber}${rankInfo}`;
+      const top1Summary = getTop1HeaderSummary(selectedVariant);
+      document.getElementById('cardMetaPill').textContent =
+        `${variantLabel} • ${selectedMode} | R${pad2(roundNumber)}${rankInfo} • ${top1Summary}`;
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
       heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
