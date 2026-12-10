@@ -844,6 +844,7 @@
       transform: translateY(4px);
     }
 
+    /* Solo-Rundenlog im Code-Stil mit Schreibmaschinen-Animation & Cursor */
     @keyframes typewriterReveal {
       0% {
         max-width: 0;
@@ -852,6 +853,15 @@
       100% {
         max-width: 100%;
         opacity: 1;
+      }
+    }
+
+    @keyframes codeCursorBlink {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
       }
     }
 
@@ -888,15 +898,8 @@
       justify-content: space-between;
     }
 
-    .solo-log-empty {
-      font-size: 0.76rem;
-      line-height: 1.35;
-      opacity: 0.78;
-      padding: 3px 0;
-    }
-
     .solo-log-line {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       line-height: 1.32;
       padding: 2px 4px;
       margin-top: 2px;
@@ -908,8 +911,25 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .solo-log-line.active-draft-line {
+      background: rgba(240, 246, 255, 0.42);
+      border-left: 2px solid var(--accent-blue-deep);
+    }
+
     .solo-log-line.typewriter-new {
-      animation: typewriterReveal 0.45s steps(36, end) both;
+      animation: typewriterReveal 0.42s steps(44, end) both;
+    }
+
+    .solo-code-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--accent-blue-deep);
+      animation: codeCursorBlink 0.9s infinite;
+    }
+
+    .solo-hs-tag {
+      color: var(--accent-blue-deep);
+      font-weight: 800;
     }
 
     .player-row {
@@ -1560,7 +1580,7 @@
         <section class="solo-log-panel hidden" id="soloLogPanel">
           <div class="solo-log-header">
             <span>// solo_round_log</span>
-            <span id="soloLogCount">0 Runden</span>
+            <span id="soloLogCount">Runde 1</span>
           </div>
           <div id="soloLogEntries"></div>
         </section>
@@ -1798,7 +1818,7 @@
     let selectedMode = 301;
     let activeMultiplier = null;
     let players = [];
-    let soloRoundLogs = [];
+    let soloCompletedRoundLogs = [];
     let latestLoggedRoundNumber = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -1828,10 +1848,29 @@
       return players.length === 1;
     }
 
-    function recordSoloRoundLogIfApplicable(completedRoundNum) {
-      if (!isSoloGame() || turnDarts.length === 0) return;
-      if (soloRoundLogs.some((item) => item.round === completedRoundNum)) return;
+    function getHighscoreBadgeForRound(player, roundQuality, dartsAfterRound) {
+      if (!player) return '';
+      const hsList = getHighscores(selectedVariant);
+      const topEntry = hsList.length > 0 ? hsList[0] : null;
+      const ownEntry = hsList.find(
+        (item) => item.name.trim().toLowerCase() === player.name.trim().toLowerCase()
+      );
+      const refEntry = topEntry || ownEntry;
+      if (!refEntry) return '';
 
+      const matchesRecord =
+        (topEntry &&
+          topEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
+          Math.abs(topEntry.quality - roundQuality) <= 5) ||
+        (ownEntry &&
+          ownEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
+          Math.abs(ownEntry.quality - roundQuality) <= 5);
+
+      if (!matchesRecord) return '';
+      return ` [Highscore: R${roundNumber} | ${roundQuality}% | ${dartsAfterRound} Pfeile | ${refEntry.name}]`;
+    }
+
+    function buildSoloCompletedRoundEntry(completedRoundNum, player) {
       let totalPts = 0;
       let totalDartsInTurn = 0;
       const throwTokens = [];
@@ -1854,14 +1893,56 @@
 
       const avgPtsPerDart = totalDartsInTurn > 0 ? totalPts / totalDartsInTurn : 0;
       const roundQuality = Math.round(getDartRelativeQuality(avgPtsPerDart));
-      const throwsFormatted = throwTokens.join(' - ');
-      const lineText = `Runde ${completedRoundNum} | Wurfqualität ${roundQuality}% | ${throwsFormatted}`;
+      const throwsFormatted = throwTokens.length > 0 ? throwTokens.join(' - ') : '–';
+      const totalDartsThrownSoFar = player ? player.totalDarts : totalDartsInTurn;
+      const hsTag = getHighscoreBadgeForRound(player, roundQuality, totalDartsThrownSoFar);
 
-      soloRoundLogs.push({
+      return {
         round: completedRoundNum,
-        text: lineText
-      });
+        baseText: `Runde ${completedRoundNum} | Wurfqualität ${roundQuality}% | ${throwsFormatted} | ${totalDartsThrownSoFar} Pfeile`,
+        hsTag
+      };
+    }
+
+    function finalizeSoloCompletedRoundIfApplicable(completedRoundNum, player) {
+      if (!isSoloGame() || turnDarts.length === 0) return;
+      if (soloCompletedRoundLogs.some((item) => item.round === completedRoundNum)) return;
+
+      const entry = buildSoloCompletedRoundEntry(completedRoundNum, player);
+      soloCompletedRoundLogs.push(entry);
       latestLoggedRoundNumber = completedRoundNum;
+    }
+
+    function buildSoloLiveDraftEntry(currentRoundNum, player) {
+      const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      let ptsInTurn = 0;
+      const tokens = [];
+
+      turnDarts.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        ptsInTurn += Number(d.points) || 0;
+        if (d.label === 'Bust') {
+          tokens.push('Bust');
+        } else if (used > 1) {
+          for (let i = 0; i < used; i++) tokens.push(String(d.label));
+        } else {
+          tokens.push(String(d.label));
+        }
+      });
+
+      const liveQuality = dartsAlreadyThrown > 0
+        ? Math.round(getDartRelativeQuality(ptsInTurn / dartsAlreadyThrown))
+        : 0;
+      const throwsPart = tokens.length > 0 ? tokens.join(' - ') : 'wartet';
+      const totalDartsSoFar = player ? player.totalDarts : dartsAlreadyThrown;
+      const hsTag = dartsAlreadyThrown > 0
+        ? getHighscoreBadgeForRound(player, liveQuality, totalDartsSoFar)
+        : '';
+
+      return {
+        text: `Runde ${currentRoundNum} (${dartsAlreadyThrown}/3 Würfe) | Zwischenquote ${liveQuality}% | ${throwsPart} | ${totalDartsSoFar} Pfeile`,
+        hsTag
+      };
     }
 
     function getRemainingDartsInCurrentTurn() {
@@ -3031,7 +3112,7 @@
         rank: null
       }));
 
-      soloRoundLogs = [];
+      soloCompletedRoundLogs = [];
       latestLoggedRoundNumber = null;
       activePoolIndices = players.map((_, idx) => idx);
       currentRankToAssign = 1;
@@ -3102,7 +3183,7 @@
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
         players,
-        soloRoundLogs,
+        soloCompletedRoundLogs,
         latestLoggedRoundNumber,
         activePoolIndices,
         currentRankToAssign,
@@ -3126,7 +3207,7 @@
       isAnnouncingNextPlayer = false;
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
-      soloRoundLogs = prev.soloRoundLogs || [];
+      soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
       latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
       activePoolIndices = prev.activePoolIndices;
       currentRankToAssign = prev.currentRankToAssign;
@@ -3195,7 +3276,8 @@
         isAnnouncingNextPlayer = false;
         renderAll();
 
-        speakGerman(`${player.name} hat überworfen`, () => {
+        const bustMsg = isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`;
+        speakGerman(bustMsg, () => {
           finishTurnAfterAnnouncement();
         });
         return;
@@ -3216,11 +3298,12 @@
       turnDarts.push({ label, points, isHit, dartsUsed });
 
       if (player.score === 0) {
-        recordSoloRoundLogIfApplicable(roundNumber);
+        finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
         renderAll();
-        speakGerman(`${player.name} hat ${points} Punkte`, () => {
+        const zeroMsg = isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`;
+        speakGerman(zeroMsg, () => {
           handlePlayerZeroScore(player);
         });
         return;
@@ -3234,7 +3317,8 @@
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
         renderAll();
-        speakGerman(`${player.name} hat ${turnPointsTotal} Punkte`, () => {
+        const turnMsg = isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`;
+        speakGerman(turnMsg, () => {
           finishTurnAfterAnnouncement();
         });
       } else {
@@ -3298,7 +3382,7 @@
     }
 
     function finishTurnAfterAnnouncement() {
-      recordSoloRoundLogIfApplicable(roundNumber);
+      finalizeSoloCompletedRoundIfApplicable(roundNumber, players[currentPlayerIndex]);
 
       if (redemptionState) {
         if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
@@ -3659,9 +3743,8 @@
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
-      document.getElementById('activePlayerLabel').textContent = soloMode
-        ? `Runde ${roundNumber}`
-        : (redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`);
+      document.getElementById('activePlayerLabel').textContent =
+        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
       document.getElementById('mainScore').textContent = active.score;
       document.getElementById('scoreDetails').textContent =
@@ -3780,17 +3863,32 @@
       if (soloMode) {
         playersPanel.classList.add('hidden');
         soloLogPanel.classList.remove('hidden');
-        soloLogCount.textContent = `${soloRoundLogs.length} ${soloRoundLogs.length === 1 ? 'Runde' : 'Runden'}`;
+        soloLogCount.textContent = `Runde ${roundNumber} • ${active.totalDarts} Pfeile`;
 
-        if (soloRoundLogs.length === 0) {
-          soloLogEntries.innerHTML = `<div class="solo-log-empty">// Bereit – abgeschlossene Runden erscheinen hier...</div>`;
-        } else {
-          const reversedLogs = [...soloRoundLogs].reverse();
-          soloLogEntries.innerHTML = reversedLogs.map((entry) => {
-            const isNewest = entry.round === latestLoggedRoundNumber;
-            return `<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.text)}</div>`;
-          }).join('');
+        const htmlLines = [];
+
+        if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
+          const liveDraft = buildSoloLiveDraftEntry(roundNumber, active);
+          const hsHtml = liveDraft.hsTag
+            ? ` <span class="solo-hs-tag">${escapeHtml(liveDraft.hsTag)}</span>`
+            : '';
+          htmlLines.push(
+            `<div class="solo-log-line active-draft-line">${escapeHtml(liveDraft.text)}${hsHtml}<span class="solo-code-cursor">▌</span></div>`
+          );
         }
+
+        const reversedCompleted = [...soloCompletedRoundLogs].reverse();
+        reversedCompleted.forEach((entry) => {
+          const isNewest = entry.round === latestLoggedRoundNumber;
+          const hsHtml = entry.hsTag
+            ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>`
+            : '';
+          htmlLines.push(
+            `<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.baseText)}${hsHtml}</div>`
+          );
+        });
+
+        soloLogEntries.innerHTML = htmlLines.join('');
       } else {
         soloLogPanel.classList.add('hidden');
         listTrack.innerHTML = '';
