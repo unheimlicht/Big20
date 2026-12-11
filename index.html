@@ -524,64 +524,67 @@
       pointer-events: none;
     }
 
-    /* Waagerechter Modus (Landscape): eigenes Hintergrundbild, Tastenfeld zentriert auf Dartscheibe, Container links & rechts */
+    /* Waagerechter Modus (Landscape): Links Aktiver Spieler, Mitte Spielfeld + Kreise unten, Rechts Passive Spieler und Log */
     @media (orientation: landscape) {
       :root {
-        --square-size: min(260px, 64vh);
-        --classic-square-size: min(286px, 70vh);
+        --square-size: min(236px, 58vh);
+        --classic-square-size: min(252px, 62vh);
       }
 
       .parallax-bg {
         background-image: var(--landscape-bg-image);
       }
 
-      .top-spacer-header {
-        display: none;
-      }
-
+      .top-spacer-header,
       .swipe-zone-left,
       .swipe-zone-right {
         display: none;
       }
 
       main {
-        flex-direction: row;
+        display: grid;
+        grid-template-columns: 1fr var(--classic-square-size) 1fr;
+        grid-template-rows: 1fr auto;
+        grid-template-areas:
+          "left center right"
+          "left actions right";
         align-items: stretch;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 10px 12px;
+        column-gap: 12px;
+        row-gap: 6px;
+        padding: 10px 14px;
       }
 
       .left-column {
-        flex: 1 1 0;
-        min-width: 0;
+        grid-area: left;
+        flex: none;
+        width: 100%;
         height: 100%;
-        justify-content: center;
-        gap: 8px;
+        justify-content: stretch;
       }
 
       .score-card {
+        flex: 1 1 auto;
+        height: 100%;
         padding: 10px 12px;
-        min-height: 0;
-        max-height: 100%;
         overflow-y: auto;
       }
 
       .main-score {
-        font-size: clamp(2.1rem, 8vh, 3.2rem);
+        font-size: clamp(2.1rem, 7.5vh, 3.1rem);
         margin: 4px auto 2px;
       }
 
       .score-details {
-        font-size: clamp(0.92rem, 2.8vh, 1.15rem);
+        font-size: clamp(0.88rem, 2.5vh, 1.08rem);
       }
 
       .keypad-wrapper {
+        grid-area: center;
         position: relative;
         top: auto;
         left: auto;
-        flex: 0 0 auto;
         align-self: center;
+        justify-self: center;
         transform:
           translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
           perspective(700px)
@@ -599,23 +602,26 @@
       }
 
       .bottom-section.swipe-zone-below {
-        flex: 1 1 0;
-        min-width: 0;
-        height: 100%;
-        justify-content: space-between;
-        gap: 6px;
+        display: contents;
       }
 
       .quick-action-bar {
+        grid-area: actions;
         margin-top: 0;
-        padding: 0 2px;
+        padding: 0 6px;
+        width: 100%;
+        max-width: var(--classic-square-size);
+        justify-self: center;
+        align-self: center;
       }
 
       .players-panel,
       .solo-log-panel {
-        flex: 1 1 auto;
-        min-height: 0;
-        max-height: none;
+        grid-area: right;
+        flex: none;
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
         overflow-y: auto;
       }
 
