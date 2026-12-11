@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Big20" />
@@ -66,24 +66,24 @@
       font-weight: 800;
       color: var(--text-dark);
       overflow: hidden;
+      background-color: #c8d4df;
     }
 
     body {
       position: relative;
       display: flex;
       flex-direction: column;
-      background-color: #d8dee6;
     }
 
     .parallax-bg {
       position: fixed;
-      inset: -48px;
+      inset: -52px;
       z-index: 0;
       background-image: var(--bg-image);
       background-size: cover;
       background-position: 50% 50%;
       background-repeat: no-repeat;
-      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.16);
+      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.18);
       transition: transform 0.14s ease-out;
       pointer-events: none;
       will-change: transform;
@@ -523,7 +523,6 @@
       pointer-events: none;
     }
 
-    /* Punkt 8: Spielfläche bei beendetem Spiel farblos ausgrauen */
     .keypad-wrapper.game-ended-grayed {
       filter: grayscale(1) saturate(0);
       opacity: 0.46;
@@ -703,7 +702,6 @@
       justify-content: flex-end;
     }
 
-    /* Punkt 4: im Hochformat unterhalb des unteren Containers */
     .quick-action-bar {
       order: 2;
       display: flex;
@@ -931,7 +929,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Waagerechter Modus (Landscape) */
     @media (orientation: landscape) {
       :root {
         --square-size: min(278px, 74vh);
@@ -945,11 +942,11 @@
       }
 
       .parallax-bg {
-        inset: -48px;
+        inset: -52px;
         background-image: var(--landscape-bg-image);
         background-size: cover;
         background-position: 50% 50%;
-        transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.16);
+        transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.18);
       }
 
       .top-spacer-header, .swipe-zone-left, .swipe-zone-right { display: none; }
@@ -1130,7 +1127,6 @@
         overflow: hidden;
       }
 
-      /* Punkt 7: dünne Kontur für Solo-Round-Log im Querformat */
       .solo-log-panel:not(.hidden) {
         border: 1px solid rgba(255, 255, 255, 0.72);
         border-radius: 10px;
@@ -1576,7 +1572,6 @@
 
     .start-btn:active { background: var(--accent-blue-deep); }
 
-    /* Punkt 10: Fokus-Editor für Bildauswahl */
     .avatar-focus-stage {
       position: relative;
       width: 210px;
@@ -1615,9 +1610,7 @@
       gap: 10px;
     }
 
-    .avatar-focus-sliders input[type="range"] {
-      flex: 1;
-    }
+    .avatar-focus-sliders input[type="range"] { flex: 1; }
 
     .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
@@ -1764,7 +1757,6 @@
     </section>
   </main>
 
-  <!-- Fokus-Modal zum Verschieben des Bildes vor dem Speichern -->
   <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
     <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
       <h2>Bildfokus festlegen</h2>
@@ -1926,14 +1918,36 @@
       return window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
     }
 
-    function maybeEnterLandscapeFullscreen() {
-      if (!isLandscapeNow()) return;
+    let pendingLandscapeFullscreen = false;
+
+    function requestFullscreenSafe() {
       try {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
+          document.documentElement.requestFullscreen().then(() => {
+            pendingLandscapeFullscreen = false;
+          }).catch(() => {});
+        } else {
+          pendingLandscapeFullscreen = false;
         }
       } catch (e) {}
     }
+
+    function maybeEnterLandscapeFullscreen() {
+      if (!isLandscapeNow()) {
+        pendingLandscapeFullscreen = false;
+        return;
+      }
+      if (!document.fullscreenElement) {
+        pendingLandscapeFullscreen = true;
+        requestFullscreenSafe();
+      }
+    }
+
+    document.addEventListener('pointerdown', () => {
+      if (pendingLandscapeFullscreen && isLandscapeNow() && !document.fullscreenElement) {
+        requestFullscreenSafe();
+      }
+    }, { passive: true });
 
     function toggleFullscreenMode() {
       try {
@@ -2035,6 +2049,7 @@
     let announcedFinishScoreInTurn = null;
     let historyStack = [];
     let isSwitchingTurn = false;
+    let gameOverState = false;
     let isAnnouncingNextPlayer = false;
     let isSlidingSpotlightOut = false;
     let revealAvatarDuringExit = false;
@@ -2056,7 +2071,7 @@
     let isDraggingVariantRibbon = false;
 
     function isGameFinished() {
-      return players.length > 0 && players.every((p) => p.rank !== null);
+      return gameOverState || (players.length > 0 && players.every((p) => p.rank !== null));
     }
 
     function syncActionButtonsState() {
@@ -3233,7 +3248,6 @@
       }
     });
 
-    // Punkt 10: Bildfokus vor dem Speichern einstellen
     function openAvatarFocusModal(dataUrl, targetRow) {
       pendingFocusImage = { dataUrl, targetRow };
       const imgEl = document.getElementById('avatarFocusPreviewImg');
@@ -3254,7 +3268,6 @@
       const oy = Number(document.getElementById('focusOffsetY').value) || 0;
       const z = (Number(document.getElementById('focusZoom').value) || 100) / 100;
 
-      // Sanfte Verschiebung innerhalb der Kreisfläche (210px)
       const tx = -50 + ox * 0.35;
       const ty = -50 + oy * 0.35;
       imgEl.style.width = `${(210 * z).toFixed(1)}px`;
@@ -3562,6 +3575,7 @@
       announcedFinishScoreInTurn = null;
       historyStack = [];
       isSwitchingTurn = false;
+      gameOverState = false;
       isAnnouncingNextPlayer = false;
       isSlidingSpotlightOut = false;
       revealAvatarDuringExit = false;
@@ -3630,7 +3644,8 @@
         turnDarts,
         turnStartScore,
         announcedFinishScoreInTurn,
-        redemptionState
+        redemptionState,
+        gameOverState
       }));
       if (historyStack.length > 70) historyStack.shift();
     }
@@ -3655,6 +3670,7 @@
       turnStartScore = prev.turnStartScore;
       announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
       redemptionState = prev.redemptionState;
+      gameOverState = !!prev.gameOverState;
       renderAll();
     }
 
@@ -3975,6 +3991,7 @@
             recordHighscore(players[lastIdx], nextFreeRank);
           }
         }
+        gameOverState = true;
         if (hsInfo.isNewHighscore) playNewHighscoreSound();
         speakGerman(announcement, () => {
           isSwitchingTurn = false;
@@ -4008,6 +4025,8 @@
           `Ausspielen um Platz ${currentRankToAssign}.`
         );
       } else {
+        gameOverState = true;
+        renderAll();
         if (decision.hsInfo && decision.hsInfo.isNewHighscore) playNewHighscoreSound();
         showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
       }
@@ -4044,6 +4063,7 @@
       const activeScore = players[currentPlayerIndex].score;
       const isUnder20 = activeScore < 20 && activeScore > 0;
       const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+      const lockedByEnd = isSwitchingTurn || isGameFinished();
 
       keypad.className = 'keypad-grid classic-5x5';
       const modText = activeMultiplier === 'double'
@@ -4064,7 +4084,7 @@
 
         const btn = document.createElement('button');
         btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
-        btn.disabled = isSwitchingTurn;
+        btn.disabled = lockedByEnd;
 
         if (activeMultiplier === 'double') btn.textContent = `D${num}`;
         else if (activeMultiplier === 'triple') btn.textContent = `T${num}`;
@@ -4092,7 +4112,7 @@
       const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
       const bullseyeBtn = document.createElement('button');
       bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullseyeBtn.disabled = lockedByEnd || anyMultSelected;
       bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
       bullseyeBtn.onclick = () => {
         pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
@@ -4103,7 +4123,7 @@
       const bullBustRisk = !anyMultSelected && activeScore < 25;
       const bullBtn = document.createElement('button');
       bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullBtn.disabled = lockedByEnd || anyMultSelected;
       bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
       bullBtn.onclick = () => {
         pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
@@ -4114,7 +4134,7 @@
       const missLocked = anyMultSelected;
       const missBtn = document.createElement('button');
       missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
-      missBtn.disabled = isSwitchingTurn || missLocked;
+      missBtn.disabled = lockedByEnd || missLocked;
       missBtn.innerHTML = `<span>0</span>`;
       missBtn.onclick = () => {
         pulseKeyFeedback(missBtn, { isRedKey: true });
@@ -4122,7 +4142,7 @@
       };
       keypad.appendChild(missBtn);
 
-      const canUseDouble = !isSwitchingTurn && !isTripleSelected;
+      const canUseDouble = !lockedByEnd && !isTripleSelected;
       const doubleBtn = document.createElement('button');
       doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
       doubleBtn.disabled = !canUseDouble;
@@ -4130,7 +4150,7 @@
       doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust);
       keypad.appendChild(doubleBtn);
 
-      const canUseTriple = !isSwitchingTurn && !isDoubleSelected;
+      const canUseTriple = !lockedByEnd && !isDoubleSelected;
       const tripleBtn = document.createElement('button');
       tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
       tripleBtn.disabled = !canUseTriple;
@@ -4215,6 +4235,7 @@
       } else {
         wrapper.classList.remove('classic-mode');
         const dartsLeft = getRemainingDartsInCurrentTurn();
+        const lockedByEnd = isSwitchingTurn || finished;
 
         if (redemptionState) {
           badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
@@ -4232,7 +4253,7 @@
           combos.forEach((combo) => {
             const btn = document.createElement('button');
             btn.className = 'dart-btn checkout-btn';
-            btn.disabled = isSwitchingTurn || finished;
+            btn.disabled = lockedByEnd;
             btn.innerHTML = formatButtonLabelHtml(combo.label);
             btn.onclick = () => {
               pulseKeyFeedback(btn, { isRedKey: false });
@@ -4243,7 +4264,7 @@
 
           const missBtn = document.createElement('button');
           missBtn.className = 'dart-btn miss-btn';
-          missBtn.disabled = isSwitchingTurn || finished;
+          missBtn.disabled = lockedByEnd;
           missBtn.innerHTML = formatButtonLabelHtml('0');
           missBtn.onclick = () => {
             pulseKeyFeedback(missBtn, { isRedKey: true });
@@ -4265,7 +4286,7 @@
           standardButtons.forEach((item) => {
             const btn = document.createElement('button');
             btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
-            btn.disabled = isSwitchingTurn || finished || item.locked;
+            btn.disabled = lockedByEnd || item.locked;
             btn.innerHTML = formatButtonLabelHtml(item.label);
             btn.onclick = () => {
               pulseKeyFeedback(btn, { isRedKey: !item.isHit });
