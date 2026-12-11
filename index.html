@@ -524,11 +524,11 @@
       pointer-events: none;
     }
 
-    /* Waagerechter Modus (Landscape): Links Aktiver Spieler, Mitte Spielfeld + Kreise unten, Rechts Passive Spieler und Log */
+    /* Waagerechter Modus (Landscape): 3 Spalten (Aktiver Spieler | Spielfeld + Kreise | Passive Spieler & Log) */
     @media (orientation: landscape) {
       :root {
-        --square-size: min(236px, 58vh);
-        --classic-square-size: min(252px, 62vh);
+        --square-size: min(224px, 54vh);
+        --classic-square-size: min(238px, 58vh);
       }
 
       .parallax-bg {
@@ -543,15 +543,15 @@
 
       main {
         display: grid;
-        grid-template-columns: 1fr var(--classic-square-size) 1fr;
-        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) var(--classic-square-size) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
         grid-template-areas:
           "left center right"
           "left actions right";
         align-items: stretch;
-        column-gap: 12px;
+        column-gap: 10px;
         row-gap: 6px;
-        padding: 10px 14px;
+        padding: 8px 12px;
       }
 
       .left-column {
@@ -565,31 +565,43 @@
       .score-card {
         flex: 1 1 auto;
         height: 100%;
-        padding: 10px 12px;
+        padding: 8px 10px;
         overflow-y: auto;
       }
 
+      .player-avatar-hero {
+        width: clamp(46px, 11vh, 68px);
+        height: clamp(46px, 11vh, 68px);
+      }
+
+      #activePlayerLabel {
+        font-size: clamp(0.95rem, 3.2vh, 1.25rem);
+      }
+
       .main-score {
-        font-size: clamp(2.1rem, 7.5vh, 3.1rem);
-        margin: 4px auto 2px;
+        font-size: clamp(1.9rem, 7.2vh, 2.9rem);
+        margin: 2px auto;
       }
 
       .score-details {
-        font-size: clamp(0.88rem, 2.5vh, 1.08rem);
+        font-size: clamp(0.82rem, 2.4vh, 1.02rem);
       }
 
-      .keypad-wrapper {
+      .keypad-wrapper,
+      .keypad-wrapper.classic-mode {
         grid-area: center;
-        position: relative;
-        top: auto;
-        left: auto;
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        width: var(--classic-square-size);
+        height: var(--classic-square-size);
         align-self: center;
         justify-self: center;
         transform:
           translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
           perspective(700px)
           rotateX(var(--tilt-rx))
-          rotateY(var(--tilt-ry));
+          rotateY(var(--tilt-ry)) !important;
       }
 
       .mode-ribbon-strip {
@@ -608,11 +620,17 @@
       .quick-action-bar {
         grid-area: actions;
         margin-top: 0;
-        padding: 0 6px;
+        padding: 0 4px 2px;
         width: 100%;
         max-width: var(--classic-square-size);
         justify-self: center;
         align-self: center;
+      }
+
+      .circle-icon-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.05rem;
       }
 
       .players-panel,
