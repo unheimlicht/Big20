@@ -15,7 +15,7 @@
   <style>
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
-      --stereo-easter-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/5d1569d2ec4fb15b38badaa70108f20294448234/1796933918655.jpg');
+      --landscape-bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/a5999a1676a5da32fd283d728eb207efd09757bb/Screenshot_20261211-062829.png');
       --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -86,145 +86,6 @@
       transition: transform 0.14s ease-out;
       pointer-events: none;
       will-change: transform;
-    }
-
-    /* Querformat-Easter-Egg: Blick von oben in den Pool mit reflektierenden Sonnenstrahlen */
-    .landscape-stereo-stage {
-      display: none;
-    }
-
-    @keyframes poolCausticDrift {
-      0% {
-        transform: translate3d(-2%, -1.5%, 0) scale(1.06) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(2%, 1.5%, 0) scale(1.09) rotate(1.5deg);
-      }
-      100% {
-        transform: translate3d(-2%, -1.5%, 0) scale(1.06) rotate(0deg);
-      }
-    }
-
-    @keyframes poolSunbeamShimmer {
-      0% {
-        opacity: 0.34;
-        transform: translate3d(-4%, -2%, 0) rotate(-18deg);
-      }
-      50% {
-        opacity: 0.56;
-        transform: translate3d(4%, 2%, 0) rotate(-15deg);
-      }
-      100% {
-        opacity: 0.34;
-        transform: translate3d(-4%, -2%, 0) rotate(-18deg);
-      }
-    }
-
-    @media (orientation: landscape) {
-      .parallax-bg,
-      .top-spacer-header,
-      main,
-      .swipe-zone-left,
-      .swipe-zone-right,
-      .mode-ribbon-strip,
-      .board-markers-overlay,
-      .next-player-spotlight,
-      .modal-backdrop,
-      .toast {
-        display: none !important;
-      }
-
-      .landscape-stereo-stage {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #cfe4ee;
-        overflow: hidden;
-        pointer-events: none;
-      }
-
-      .landscape-stereo-wobble {
-        position: relative;
-        width: 100vw;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transform:
-          translate3d(calc(var(--parallax-x) * -0.55), calc(var(--parallax-y) * -0.55), 0)
-          perspective(750px)
-          rotateX(calc(var(--tilt-rx) * 0.65))
-          rotateY(calc(var(--tilt-ry) * 0.65))
-          scale(1.05);
-        transition: transform 0.14s ease-out;
-        will-change: transform;
-      }
-
-      .landscape-stereo-img {
-        width: 100vw;
-        height: auto;
-        max-height: 100vh;
-        object-fit: cover;
-        display: block;
-        pointer-events: none;
-        filter: saturate(1.06) contrast(1.02);
-      }
-
-      /* Klares Poolwasser & sanftes Lichtnetz auf dem Beckengrund */
-      .landscape-pool-caustics {
-        position: fixed;
-        inset: -12%;
-        z-index: 51;
-        pointer-events: none;
-        mix-blend-mode: screen;
-        opacity: 0.42;
-        background:
-          radial-gradient(ellipse 26% 18% at 22% 28%, rgba(210, 248, 255, 0.55) 0%, rgba(125, 211, 252, 0.14) 55%, transparent 80%),
-          radial-gradient(ellipse 30% 20% at 74% 34%, rgba(224, 249, 255, 0.52) 0%, rgba(56, 189, 248, 0.12) 55%, transparent 80%),
-          radial-gradient(ellipse 28% 22% at 34% 72%, rgba(207, 250, 254, 0.48) 0%, rgba(103, 232, 249, 0.10) 55%, transparent 80%),
-          radial-gradient(ellipse 25% 19% at 78% 70%, rgba(224, 249, 255, 0.50) 0%, rgba(125, 211, 252, 0.12) 55%, transparent 80%),
-          linear-gradient(180deg, rgba(186, 230, 253, 0.22) 0%, rgba(14, 165, 233, 0.10) 100%);
-        animation: poolCausticDrift 9s ease-in-out infinite;
-        will-change: transform;
-      }
-
-      /* Schräg einfallende, reflektierende Sonnenstrahlen */
-      .landscape-sunbeams {
-        position: fixed;
-        inset: -25%;
-        z-index: 52;
-        pointer-events: none;
-        mix-blend-mode: soft-light;
-        background:
-          repeating-linear-gradient(
-            98deg,
-            transparent 0%,
-            transparent 7%,
-            rgba(255, 255, 255, 0.48) 10%,
-            rgba(224, 247, 255, 0.22) 13%,
-            transparent 17%,
-            transparent 24%,
-            rgba(255, 255, 255, 0.42) 27%,
-            transparent 31%
-          );
-        filter: blur(8px);
-        animation: poolSunbeamShimmer 7.5s ease-in-out infinite;
-        will-change: transform, opacity;
-      }
-
-      /* Dezente Wasseroberflächen-Parallaxe bei Gerätebewegung */
-      .landscape-pool-parallax-wrap {
-        position: fixed;
-        inset: 0;
-        z-index: 51;
-        pointer-events: none;
-        transform: translate3d(calc(var(--parallax-x) * 0.45), calc(var(--parallax-y) * 0.45), 0);
-        transition: transform 0.16s ease-out;
-        will-change: transform;
-      }
     }
 
     button, input {
@@ -661,6 +522,116 @@
     .keypad-wrapper.ribbon-dragging {
       opacity: 0;
       pointer-events: none;
+    }
+
+    /* Waagerechter Modus (Landscape): eigenes Hintergrundbild, Tastenfeld zentriert auf Dartscheibe, Container links & rechts */
+    @media (orientation: landscape) {
+      :root {
+        --square-size: min(260px, 64vh);
+        --classic-square-size: min(286px, 70vh);
+      }
+
+      .parallax-bg {
+        background-image: var(--landscape-bg-image);
+      }
+
+      .top-spacer-header {
+        display: none;
+      }
+
+      .swipe-zone-left,
+      .swipe-zone-right {
+        display: none;
+      }
+
+      main {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+
+      .left-column {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 100%;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .score-card {
+        padding: 10px 12px;
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
+      }
+
+      .main-score {
+        font-size: clamp(2.1rem, 8vh, 3.2rem);
+        margin: 4px auto 2px;
+      }
+
+      .score-details {
+        font-size: clamp(0.92rem, 2.8vh, 1.15rem);
+      }
+
+      .keypad-wrapper {
+        position: relative;
+        top: auto;
+        left: auto;
+        flex: 0 0 auto;
+        align-self: center;
+        transform:
+          translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
+          perspective(700px)
+          rotateX(var(--tilt-rx))
+          rotateY(var(--tilt-ry));
+      }
+
+      .mode-ribbon-strip {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: var(--classic-square-size);
+        height: var(--classic-square-size);
+        transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      }
+
+      .bottom-section.swipe-zone-below {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .quick-action-bar {
+        margin-top: 0;
+        padding: 0 2px;
+      }
+
+      .players-panel,
+      .solo-log-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+      }
+
+      .board-markers-overlay {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      }
+
+      .next-player-spotlight {
+        top: 50%;
+        left: 14px;
+        right: 14px;
+        transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+      }
     }
 
     .keypad-grid {
@@ -1666,22 +1637,6 @@
 <body>
 
   <div class="parallax-bg" id="parallaxBg"></div>
-
-  <!-- Querformat-Easter-Egg: Blick von oben in den Pool mit reflektierenden Sonnenstrahlen -->
-  <div class="landscape-stereo-stage" id="landscapeStereoStage" aria-hidden="true">
-    <div class="landscape-stereo-wobble" id="landscapeStereoWobble">
-      <img
-        class="landscape-stereo-img"
-        src="https://raw.githubusercontent.com/unheimlicht/Big20/5d1569d2ec4fb15b38badaa70108f20294448234/1796933918655.jpg"
-        alt=""
-      />
-    </div>
-    <div class="landscape-pool-parallax-wrap">
-      <div class="landscape-pool-caustics"></div>
-      <div class="landscape-sunbeams"></div>
-    </div>
-  </div>
-
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
 
   <div class="swipe-zone-left" id="swipeZoneLeft" aria-hidden="true"></div>
@@ -1901,7 +1856,7 @@
     }
 
     function tryLockPortrait() {
-      // Ausrichtung wird nicht erzwungen, damit das Querformat-Easter-Egg beim Drehen greift
+      // Querformat soll voll spielbar bleiben
     }
 
     function toggleFullscreenMode() {
@@ -2116,7 +2071,7 @@
       const wrapper = document.getElementById('keypadWrapper');
       if (!strip || !track) return;
 
-      const fullWidth = Math.max(240, window.innerWidth || strip.clientWidth || 360);
+      const stripWidth = Math.max(180, strip.clientWidth || window.innerWidth || 286);
       const other = getOtherVariant(selectedVariant);
 
       const slideHtml = (v) => `
@@ -2129,7 +2084,7 @@
 
       track.innerHTML = slideHtml(other) + slideHtml(selectedVariant) + slideHtml(other);
       track.style.transition = 'none';
-      track.style.transform = `translate3d(${(-fullWidth + dx).toFixed(1)}px, 0, 0)`;
+      track.style.transform = `translate3d(${(-stripWidth + dx).toFixed(1)}px, 0, 0)`;
 
       strip.classList.add('visible');
       if (wrapper) {
@@ -2143,13 +2098,13 @@
       const wrapper = document.getElementById('keypadWrapper');
       if (!strip || !track) return;
 
-      const fullWidth = Math.max(240, window.innerWidth || strip.clientWidth || 360);
-      const threshold = Math.min(84, fullWidth * 0.24);
+      const stripWidth = Math.max(180, strip.clientWidth || window.innerWidth || 286);
+      const threshold = Math.min(84, stripWidth * 0.28);
       const shouldSwitch = Math.abs(dx) >= threshold;
-      const targetDx = shouldSwitch ? (dx < 0 ? -fullWidth : fullWidth) : 0;
+      const targetDx = shouldSwitch ? (dx < 0 ? -stripWidth : stripWidth) : 0;
 
       track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      track.style.transform = `translate3d(${(-fullWidth + targetDx).toFixed(1)}px, 0, 0)`;
+      track.style.transform = `translate3d(${(-stripWidth + targetDx).toFixed(1)}px, 0, 0)`;
 
       setTimeout(() => {
         if (shouldSwitch) {
@@ -2158,7 +2113,7 @@
         }
         strip.classList.remove('visible');
         track.style.transition = 'none';
-        track.style.transform = `translate3d(${(-fullWidth).toFixed(1)}px, 0, 0)`;
+        track.style.transform = `translate3d(${(-stripWidth).toFixed(1)}px, 0, 0)`;
         if (wrapper) {
           wrapper.classList.remove('ribbon-dragging');
         }
