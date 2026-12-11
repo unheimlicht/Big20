@@ -77,13 +77,13 @@
 
     .parallax-bg {
       position: fixed;
-      inset: -36px;
+      inset: -48px;
       z-index: 0;
       background-image: var(--bg-image);
       background-size: cover;
       background-position: 50% 50%;
       background-repeat: no-repeat;
-      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.12);
+      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.16);
       transition: transform 0.14s ease-out;
       pointer-events: none;
       will-change: transform;
@@ -508,7 +508,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.22s ease, transform 0.14s ease-out;
+      transition: opacity 0.22s ease, transform 0.14s ease-out, filter 0.25s ease;
       will-change: transform, opacity;
     }
 
@@ -520,6 +520,13 @@
     .keypad-wrapper.speaking-hidden,
     .keypad-wrapper.ribbon-dragging {
       opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Punkt 8: Spielfläche bei beendetem Spiel farblos ausgrauen */
+    .keypad-wrapper.game-ended-grayed {
+      filter: grayscale(1) saturate(0);
+      opacity: 0.46;
       pointer-events: none;
     }
 
@@ -690,19 +697,25 @@
       z-index: 5;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       flex: 1 1 auto;
       min-height: 0;
       justify-content: flex-end;
     }
 
+    /* Punkt 4: im Hochformat unterhalb des unteren Containers */
     .quick-action-bar {
+      order: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 2px 5px;
-      margin-top: -14px;
+      padding: 4px 2px 2px;
       flex-shrink: 0;
+    }
+
+    .solo-log-panel,
+    .players-panel {
+      order: 1;
     }
 
     .circle-icon-btn {
@@ -918,12 +931,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Waagerechter Modus (Landscape):
-       - Randlos gefüllter Hintergrund
-       - Linker Container (11-Zeilen-Gliederung):
-         Z1: 1 2 3 | Z2: leer | Z3: Dart • Highscore | Z4: Spieler • Würfe: xx • Quote: xxx%
-         Z5: leer | Z6: Spielericon | Z7: <Spieler> ist dran | Z8: leer
-         Z9: Treffer: x von x • Quote: xxx% | Z10: leer | Z11: Restwert */
+    /* Waagerechter Modus (Landscape) */
     @media (orientation: landscape) {
       :root {
         --square-size: min(278px, 74vh);
@@ -937,11 +945,11 @@
       }
 
       .parallax-bg {
-        inset: -36px;
+        inset: -48px;
         background-image: var(--landscape-bg-image);
         background-size: cover;
         background-position: 50% 50%;
-        transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.12);
+        transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.16);
       }
 
       .top-spacer-header, .swipe-zone-left, .swipe-zone-right { display: none; }
@@ -1020,7 +1028,6 @@
         align-items: stretch;
       }
 
-      /* Z1: 1 2 3 */
       .dart-dots-top-row {
         width: 100%;
         justify-content: flex-end;
@@ -1028,7 +1035,6 @@
         min-height: 20px;
       }
 
-      /* Z2: leer */
       .card-meta-subrow {
         width: 100%;
         justify-content: center;
@@ -1036,12 +1042,10 @@
         margin-bottom: 1px;
       }
 
-      /* Z3: Dart • Highscore */
       .card-variant-label {
         font-size: clamp(0.74rem, 2.2vh, 0.92rem);
       }
 
-      /* Z4: Spieler • Würfe: xx • Quote: xxx% */
       .card-hs-detail-line {
         display: block;
         width: 100%;
@@ -1055,7 +1059,6 @@
         text-overflow: ellipsis;
       }
 
-      /* Z5: leer -> Abstand vor Z6 (Spielericon) */
       .active-player-banner {
         width: 100%;
         justify-content: center;
@@ -1070,7 +1073,6 @@
         padding-left: 0;
       }
 
-      /* Z6: Spielericon */
       .player-avatar-hero {
         width: min(clamp(96px, 26vh, 148px), 52vw);
         height: min(clamp(96px, 26vh, 148px), 52vw);
@@ -1081,7 +1083,6 @@
         display: contents;
       }
 
-      /* Z7: <Spieler> ist dran */
       #activePlayerLabel {
         order: 1;
         text-align: center;
@@ -1090,7 +1091,6 @@
         line-height: 1.08;
       }
 
-      /* Z8: leer -> Z9: Treffer: x von x • Quote: xxx% */
       .score-details {
         order: 2;
         width: 100%;
@@ -1099,7 +1099,6 @@
         font-size: clamp(0.84rem, 2.5vh, 1.08rem);
       }
 
-      /* Z10: leer -> Z11: Restwert */
       .main-score {
         width: 100%;
         text-align: center;
@@ -1131,6 +1130,14 @@
         overflow: hidden;
       }
 
+      /* Punkt 7: dünne Kontur für Solo-Round-Log im Querformat */
+      .solo-log-panel:not(.hidden) {
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 10px;
+        padding: 6px 8px;
+        background: rgba(240, 246, 255, 0.24);
+      }
+
       .players-panel,
       .solo-log-panel {
         position: relative;
@@ -1144,10 +1151,13 @@
         height: auto;
         max-height: none;
         overflow-y: auto;
+        box-shadow: none;
+      }
+
+      .players-panel {
         background: transparent;
         border: none;
         border-radius: 0;
-        box-shadow: none;
         padding: 0;
       }
 
@@ -1374,8 +1384,39 @@
     }
 
     .player-inputs { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
-    .player-input-wrapper { position: relative; }
+    .player-input-wrapper { position: relative; transition: transform 0.14s ease; }
+    .player-input-wrapper.drag-over {
+      outline: 2px dashed var(--accent-blue-deep);
+      border-radius: 10px;
+      background: rgba(77, 107, 138, 0.18);
+    }
+    .player-input-wrapper.dragging-row { opacity: 0.65; }
+
     .player-input-row { display: flex; align-items: center; gap: 6px; }
+
+    .drag-handle-btn {
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      width: 28px;
+      height: 36px;
+      font-size: 0.88rem;
+      color: #0f172a;
+      cursor: grab;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .start-slot-badge {
+      font-size: 0.72rem;
+      min-width: 22px;
+      text-align: center;
+      color: var(--accent-blue-deep);
+      flex-shrink: 0;
+    }
 
     .avatar-pick-btn {
       position: relative;
@@ -1535,6 +1576,49 @@
 
     .start-btn:active { background: var(--accent-blue-deep); }
 
+    /* Punkt 10: Fokus-Editor für Bildauswahl */
+    .avatar-focus-stage {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--container-drop-shadow);
+      background: rgba(15, 23, 42, 0.14);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .avatar-focus-stage img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      max-width: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .avatar-focus-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+
+    .avatar-focus-sliders label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-focus-sliders input[type="range"] {
+      flex: 1;
+    }
+
     .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
     .choice-yes {
@@ -1620,10 +1704,10 @@
             </div>
           </div>
           <div class="card-meta-subrow">
-            <span class="card-variant-label" id="cardVariantLabel">Dart &bull; Highscore</span>
-            <span class="card-meta-pill" id="cardMetaPill">– Würfe 00 Quote 000%</span>
+            <span class="card-variant-label" id="cardVariantLabel">Dart &bull; Highscore:</span>
+            <span class="card-meta-pill" id="cardMetaPill">– &bull; Würfe: 00 &bull; Quote: 000%</span>
           </div>
-          <div class="card-hs-detail-line" id="cardHsDetailLine">– • Würfe: 00 • Quote: 000%</div>
+          <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
           <div class="active-player-banner">
             <div class="active-player-left">
               <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
@@ -1680,6 +1764,34 @@
     </section>
   </main>
 
+  <!-- Fokus-Modal zum Verschieben des Bildes vor dem Speichern -->
+  <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
+    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+      <h2>Bildfokus festlegen</h2>
+      <div class="avatar-focus-stage" id="avatarFocusStage">
+        <img id="avatarFocusPreviewImg" src="" alt="Fokusvorschau" />
+      </div>
+      <div class="avatar-focus-sliders">
+        <label>
+          <span>Horizontal</span>
+          <input type="range" id="focusOffsetX" min="-100" max="100" value="0" oninput="updateFocusPreview()" />
+        </label>
+        <label>
+          <span>Vertikal</span>
+          <input type="range" id="focusOffsetY" min="-100" max="100" value="0" oninput="updateFocusPreview()" />
+        </label>
+        <label>
+          <span>Zoom</span>
+          <input type="range" id="focusZoom" min="100" max="220" value="100" oninput="updateFocusPreview()" />
+        </label>
+      </div>
+      <div class="choice-row">
+        <button type="button" class="start-btn" onclick="saveAvatarFocusSelection()">Speichern</button>
+        <button type="button" class="choice-no" onclick="cancelAvatarFocusModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
     <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
       <div class="context-menu-list">
@@ -1722,7 +1834,7 @@
         <button class="mode-btn" data-score="701" onclick="selectStartScore(701)">701</button>
         <button class="mode-btn" data-score="901" onclick="selectStartScore(901)">901</button>
       </div>
-      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Spieler &amp; Foto (Reihenfolge):</div>
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Startplatzierungen per Drag &amp; Drop verschieben:</div>
       <div class="player-inputs" id="playerInputs"></div>
       <button class="add-player-btn" onclick="addPlayerInput()">+ Spieler hinzufügen</button>
       <div class="known-players-section hidden" id="knownPlayersSection">
@@ -1781,7 +1893,10 @@
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     const TOP10_LIMIT = 10;
     let pendingAvatarRow = null;
+    let pendingFocusImage = null;
+    let focusDragStart = null;
     let activeAutocompleteRow = null;
+    let draggedWrapperEl = null;
 
     function pad2(val) {
       return String(Math.max(0, Math.floor(Number(val) || 0))).padStart(2, '0');
@@ -1806,6 +1921,19 @@
     }
 
     function tryLockPortrait() {}
+
+    function isLandscapeNow() {
+      return window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+    }
+
+    function maybeEnterLandscapeFullscreen() {
+      if (!isLandscapeNow()) return;
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
 
     function toggleFullscreenMode() {
       try {
@@ -1926,6 +2054,17 @@
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
+
+    function isGameFinished() {
+      return players.length > 0 && players.every((p) => p.rank !== null);
+    }
+
+    function syncActionButtonsState() {
+      const lockAll = isSwitchingTurn;
+      document.getElementById('undoBtn').disabled = historyStack.length === 0 || lockAll;
+      document.getElementById('fullscreenBtn').disabled = lockAll;
+      document.getElementById('plusMenuBtn').disabled = lockAll;
+    }
 
     function getVariantLabel(variant) {
       return variant === 'classic' ? 'Dart' : 'Big20';
@@ -2060,14 +2199,14 @@
       if (!zoneEl) return;
 
       zoneEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isDraggingVariantRibbon) return;
+        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isDraggingVariantRibbon || isGameFinished()) return;
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
         swipeCurrentDx = 0;
       }, { passive: true });
 
       zoneEl.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn) return;
+        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isGameFinished()) return;
         const dx = e.touches[0].clientX - swipeStartX;
         const dy = e.touches[0].clientY - swipeStartY;
 
@@ -2615,16 +2754,19 @@
     function formatTurnAnnouncement(player, isRedemption) {
       const parts = [];
       if (isSoloGame()) {
-        if (roundNumber > 1) parts.push(`Runde ${roundNumber}.`);
-      } else if (players.length > 1) {
-        parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
-      }
-      const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-      if (finishSentence) {
-        parts.push(finishSentence);
-      } else if (!isSoloGame()) {
-        const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
-        if (!isFreshStartInFirstRound) parts.push(`Der Restwert beträgt ${player.score}.`);
+        parts.push(`Runde ${roundNumber}.`);
+        parts.push(`Restliche Punkte ${player.score}.`);
+      } else {
+        if (players.length > 1) {
+          parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
+        }
+        const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+        if (finishSentence) {
+          parts.push(finishSentence);
+        } else {
+          const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
+          if (!isFreshStartInFirstRound) parts.push(`Restliche Punkte ${player.score}.`);
+        }
       }
       return parts.join(' ').trim();
     }
@@ -2828,8 +2970,8 @@
 
     function getTop1HeaderSummary(variant = selectedVariant) {
       const top1 = getHighscores(variant)[0];
-      if (!top1) return '– Würfe 00 Quote 000%';
-      return `${top1.name} Würfe ${pad2(top1.darts)} Quote ${pad3(top1.quality)}%`;
+      if (!top1) return '– • Würfe: 00 • Quote: 000%';
+      return `${top1.name} • Würfe: ${pad2(top1.darts)} • Quote: ${pad3(top1.quality)}%`;
     }
 
     function getHighscoreDetailLine(variant = selectedVariant) {
@@ -3091,17 +3233,110 @@
       }
     });
 
-    function cropImageToSquareDataUrl(img, targetSize = 240) {
-      const canvas = document.createElement('canvas');
-      canvas.width = targetSize;
-      canvas.height = targetSize;
-      const ctx = canvas.getContext('2d');
-      const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
-      const sx = ((img.naturalWidth || img.width) - minSide) / 2;
-      const sy = ((img.naturalHeight || img.height) - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
-      return canvas.toDataURL('image/jpeg', 0.78);
+    // Punkt 10: Bildfokus vor dem Speichern einstellen
+    function openAvatarFocusModal(dataUrl, targetRow) {
+      pendingFocusImage = { dataUrl, targetRow };
+      const imgEl = document.getElementById('avatarFocusPreviewImg');
+      const ox = document.getElementById('focusOffsetX');
+      const oy = document.getElementById('focusOffsetY');
+      const zoom = document.getElementById('focusZoom');
+      ox.value = 0;
+      oy.value = 0;
+      zoom.value = 100;
+      imgEl.src = dataUrl;
+      updateFocusPreview();
+      document.getElementById('avatarFocusModal').classList.remove('hidden');
     }
+
+    function updateFocusPreview() {
+      const imgEl = document.getElementById('avatarFocusPreviewImg');
+      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
+      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
+      const z = (Number(document.getElementById('focusZoom').value) || 100) / 100;
+
+      // Sanfte Verschiebung innerhalb der Kreisfläche (210px)
+      const tx = -50 + ox * 0.35;
+      const ty = -50 + oy * 0.35;
+      imgEl.style.width = `${(210 * z).toFixed(1)}px`;
+      imgEl.style.height = `${(210 * z).toFixed(1)}px`;
+      imgEl.style.objectFit = 'cover';
+      imgEl.style.transform = `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+    }
+
+    function cancelAvatarFocusModal(event) {
+      if (event && event.target && event.target.id !== 'avatarFocusModal') return;
+      pendingFocusImage = null;
+      document.getElementById('avatarFocusModal').classList.add('hidden');
+    }
+
+    function saveAvatarFocusSelection() {
+      if (!pendingFocusImage) return;
+      const { dataUrl, targetRow } = pendingFocusImage;
+      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
+      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
+      const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
+
+      const img = new Image();
+      img.onload = () => {
+        const size = 240;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const baseScale = Math.max(size / natW, size / natH) * zoom;
+        const drawW = natW * baseScale;
+        const drawH = natH * baseScale;
+
+        const maxShiftX = Math.max(0, (drawW - size) / 2);
+        const maxShiftY = Math.max(0, (drawH - size) / 2);
+        const dx = (size - drawW) / 2 + (ox / 100) * maxShiftX;
+        const dy = (size - drawH) / 2 + (oy / 100) * maxShiftY;
+
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+        if (targetRow) {
+          targetRow.dataset.avatar = finalUrl;
+          const thumb = targetRow.querySelector('.avatar-pick-btn img');
+          if (thumb) thumb.src = finalUrl;
+          const inp = targetRow.querySelector('input[type="text"]');
+          const currentName = inp ? inp.value.trim() : '';
+          if (currentName) upsertKnownPlayers([{ name: currentName, avatar: finalUrl }]);
+        }
+
+        pendingFocusImage = null;
+        document.getElementById('avatarFocusModal').classList.add('hidden');
+      };
+      img.src = dataUrl;
+    }
+
+    (function bindFocusStageDrag() {
+      const stage = document.getElementById('avatarFocusStage');
+      if (!stage) return;
+      stage.addEventListener('pointerdown', (e) => {
+        focusDragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          ox: Number(document.getElementById('focusOffsetX').value) || 0,
+          oy: Number(document.getElementById('focusOffsetY').value) || 0
+        };
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!focusDragStart) return;
+        const dx = e.clientX - focusDragStart.x;
+        const dy = e.clientY - focusDragStart.y;
+        document.getElementById('focusOffsetX').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.ox + dx * 1.1)));
+        document.getElementById('focusOffsetY').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.oy + dy * 1.1)));
+        updateFocusPreview();
+      });
+      const stopDrag = () => { focusDragStart = null; };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+    })();
 
     document.getElementById('avatarFileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -3112,21 +3347,9 @@
 
       const reader = new FileReader();
       reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const croppedDataUrl = cropImageToSquareDataUrl(img, 240);
-            targetRow.dataset.avatar = croppedDataUrl;
-            const thumb = targetRow.querySelector('.avatar-pick-btn img');
-            if (thumb) thumb.src = croppedDataUrl;
-            const inp = targetRow.querySelector('input[type="text"]');
-            const currentName = inp ? inp.value.trim() : '';
-            if (currentName) upsertKnownPlayers([{ name: currentName, avatar: croppedDataUrl }]);
-          } catch (err) {
-            showToast('Bild konnte nicht zugeschnitten werden');
-          }
-        };
-        img.src = reader.result;
+        if (typeof reader.result === 'string') {
+          openAvatarFocusModal(reader.result, targetRow);
+        }
       };
       reader.readAsDataURL(file);
     });
@@ -3192,12 +3415,71 @@
       });
     }
 
+    function refreshStartSlotNumbers() {
+      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
+      wrappers.forEach((w, idx) => {
+        const badge = w.querySelector('.start-slot-badge');
+        if (badge) badge.textContent = `#${idx + 1}`;
+      });
+    }
+
+    function bindRowDragAndDrop(wrapper) {
+      const handle = wrapper.querySelector('.drag-handle-btn');
+      if (!handle) return;
+
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        draggedWrapperEl = wrapper;
+        wrapper.classList.add('dragging-row');
+        handle.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          if (!draggedWrapperEl) return;
+          const container = document.getElementById('playerInputs');
+          const others = Array.from(container.querySelectorAll('.player-input-wrapper')).filter((el) => el !== draggedWrapperEl);
+          others.forEach((el) => el.classList.remove('drag-over'));
+
+          for (const target of others) {
+            const rect = target.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+              target.classList.add('drag-over');
+              if (ev.clientY < midY) {
+                container.insertBefore(draggedWrapperEl, target);
+              } else {
+                container.insertBefore(draggedWrapperEl, target.nextSibling);
+              }
+              refreshStartSlotNumbers();
+              break;
+            }
+          }
+        };
+
+        const onUp = () => {
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          document.removeEventListener('pointercancel', onUp);
+          if (draggedWrapperEl) {
+            draggedWrapperEl.classList.remove('dragging-row');
+            draggedWrapperEl = null;
+          }
+          document.querySelectorAll('#playerInputs .player-input-wrapper.drag-over').forEach((el) => el.classList.remove('drag-over'));
+          refreshStartSlotNumbers();
+        };
+
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
+      });
+    }
+
     function initSetupInputs() {
       const savedProfiles = getActiveProfilesFromInputsOrStorage();
       upsertKnownPlayers(savedProfiles);
       const container = document.getElementById('playerInputs');
       container.innerHTML = '';
       savedProfiles.forEach((prof) => addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL));
+      refreshStartSlotNumbers();
       renderKnownPlayersBar();
     }
 
@@ -3216,6 +3498,8 @@
       wrapper.className = 'player-input-wrapper';
       wrapper.innerHTML = `
         <div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}">
+          <button type="button" class="drag-handle-btn" title="Startplatz per Drag &amp; Drop verschieben">&#8942;</button>
+          <span class="start-slot-badge">#${index}</span>
           <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
             <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
           </button>
@@ -3227,12 +3511,17 @@
         <div class="autocomplete-dropdown hidden"></div>
       `;
       container.appendChild(wrapper);
+      bindRowDragAndDrop(wrapper);
+      refreshStartSlotNumbers();
     }
 
     function removePlayerInput(btn) {
       const container = document.getElementById('playerInputs');
       const wrapper = btn.closest('.player-input-wrapper');
-      if (container.children.length > 1 && wrapper) wrapper.remove();
+      if (container.children.length > 1 && wrapper) {
+        wrapper.remove();
+        refreshStartSlotNumbers();
+      }
     }
 
     function initGameSession(profiles, { playSound = false } = {}) {
@@ -3300,7 +3589,7 @@
     }
 
     function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
-      if (isSwitchingTurn) return;
+      if (isSwitchingTurn || isGameFinished()) return;
       triggerHaptic('single20');
       if (btnEl) pulseKeyFeedback(btnEl, { isRedKey });
       activeMultiplier = activeMultiplier === mult ? null : mult;
@@ -3308,7 +3597,7 @@
     }
 
     function handleClassicNumberClick(num, btnEl = null, isRedKey = false) {
-      if (isSwitchingTurn) return;
+      if (isSwitchingTurn || isGameFinished()) return;
       pulseKeyFeedback(btnEl, { isRedKey });
       let points = num;
       let label = `${num}`;
@@ -3370,7 +3659,7 @@
     }
 
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
-      if (isSwitchingTurn) return;
+      if (isSwitchingTurn || isGameFinished()) return;
 
       const player = players[currentPlayerIndex];
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
@@ -3624,9 +3913,13 @@
       const hsInfo = recordHighscore(winner, rankAssigned);
 
       const quality = getPlayerQualityPercent(winner) ?? 0;
-      const announcementParts = [
-        `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`
-      ];
+      const solo = isSoloGame();
+      const announcementParts = [];
+      if (!solo) {
+        announcementParts.push(`${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`);
+      } else {
+        announcementParts.push(`Trefferquote ${quality} Prozent.`);
+      }
       if (hsInfo.isNewHighscore) announcementParts.push('Glückwunsch, neuer Highscore!');
 
       const remainingAfterFilter = activePoolIndices.filter(
@@ -3729,9 +4022,9 @@
       }
 
       const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
-      document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
+      document.getElementById('winnerTitle').textContent = isSoloGame() ? 'Runde beendet!' : `${winner.name} gewinnt!`;
       document.getElementById('winnerSummary').innerHTML = `
-        <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
+        ${isSoloGame() ? '' : `<strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit `}<strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
         Trefferquote: <strong>${pad3(quality)}%</strong>
         <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
         <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
@@ -3852,8 +4145,9 @@
       const active = players[currentPlayerIndex];
       const quality = getPlayerQualityPercent(active);
       const soloMode = isSoloGame();
+      const finished = isGameFinished();
 
-      const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+      const isLandscape = isLandscapeNow();
       const variantLabel = getVariantLabel(selectedVariant);
       const top1Summary = getTop1HeaderSummary(selectedVariant);
 
@@ -3862,8 +4156,8 @@
         document.getElementById('cardMetaPill').textContent = '';
         document.getElementById('cardHsDetailLine').textContent = getHighscoreDetailLine(selectedVariant);
       } else {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} •`;
-        document.getElementById('cardMetaPill').textContent = `Highscore ${top1Summary}`;
+        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore:`;
+        document.getElementById('cardMetaPill').textContent = top1Summary;
       }
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
@@ -3909,6 +4203,7 @@
       const markersOverlay = document.getElementById('boardMarkersOverlay');
 
       wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
+      wrapper.classList.toggle('game-ended-grayed', finished);
       renderBoardMarkers(markersOverlay);
       renderNextPlayerSpotlight(active, !!redemptionState);
 
@@ -3937,7 +4232,7 @@
           combos.forEach((combo) => {
             const btn = document.createElement('button');
             btn.className = 'dart-btn checkout-btn';
-            btn.disabled = isSwitchingTurn;
+            btn.disabled = isSwitchingTurn || finished;
             btn.innerHTML = formatButtonLabelHtml(combo.label);
             btn.onclick = () => {
               pulseKeyFeedback(btn, { isRedKey: false });
@@ -3948,7 +4243,7 @@
 
           const missBtn = document.createElement('button');
           missBtn.className = 'dart-btn miss-btn';
-          missBtn.disabled = isSwitchingTurn;
+          missBtn.disabled = isSwitchingTurn || finished;
           missBtn.innerHTML = formatButtonLabelHtml('0');
           missBtn.onclick = () => {
             pulseKeyFeedback(missBtn, { isRedKey: true });
@@ -3970,7 +4265,7 @@
           standardButtons.forEach((item) => {
             const btn = document.createElement('button');
             btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
-            btn.disabled = isSwitchingTurn || item.locked;
+            btn.disabled = isSwitchingTurn || finished || item.locked;
             btn.innerHTML = formatButtonLabelHtml(item.label);
             btn.onclick = () => {
               pulseKeyFeedback(btn, { isRedKey: !item.isHit });
@@ -4047,13 +4342,19 @@
         if (listTrack) listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
       }
 
-      document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
+      syncActionButtonsState();
     }
 
-    window.addEventListener('orientationchange', () => {
+    function handleOrientationChange() {
+      maybeEnterLandscapeFullscreen();
       setTimeout(() => renderAll(), 60);
-    });
-    window.addEventListener('resize', () => renderAll(), { passive: true });
+    }
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('resize', () => {
+      maybeEnterLandscapeFullscreen();
+      renderAll();
+    }, { passive: true });
 
     bindVariantSwipeZone(document.getElementById('swipeZoneLeft'));
     bindVariantSwipeZone(document.getElementById('swipeZoneRight'));
