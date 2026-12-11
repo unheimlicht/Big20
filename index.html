@@ -2,7 +2,4347 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, <!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Big20" />
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" />
+  <link rel="icon" href="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" />
+  <title>Big20 | Dart-Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
+      --landscape-bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/a5999a1676a5da32fd283d728eb207efd09757bb/Screenshot_20261211-062829.png');
+      --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
+      --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      --glass-card: rgba(240, 246, 255, 0.16);
+      --glass-panel: rgba(240, 246, 255, 0.25);
+      --glass-modal: rgba(240, 246, 255, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.48);
+      --wallpaper-blue: #4d6b8a;
+      --btn-blue: rgba(77, 107, 138, 0.30);
+      --btn-blue-active: rgba(77, 107, 138, 0.56);
+      --btn-checkout: rgba(77, 107, 138, 0.34);
+      --btn-checkout-active: rgba(77, 107, 138, 0.58);
+      --btn-red: rgba(220, 38, 38, 0.32);
+      --btn-red-active: rgba(185, 28, 28, 0.58);
+      --text-dark: #0f172a;
+      --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
+      --btn-text-halo:
+        0 0 4px rgba(255, 255, 255, 0.99),
+        0 0 10px rgba(255, 255, 255, 0.95),
+        0 1px 3px rgba(255, 255, 255, 0.98);
+      --btn-drop-shadow: 0 16px 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      --container-drop-shadow: 0 18px 36px rgba(15, 23, 42, 0.42), 0 8px 16px rgba(15, 23, 42, 0.28);
+      --accent-blue: #4d6b8a;
+      --accent-blue-deep: #364f6b;
+      --accent-red: #c92a2a;
+      --square-size: min(258px, 72vw);
+      --classic-square-size: min(258px, 72vw);
+      --parallax-x: 0px;
+      --parallax-y: 0px;
+      --tilt-rx: 0deg;
+      --tilt-ry: 0deg;
+      --shadow-dx: 0px;
+      --shadow-dy: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--text-dark);
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: #d8dee6;
+    }
+
+    .parallax-bg {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: 50% 50%;
+      background-repeat: no-repeat;
+      transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.08);
+      transition: transform 0.14s ease-out;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-weight: 800;
+    }
+
+    .top-spacer-header {
+      position: relative;
+      z-index: 10;
+      background: transparent;
+      border: none;
+      flex: 0 1 clamp(10px, 2.5vh, 22px);
+      min-height: 8px;
+      width: 100%;
+      pointer-events: none;
+      flex-shrink: 1;
+    }
+
+    main {
+      position: relative;
+      z-index: 4;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 12px 10px;
+      overflow: hidden;
+    }
+
+    .swipe-zone-left,
+    .swipe-zone-right {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: calc((100vw - var(--classic-square-size)) / 2 - 2px);
+      min-width: 24px;
+      height: calc(var(--classic-square-size) + 28px);
+      z-index: 12;
+      touch-action: none;
+      background: transparent;
+    }
+
+    .swipe-zone-left {
+      left: 0;
+    }
+
+    .swipe-zone-right {
+      right: 0;
+    }
+
+    .swipe-zone-below {
+      position: relative;
+      z-index: 12;
+      touch-action: pan-y;
+    }
+
+    .mode-ribbon-strip {
+      position: fixed;
+      top: 50%;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: var(--classic-square-size);
+      transform: translate3d(0, -50%, 0);
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity 0.12s linear;
+    }
+
+    .mode-ribbon-strip.visible {
+      opacity: 1;
+    }
+
+    .mode-ribbon-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .mode-ribbon-slide {
+      flex: 0 0 33.3333%;
+      width: 33.3333%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mode-ribbon-keypad-frame {
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .score-card {
+      position: relative;
+      z-index: 5;
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--container-drop-shadow);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .score-card-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.36s ease-out;
+      will-change: transform;
+    }
+
+    .score-card-inner.shutter-out-up {
+      transform: translateY(-4px);
+    }
+
+    .score-card-inner.shutter-enter-from-bottom {
+      transition: none !important;
+      transform: translateY(4px);
+    }
+
+    .dart-dots-top-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 1px;
+      min-height: 20px;
+    }
+
+    .card-meta-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      margin-bottom: 4px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .card-variant-label {
+      font-size: 0.72rem;
+      line-height: 1.15;
+      color: var(--accent-blue-deep);
+      text-shadow: var(--text-shadow-light);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-meta-pill {
+      font-size: 0.72rem;
+      line-height: 1.15;
+      color: var(--accent-blue-deep);
+      text-shadow: var(--text-shadow-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .active-player-banner {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .active-player-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      width: 100%;
+      padding-left: 2px;
+    }
+
+    .active-player-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      flex: 1;
+      padding-left: 4px;
+    }
+
+    .player-avatar-hero {
+      width: clamp(66px, 9.2vh, 92px);
+      height: clamp(66px, 9.2vh, 92px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.34);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.4);
+      opacity: 1;
+      transition: opacity 0.18s ease-out;
+    }
+
+    .player-avatar-hero.hidden-during-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #activePlayerLabel {
+      font-size: 1.32rem;
+      line-height: 1.12;
+      letter-spacing: 0.2px;
+      color: #0f172a;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .dart-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .dart-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32);
+      border: 1px solid rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      line-height: 1;
+      color: #0f172a;
+    }
+
+    .dart-dot.filled-hit {
+      background: rgba(77, 107, 138, 0.68);
+      color: #fff;
+      border-color: rgba(54, 79, 107, 0.9);
+      font-size: 0.84rem;
+    }
+
+    .dart-dot.filled-miss {
+      background: rgba(220, 38, 38, 0.52);
+      color: #fff;
+      border-color: rgba(185, 28, 28, 0.8);
+    }
+
+    .main-score {
+      font-size: 3.3rem;
+      color: var(--wallpaper-blue);
+      line-height: 1.0;
+      margin: 5px auto 3px;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
+    }
+
+    .score-details {
+      font-size: 1.14rem;
+      line-height: 1.15;
+      letter-spacing: 0.15px;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(219, 234, 254, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      color: var(--accent-blue-deep);
+      font-size: 0.74rem;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .status-badge.redemption {
+      background: rgba(245, 158, 11, 0.32);
+      color: #78350f;
+    }
+
+    .board-markers-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform:
+        translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      width: 170px;
+      height: 170px;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .board-markers-overlay.visible {
+      opacity: 1;
+    }
+
+    .next-player-spotlight {
+      position: fixed;
+      top: 50%;
+      left: 12px;
+      right: 12px;
+      transform:
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease-out, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+      padding: 18px 18px;
+      border-radius: 16px;
+      background: rgba(240, 246, 255, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.36);
+    }
+
+    .next-player-spotlight.visible {
+      opacity: 1;
+    }
+
+    .next-player-spotlight.slide-in-ready {
+      opacity: 0;
+      transition: none !important;
+      transform:
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-85vh - var(--parallax-y) * 0.35), 0);
+    }
+
+    .next-player-spotlight.slide-out-up {
+      opacity: 0;
+      transition: opacity 0.24s ease-in, transform 0.26s ease-in;
+      transform:
+        translate3d(calc(var(--parallax-x) * -0.35), calc(-85vh - var(--parallax-y) * 0.35), 0);
+    }
+
+    .spotlight-avatar {
+      width: clamp(108px, 16vh, 148px);
+      height: clamp(108px, 16vh, 148px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.36);
+      margin: 0 auto 10px;
+      display: block;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .spotlight-name {
+      font-size: clamp(2.8rem, 10vw, 4rem);
+      color: var(--wallpaper-blue);
+      line-height: 1.02;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
+      word-break: break-word;
+    }
+
+    .spotlight-sub {
+      margin-top: 8px;
+      font-size: clamp(1.35rem, 4.8vw, 1.9rem);
+      line-height: 1.2;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .dart-board-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.55));
+    }
+
+    .dart-board-pin-arrow {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .dart-board-pin-tag {
+      font-size: 0.54rem;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.86);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .dart-board-pin.miss-pin .dart-board-pin-tag {
+      background: rgba(254, 226, 226, 0.9);
+      color: #991b1b;
+    }
+
+    .keypad-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform:
+        translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
+        perspective(700px)
+        rotateX(var(--tilt-rx))
+        rotateY(var(--tilt-ry));
+      z-index: 6;
+      width: var(--square-size);
+      height: var(--square-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.22s ease, transform 0.14s ease-out;
+      will-change: transform, opacity;
+    }
+
+    .keypad-wrapper.classic-mode {
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
+    }
+
+    .keypad-wrapper.speaking-hidden,
+    .keypad-wrapper.ribbon-dragging {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .keypad-grid.checkout-mode {
+      grid-template-rows: auto;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .keypad-grid.classic-5x5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .dart-btn {
+      background: var(--btn-blue);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 8px;
+      color: #0f172a;
+      font-size: 1.05rem;
+      letter-spacing: 0.05px;
+      line-height: 1.05;
+      padding: 2px 3px;
+      cursor: pointer;
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-shadow: var(--btn-text-halo);
+      min-height: 0;
+    }
+
+    .dart-btn.key-pressed-feedback {
+      transform: scale(0.92);
+      background: var(--btn-blue-active);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.52);
+    }
+
+    .dart-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .dart-btn.locked-by-score {
+      background: rgba(148, 163, 184, 0.22);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: rgba(15, 23, 42, 0.42);
+      opacity: 0.55;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    .dart-btn.bust-risk-btn {
+      background: var(--btn-red);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .dart-btn.bust-risk-btn.key-pressed-feedback {
+      background: var(--btn-red-active);
+    }
+
+    @keyframes redKeyJitter {
+      0%, 100% {
+        transform: translateX(0) scale(0.94);
+      }
+      18% {
+        transform: translateX(-7px) scale(0.94);
+      }
+      36% {
+        transform: translateX(7px) scale(0.94);
+      }
+      54% {
+        transform: translateX(-6px) scale(0.94);
+      }
+      72% {
+        transform: translateX(6px) scale(0.94);
+      }
+      90% {
+        transform: translateX(-3px) scale(0.94);
+      }
+    }
+
+    .dart-btn.red-key-jitter {
+      animation: redKeyJitter 0.26s ease-in-out;
+    }
+
+    @keyframes softBlueRedPulse {
+      0%, 100% {
+        background: var(--btn-blue);
+      }
+      50% {
+        background: var(--btn-red);
+      }
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.soft-bust-pulse {
+      animation: softBlueRedPulse 3.2s ease-in-out infinite;
+    }
+
+    .dart-btn.checkout-btn {
+      background: var(--btn-checkout);
+      font-size: 1.02rem;
+      padding: 4px 3px;
+    }
+
+    .dart-btn.checkout-btn.key-pressed-feedback {
+      background: var(--btn-checkout-active);
+    }
+
+    .dart-btn.miss-btn {
+      background: var(--btn-red);
+      font-size: 1.45rem;
+    }
+
+    .dart-btn.miss-btn.key-pressed-feedback {
+      background: var(--btn-red-active);
+    }
+
+    .classic-5x5 .dart-btn {
+      font-size: 1.02rem;
+      border-radius: 6px;
+      padding: 1px 2px;
+    }
+
+    .classic-5x5 .dart-btn.mod-btn {
+      background: var(--btn-blue);
+      font-size: 0.72rem;
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn {
+      background: var(--btn-red);
+      border-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.bust-risk-btn.key-pressed-feedback {
+      background: var(--btn-red-active);
+    }
+
+    .classic-5x5 .dart-btn.mod-btn.selected-mod {
+      background: var(--btn-blue-active);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7), var(--btn-drop-shadow);
+    }
+
+    .classic-5x5 .dart-btn.miss-btn {
+      font-size: 1.15rem;
+    }
+
+    .mod-icon {
+      font-size: 0.96rem;
+      line-height: 1.05;
+      display: block;
+    }
+
+    .mod-label {
+      font-size: 0.58rem;
+      line-height: 1.05;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .btn-single-big {
+      display: inline-block;
+      font-size: 1.24rem;
+      line-height: 1.05;
+    }
+
+    .btn-two-line {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.04;
+      max-width: 100%;
+    }
+
+    .btn-line-top {
+      display: block;
+      font-size: 1.02rem;
+      white-space: nowrap;
+    }
+
+    .btn-line-bottom {
+      display: block;
+      font-size: 1.1rem;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .btn-line-bottom.stretch-num {
+      display: inline-block;
+      transform: scaleX(1.65);
+      transform-origin: center;
+    }
+
+    .btn-line-bottom.stretch-word {
+      display: inline-block;
+      transform: scaleX(1.35);
+      transform-origin: center;
+    }
+
+    .bottom-section {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 auto;
+      min-height: 0;
+      justify-content: flex-end;
+    }
+
+    .quick-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 5px;
+      margin-top: -14px;
+      flex-shrink: 0;
+    }
+
+    .circle-icon-btn {
+      width: 40px;
+      height: 40px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      color: #0f172a;
+      text-shadow: var(--btn-text-halo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .circle-icon-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .circle-icon-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .players-panel {
+      position: relative;
+      z-index: 5;
+      background: var(--glass-panel);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px 9px;
+      box-shadow: var(--container-drop-shadow);
+      max-height: 320px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .players-panel.hidden {
+      display: none;
+    }
+
+    .players-header {
+      display: grid;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      font-size: 0.74rem;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+      padding: 0 4px 2px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.18);
+    }
+
+    .players-header span:not(:first-child) {
+      text-align: right;
+    }
+
+    #playerList {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-list-track {
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.36s ease-out;
+      will-change: transform;
+    }
+
+    .player-list-track.shutter-out-up {
+      transform: translateY(-4px);
+    }
+
+    .player-list-track.shutter-enter-from-bottom {
+      transition: none !important;
+      transform: translateY(4px);
+    }
+
+    @keyframes typewriterReveal {
+      0% {
+        max-width: 0;
+        opacity: 0.3;
+      }
+      100% {
+        max-width: 100%;
+        opacity: 1;
+      }
+    }
+
+    @keyframes codeCursorBlink {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    .solo-log-panel {
+      position: relative;
+      z-index: 5;
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: var(--container-drop-shadow);
+      max-height: 158px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      font-family: var(--font-code);
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .solo-log-panel.hidden {
+      display: none;
+    }
+
+    .solo-log-header {
+      font-size: 0.68rem;
+      letter-spacing: 0.25px;
+      color: var(--accent-blue-deep);
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.22);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .solo-log-line {
+      font-size: 0.68rem;
+      line-height: 1.3;
+      padding: 2px 4px;
+      margin-top: 2px;
+      border-radius: 5px;
+      background: rgba(240, 246, 255, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solo-log-line.active-draft-line {
+      background: rgba(240, 246, 255, 0.42);
+      border-left: 2px solid var(--accent-blue-deep);
+    }
+
+    .solo-log-line.typewriter-new {
+      animation: typewriterReveal 0.42s steps(44, end) both;
+    }
+
+    .solo-code-cursor {
+      display: inline-block;
+      color: var(--accent-blue-deep);
+      animation: codeCursorBlink 0.85s infinite;
+    }
+
+    .solo-hs-tag {
+      color: var(--accent-blue-deep);
+      font-weight: 800;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      align-items: center;
+      padding: 3px 4px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      line-height: 1.15;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+      margin-top: 2px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .player-row-avatar {
+      width: 18px;
+      height: 18px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .players-panel.few-players .player-row {
+      padding: 7px 6px;
+      font-size: 1.12rem;
+      margin-top: 4px;
+    }
+
+    .players-panel.few-players .player-row-avatar {
+      width: 24px;
+      height: 24px;
+    }
+
+    .players-panel.very-few-players .player-row {
+      padding: 9px 7px;
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+
+    .players-panel.very-few-players .player-row-avatar {
+      width: 28px;
+      height: 28px;
+    }
+
+    .player-row.next-up-row {
+      background: rgba(255, 255, 255, 0.26);
+      border-left: 3px solid rgba(77, 107, 138, 0.65);
+    }
+
+    .player-row.finished-row {
+      opacity: 0.72;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .player-row span:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-name-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding-right: 4px;
+    }
+
+    .player-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Waagerechter Modus (Landscape) – muss nach den Basis-Klassen stehen, damit alle Positionen sauber greifen */
+    @media (orientation: landscape) {
+      :root {
+        --square-size: min(204px, 49vh);
+        --classic-square-size: min(214px, 52vh);
+      }
+
+      .parallax-bg {
+        background-image: var(--landscape-bg-image);
+      }
+
+      .top-spacer-header,
+      .swipe-zone-left,
+      .swipe-zone-right {
+        display: none;
+      }
+
+      main {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 10px 12px;
+      }
+
+      .keypad-wrapper,
+      .keypad-wrapper.classic-mode {
+        position: fixed;
+        top: calc(50% - 14px);
+        left: 50%;
+        width: var(--classic-square-size);
+        height: var(--classic-square-size);
+        transform:
+          translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
+          perspective(700px)
+          rotateX(var(--tilt-rx))
+          rotateY(var(--tilt-ry));
+        z-index: 6;
+      }
+
+      .mode-ribbon-strip {
+        position: fixed;
+        top: calc(50% - 14px);
+        left: 50%;
+        width: var(--classic-square-size);
+        height: var(--classic-square-size);
+        transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      }
+
+      .board-markers-overlay {
+        position: fixed;
+        top: calc(50% - 14px);
+        left: 50%;
+        transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
+      }
+
+      .next-player-spotlight {
+        top: 50%;
+        left: 14px;
+        right: 14px;
+        transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+      }
+
+      .bottom-section.swipe-zone-below {
+        position: static;
+        display: block;
+      }
+
+      .quick-action-bar {
+        position: fixed;
+        top: calc(50% - 14px + var(--classic-square-size) / 2 + 10px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: var(--classic-square-size);
+        margin-top: 0;
+        padding: 0 6px;
+        z-index: 8;
+      }
+
+      .circle-icon-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1.02rem;
+      }
+
+      .left-column {
+        position: fixed;
+        top: 10px;
+        bottom: 10px;
+        left: 12px;
+        right: auto;
+        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        flex: none;
+        height: auto;
+        justify-content: stretch;
+        z-index: 5;
+      }
+
+      .score-card {
+        flex: 1 1 auto;
+        height: 100%;
+        padding: 10px 10px 12px;
+        justify-content: flex-start;
+        overflow-y: auto;
+      }
+
+      .score-card-inner {
+        justify-content: flex-start;
+      }
+
+      .player-avatar-hero {
+        width: clamp(42px, 10vh, 62px);
+        height: clamp(42px, 10vh, 62px);
+      }
+
+      #activePlayerLabel {
+        font-size: clamp(0.88rem, 2.9vh, 1.15rem);
+      }
+
+      .main-score {
+        font-size: clamp(1.75rem, 6.5vh, 2.7rem);
+        margin: 4px auto 2px;
+      }
+
+      .score-details {
+        font-size: clamp(0.76rem, 2.2vh, 0.96rem);
+      }
+
+      .players-panel,
+      .solo-log-panel {
+        position: fixed;
+        top: 10px;
+        bottom: 10px;
+        right: 12px;
+        left: auto;
+        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        flex: none;
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+        z-index: 5;
+      }
+    }
+
+    @keyframes modalSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(36px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes menuFlyUpToCenter {
+      0% {
+        opacity: 0.4;
+        transform: translateY(85vh);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      transition: opacity 0.24s ease-out;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-backdrop.closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-backdrop.winner-clear-backdrop {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .modal-box {
+      background: rgba(240, 246, 255, 0.34);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 410px;
+      padding: 18px;
+      box-shadow: var(--container-drop-shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .context-menu-backdrop {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      align-items: center;
+      justify-content: center;
+      transition: none;
+    }
+
+    .context-menu-backdrop.closing {
+      opacity: 1;
+    }
+
+    .context-menu-box {
+      max-width: 340px;
+      padding: 14px;
+      background: rgba(240, 246, 255, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      animation: menuFlyUpToCenter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.26s ease-in, opacity 0.22s ease-in;
+    }
+
+    .context-menu-box.fly-down-out {
+      opacity: 0.2;
+      transform: translateY(85vh);
+    }
+
+    .context-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .context-menu-item {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.34);
+      color: #0f172a;
+      font-size: 0.96rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .context-menu-item:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .context-menu-item.hidden {
+      display: none;
+    }
+
+    .context-menu-close-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.24);
+      color: #0f172a;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+      transition: transform 0.1s ease, background 0.14s ease;
+    }
+
+    .context-menu-close-btn:active {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .rules-dart-red {
+      color: var(--accent-red);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .rules-list {
+      text-align: left;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #0f172a;
+      margin: 0 0 14px;
+      padding-left: 16px;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
+    }
+
+    .modal-box h2 {
+      margin: 0 0 12px;
+      font-size: 1.22rem;
+      line-height: 1.3;
+      text-align: center;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .record-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(2, 132, 199, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      color: var(--accent-blue-deep);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .hs-compare-box {
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 10px;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #0f172a;
+    }
+
+    .hs-compare-title {
+      font-size: 0.78rem;
+      color: var(--accent-blue-deep);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hs-compare-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px dashed rgba(15, 23, 42, 0.16);
+    }
+
+    .hs-compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .hs-compare-row.highlight-you {
+      background: rgba(37, 99, 235, 0.18);
+      border-radius: 5px;
+      padding: 2px 5px;
+      color: var(--accent-blue-deep);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 8px 0;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.34);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #0f172a;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--accent-blue-deep);
+      background: rgba(77, 107, 138, 0.34);
+      color: #0f172a;
+    }
+
+    .player-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .player-input-wrapper {
+      position: relative;
+    }
+
+    .player-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar-pick-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.42);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .avatar-pick-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .reset-avatar-btn {
+      background: rgba(255, 255, 255, 0.38);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      padding: 0 8px;
+      height: 36px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .player-input-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.56);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .autocomplete-dropdown {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 46px;
+      right: 40px;
+      background: rgba(248, 250, 252, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+      z-index: 40;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .autocomplete-dropdown.hidden {
+      display: none;
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      color: #0f172a;
+      font-size: 0.86rem;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item:active {
+      background: rgba(219, 234, 254, 0.65);
+    }
+
+    .autocomplete-item img {
+      width: 26px;
+      height: 26px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .known-players-section {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .known-players-section.hidden {
+      display: none;
+    }
+
+    .known-players-label {
+      font-size: 0.76rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .known-players-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .known-player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.45);
+      color: #0f172a;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .known-player-chip:active {
+      background: rgba(219, 234, 254, 0.75);
+    }
+
+    .known-player-chip img {
+      width: 22px;
+      height: 22px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .remove-player-btn {
+      background: rgba(220, 38, 38, 0.24);
+      color: #7f1d1d;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 8px;
+      padding: 0 11px;
+      height: 36px;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .add-player-btn {
+      width: 100%;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px dashed rgba(15, 23, 42, 0.35);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #0f172a;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 11px;
+      background: rgba(54, 79, 107, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      cursor: pointer;
+      text-shadow: none;
+    }
+
+    .start-btn:active {
+      background: var(--accent-blue-deep);
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .choice-yes {
+      padding: 10px;
+      background: rgba(54, 79, 107, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      cursor: pointer;
+      text-shadow: none;
+    }
+
+    .choice-no {
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.38);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 9px;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .highscore-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+
+    .highscore-table th, .highscore-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .highscore-table th:not(:first-child),
+    .highscore-table td:not(:first-child) {
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      line-height: 1.3;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="parallax-bg" id="parallaxBg"></div>
+  <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+
+  <div class="swipe-zone-left" id="swipeZoneLeft" aria-hidden="true"></div>
+  <div class="swipe-zone-right" id="swipeZoneRight" aria-hidden="true"></div>
+
+  <div class="top-spacer-header" aria-hidden="true"></div>
+
+  <div class="toast" id="toastMsg">Überworfen!</div>
+
+  <div class="mode-ribbon-strip" id="modeRibbonStrip" aria-hidden="true">
+    <div class="mode-ribbon-track" id="modeRibbonTrack"></div>
+  </div>
+
+  <main>
+    <div class="left-column">
+      <section class="score-card" id="scoreCard">
+        <div class="score-card-inner" id="scoreCardInner">
+          <div class="dart-dots-top-row">
+            <div class="dart-dots" id="dartDots">
+              <div class="dart-dot">1</div>
+              <div class="dart-dot">2</div>
+              <div class="dart-dot">3</div>
+            </div>
+          </div>
+          <div class="card-meta-subrow">
+            <span class="card-variant-label" id="cardVariantLabel">Dart</span>
+            <span class="card-meta-pill" id="cardMetaPill">Highscore – Würfe 00 Quote 000%</span>
+          </div>
+          <div class="active-player-banner">
+            <div class="active-player-left">
+              <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
+              <div class="active-player-text-col">
+                <span id="activePlayerLabel">Spieler 1 ist dran</span>
+                <div class="score-details" id="scoreDetails">Treffer: 0/0 &bull; Quote: –</div>
+              </div>
+            </div>
+          </div>
+          <div class="main-score" id="mainScore">301</div>
+          <div id="badgeContainer"></div>
+        </div>
+      </section>
+
+      <div class="bottom-section swipe-zone-below" id="swipeZoneBelow">
+        <div class="quick-action-bar">
+          <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">
+            &#8630;
+          </button>
+          <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">
+            &#9974;
+          </button>
+          <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">
+            +
+          </button>
+        </div>
+
+        <section class="solo-log-panel hidden" id="soloLogPanel">
+          <div class="solo-log-header">
+            <span>// solo_round_log</span>
+            <span id="soloLogCount">Runde 01</span>
+          </div>
+          <div id="soloLogEntries"></div>
+        </section>
+
+        <section class="players-panel" id="playersPanel">
+          <div class="players-header">
+            <span>Als nächstes</span>
+            <span>Rest</span>
+            <span>Würfe</span>
+            <span>Quote</span>
+          </div>
+          <div id="playerList">
+            <div class="player-list-track" id="playerListTrack"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
+
+    <div class="next-player-spotlight" id="nextPlayerSpotlight">
+      <img class="spotlight-avatar" id="spotlightAvatar" src="" alt="" />
+      <div class="spotlight-name" id="spotlightName"></div>
+      <div class="spotlight-sub" id="spotlightSub"></div>
+    </div>
+
+    <section class="keypad-wrapper" id="keypadWrapper">
+      <div class="keypad-grid" id="keypadGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
+    <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
+      <div class="context-menu-list">
+        <button type="button" class="context-menu-item" onclick="selectContextAction(startNewRoundWithCurrentProfiles)">
+          <span>&#128260;</span>
+          <span>Neues Spiel starten</span>
+        </button>
+        <button type="button" class="context-menu-item" id="menuItemClassic" onclick="selectContextAction(() => switchVariantKeepState('classic'))">
+          <span>&#127919;</span>
+          <span>Dart</span>
+        </button>
+        <button type="button" class="context-menu-item" id="menuItemBig20" onclick="selectContextAction(() => switchVariantKeepState('big20'))">
+          <span>&#127919;</span>
+          <span>Big20</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openPlayersModalFromMenu)">
+          <span>&#128101;</span>
+          <span>Spieler</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openHighscoreModalFromMenu)">
+          <span>&#127942;</span>
+          <span>Highscore</span>
+        </button>
+        <button type="button" class="context-menu-item" onclick="selectContextAction(openRulesModalFromMenu)">
+          <span class="rules-dart-red">&#127919;</span>
+          <span>Regeln</span>
+        </button>
+      </div>
+      <button type="button" class="context-menu-close-btn" onclick="closeContextMenu()">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="playersModal" onclick="closePlayersModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2>Spieler &amp; Startpunkte</h2>
+
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Startpunkte wählen:</div>
+      <div class="mode-selector" id="modeSelector">
+        <button class="mode-btn selected" data-score="301" onclick="selectStartScore(301)">301</button>
+        <button class="mode-btn" data-score="501" onclick="selectStartScore(501)">501</button>
+        <button class="mode-btn" data-score="701" onclick="selectStartScore(701)">701</button>
+        <button class="mode-btn" data-score="901" onclick="selectStartScore(901)">901</button>
+      </div>
+
+      <div style="font-size: 0.84rem; margin-bottom: 6px; color: #0f172a;">Spieler &amp; Foto (Reihenfolge):</div>
+      <div class="player-inputs" id="playerInputs"></div>
+      <button class="add-player-btn" onclick="addPlayerInput()">+ Spieler hinzufügen</button>
+
+      <div class="known-players-section hidden" id="knownPlayersSection">
+        <div class="known-players-label">Bekannte Spieler (mit gespeichertem Bild):</div>
+        <div class="known-players-chips" id="knownPlayersChips"></div>
+      </div>
+
+      <button class="start-btn" onclick="applyPlayersAndRestart()">Übernehmen &amp; starten</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="rulesModal" onclick="closeRulesModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 id="rulesTitle">Spielregeln</h2>
+      <ul class="rules-list" id="rulesContent"></ul>
+      <button class="start-btn" onclick="closeRulesModal()">Schließen</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="nextRankModal">
+    <div class="modal-box" style="text-align: center;">
+      <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
+      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.34); border:1px solid rgba(255,255,255,0.65); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
+      <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 0 0 8px; line-height: 1.45;"></p>
+      <div class="choice-row">
+        <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
+        <button class="choice-no" onclick="confirmPlayNextRank(false)">Nein</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop winner-clear-backdrop hidden" id="winnerModal" onclick="closeWinnerModal(event)">
+    <div class="modal-box" style="text-align: center;" onclick="event.stopPropagation()">
+      <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
+      <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
+      <div id="winnerRecordBanner"></div>
+      <div id="winnerSummary" style="font-size: 0.9rem; color: #0f172a; margin-bottom: 14px; line-height: 1.55;"></div>
+      <div class="choice-row" style="margin-top: 0;">
+        <button class="start-btn" onclick="startNewRoundWithCurrentProfiles()">Neues Spiel</button>
+        <button class="choice-no" onclick="closeWinnerModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="highscoreModal" onclick="closeHighscoreModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 id="highscoreModalTitle">&#127942; Highscore Top 10</h2>
+      <div id="highscoreContent"></div>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
+        <button class="start-btn" style="flex: 2;" onclick="closeHighscoreModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
+    const TOP10_LIMIT = 10;
+    let pendingAvatarRow = null;
+    let activeAutocompleteRow = null;
+
+    function pad2(val) {
+      return String(Math.max(0, Math.floor(Number(val) || 0))).padStart(2, '0');
+    }
+
+    function pad3(val) {
+      return String(Math.max(0, Math.floor(Number(val) || 0))).padStart(3, '0');
+    }
+
+    function formatSoloThrowToken(rawLabel) {
+      const str = String(rawLabel ?? '');
+      if (str === 'Bust') return 'Bust';
+      if (str === 'Bull') return 'Bull';
+      if (str === 'Bulls Eye') return 'BE0';
+      const m = str.match(/^([A-Za-z]+)?-?(\d+)$/);
+      if (m) {
+        const prefix = m[1] || '';
+        const numFormatted = pad2(Number(m[2]));
+        return `${prefix}${numFormatted}`;
+      }
+      return str.padStart(2, '0');
+    }
+
+    function tryLockPortrait() {
+      // Querformat soll voll spielbar bleiben
+    }
+
+    function toggleFullscreenMode() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    let baseBeta = null;
+    let baseGamma = null;
+    let parallaxActive = false;
+
+    function applyParallaxValues(normX, normY) {
+      const maxShift = 18;
+      const bgX = (-normX * maxShift).toFixed(2);
+      const bgY = (-normY * maxShift).toFixed(2);
+      const tiltRy = (normX * 7).toFixed(2);
+      const tiltRx = (-normY * 7).toFixed(2);
+      const shadowDx = (-normX * 14).toFixed(2);
+      const shadowDy = (16 - normY * 10).toFixed(2);
+
+      const root = document.documentElement.style;
+      root.setProperty('--parallax-x', `${bgX}px`);
+      root.setProperty('--parallax-y', `${bgY}px`);
+      root.setProperty('--tilt-rx', `${tiltRx}deg`);
+      root.setProperty('--tilt-ry', `${tiltRy}deg`);
+      root.setProperty('--shadow-dx', `${shadowDx}px`);
+      root.setProperty('--shadow-dy', `${shadowDy}px`);
+    }
+
+    function handleDeviceOrientation(event) {
+      if (event.gamma === null || event.beta === null) return;
+      if (baseGamma === null) {
+        baseGamma = event.gamma;
+        baseBeta = event.beta;
+      }
+
+      const dGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
+      const dBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
+
+      baseGamma += (event.gamma - baseGamma) * 0.015;
+      baseBeta += (event.beta - baseBeta) * 0.015;
+
+      applyParallaxValues(dGamma / 25, dBeta / 25);
+    }
+
+    function initParallaxSensors() {
+      if (parallaxActive) return;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then((state) => {
+            if (state === 'granted') {
+              window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+              parallaxActive = true;
+            }
+          })
+          .catch(() => {});
+      } else if ('DeviceOrientationEvent' in window) {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+        parallaxActive = true;
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (parallaxActive && baseGamma !== null) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      applyParallaxValues(nx * 0.65, ny * 0.65);
+    }, { passive: true });
+
+    function pulseKeyFeedback(btnEl, { isRedKey = false } = {}) {
+      if (!btnEl) return;
+      btnEl.classList.remove('key-pressed-feedback', 'red-key-jitter');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('key-pressed-feedback');
+      if (isRedKey) {
+        btnEl.classList.add('red-key-jitter');
+      }
+
+      setTimeout(() => {
+        btnEl.classList.remove('key-pressed-feedback');
+      }, 180);
+
+      if (isRedKey) {
+        setTimeout(() => {
+          btnEl.classList.remove('red-key-jitter');
+        }, 260);
+      }
+    }
+
+    const QUALITY_BASELINE_POINTS = 20;
+    let selectedVariant = 'classic';
+    let selectedMode = 301;
+    let activeMultiplier = null;
+    let players = [];
+    let soloCompletedRoundLogs = [];
+    let latestLoggedRoundNumber = null;
+    let cursorJumpTarget = 'end';
+    let cursorJumpTimer = null;
+    let activePoolIndices = [];
+    let currentRankToAssign = 1;
+    let currentPlayerIndex = 0;
+    let roundNumber = 1;
+    let turnDarts = [];
+    let turnStartScore = 301;
+    let announcedFinishScoreInTurn = null;
+    let historyStack = [];
+    let isSwitchingTurn = false;
+    let isAnnouncingNextPlayer = false;
+    let isSlidingSpotlightOut = false;
+    let revealAvatarDuringExit = false;
+    let spotlightExitTimer = null;
+    let avatarRevealTimer = null;
+    let isShutterTransitioning = false;
+    let shutterTimer = null;
+    let isClosingContextMenu = false;
+    let contextMenuCloseTimer = null;
+
+    let redemptionState = null;
+    let pendingNextRankDecision = null;
+    let audioCtx = null;
+    let speechSequenceId = 0;
+
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeCurrentDx = 0;
+    let isDraggingVariantRibbon = false;
+
+    function getVariantLabel(variant) {
+      return variant === 'classic' ? 'Dart' : 'Big20';
+    }
+
+    function getOtherVariant(variant) {
+      return variant === 'classic' ? 'big20' : 'classic';
+    }
+
+    function switchVariantKeepState(targetVariant) {
+      selectedVariant = targetVariant;
+      activeMultiplier = null;
+      renderAll();
+      showToast(`Modus: ${getVariantLabel(targetVariant)}`);
+    }
+
+    function buildKeypadGridHtmlForVariant(variant) {
+      const active = players[currentPlayerIndex];
+      const activeScore = active ? active.score : selectedMode;
+
+      if (variant === 'classic') {
+        const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+        const isDoubleSelected = activeMultiplier === 'double';
+        const isTripleSelected = activeMultiplier === 'triple';
+        const anyMultSelected = activeMultiplier !== null;
+        const doubleAlwaysBust = activeScore < 2;
+        const tripleAlwaysBust = activeScore < 3;
+        const bullBustRisk = !anyMultSelected && activeScore < 25;
+        const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
+
+        let html = `<div class="keypad-grid classic-5x5">`;
+        for (let num = 1; num <= 20; num++) {
+          const wouldBust = (num * multFactor) > activeScore;
+          const label = activeMultiplier === 'double'
+            ? `D${num}`
+            : activeMultiplier === 'triple'
+              ? `T${num}`
+              : `${num}`;
+          html += `<button type="button" class="dart-btn ${wouldBust ? 'bust-risk-btn' : ''}">${escapeHtml(label)}</button>`;
+        }
+        html += `<button type="button" class="dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span></button>`;
+        html += `<button type="button" class="dart-btn miss-btn ${anyMultSelected ? 'locked-by-score' : ''}"><span>0</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${isTripleSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span></button>`;
+        html += `<button type="button" class="dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span></button>`;
+        html += `</div>`;
+        return html;
+      }
+
+      if (activeScore <= 19 && activeScore > 0) {
+        const combos = getCheckoutCombinationsUnder20(activeScore);
+        let html = `<div class="keypad-grid checkout-mode">`;
+        combos.forEach((c) => {
+          html += `<button type="button" class="dart-btn checkout-btn">${formatButtonLabelHtml(c.label)}</button>`;
+        });
+        html += `<button type="button" class="dart-btn miss-btn">${formatButtonLabelHtml('0')}</button>`;
+        html += `</div>`;
+        return html;
+      }
+
+      const standardButtons = [
+        { label: 'Triple-20', isHit: true, locked: activeScore <= 59 },
+        { label: 'Bulls Eye', isHit: true, locked: activeScore <= 49 },
+        { label: 'Doppel-20', isHit: true, locked: activeScore <= 39 },
+        { label: 'Bull', isHit: true, locked: activeScore <= 24 },
+        { label: 'Single-20', isHit: true, locked: false },
+        { label: '0', isHit: false, locked: false }
+      ];
+
+      let html = `<div class="keypad-grid">`;
+      standardButtons.forEach((item) => {
+        html += `<button type="button" class="dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}">${formatButtonLabelHtml(item.label)}</button>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function renderRibbonAtPixelOffset(dx) {
+      const strip = document.getElementById('modeRibbonStrip');
+      const track = document.getElementById('modeRibbonTrack');
+      const wrapper = document.getElementById('keypadWrapper');
+      if (!strip || !track) return;
+
+      const stripWidth = Math.max(180, strip.clientWidth || window.innerWidth || 286);
+      const other = getOtherVariant(selectedVariant);
+
+      const slideHtml = (v) => `
+        <div class="mode-ribbon-slide">
+          <div class="mode-ribbon-keypad-frame">
+            ${buildKeypadGridHtmlForVariant(v)}
+          </div>
+        </div>
+      `;
+
+      track.innerHTML = slideHtml(other) + slideHtml(selectedVariant) + slideHtml(other);
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(${(-stripWidth + dx).toFixed(1)}px, 0, 0)`;
+
+      strip.classList.add('visible');
+      if (wrapper) {
+        wrapper.classList.add('ribbon-dragging');
+      }
+    }
+
+    function settleVariantRibbon(dx) {
+      const strip = document.getElementById('modeRibbonStrip');
+      const track = document.getElementById('modeRibbonTrack');
+      const wrapper = document.getElementById('keypadWrapper');
+      if (!strip || !track) return;
+
+      const stripWidth = Math.max(180, strip.clientWidth || window.innerWidth || 286);
+      const threshold = Math.min(84, stripWidth * 0.28);
+      const shouldSwitch = Math.abs(dx) >= threshold;
+      const targetDx = shouldSwitch ? (dx < 0 ? -stripWidth : stripWidth) : 0;
+
+      track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      track.style.transform = `translate3d(${(-stripWidth + targetDx).toFixed(1)}px, 0, 0)`;
+
+      setTimeout(() => {
+        if (shouldSwitch) {
+          selectedVariant = getOtherVariant(selectedVariant);
+          activeMultiplier = null;
+        }
+        strip.classList.remove('visible');
+        track.style.transition = 'none';
+        track.style.transform = `translate3d(${(-stripWidth).toFixed(1)}px, 0, 0)`;
+        if (wrapper) {
+          wrapper.classList.remove('ribbon-dragging');
+        }
+        renderAll();
+        if (shouldSwitch) {
+          showToast(`Modus: ${getVariantLabel(selectedVariant)}`);
+        }
+      }, 220);
+    }
+
+    function bindVariantSwipeZone(zoneEl) {
+      if (!zoneEl) return;
+
+      zoneEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isDraggingVariantRibbon) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeCurrentDx = 0;
+      }, { passive: true });
+
+      zoneEl.addEventListener('touchmove', (e) => {
+        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn) return;
+        const dx = e.touches[0].clientX - swipeStartX;
+        const dy = e.touches[0].clientY - swipeStartY;
+
+        if (!isDraggingVariantRibbon && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          isDraggingVariantRibbon = true;
+        }
+
+        if (isDraggingVariantRibbon) {
+          if (e.cancelable) e.preventDefault();
+          swipeCurrentDx = dx;
+          renderRibbonAtPixelOffset(dx);
+        }
+      }, { passive: false });
+
+      zoneEl.addEventListener('touchend', () => {
+        if (!isDraggingVariantRibbon) return;
+        const finalDx = swipeCurrentDx;
+        isDraggingVariantRibbon = false;
+        swipeCurrentDx = 0;
+        settleVariantRibbon(finalDx);
+      }, { passive: true });
+
+      zoneEl.addEventListener('touchcancel', () => {
+        if (!isDraggingVariantRibbon) return;
+        isDraggingVariantRibbon = false;
+        swipeCurrentDx = 0;
+        settleVariantRibbon(0);
+      }, { passive: true });
+    }
+
+    function triggerSoloCursorJump(target = 'throw') {
+      if (!isSoloGame()) return;
+      cursorJumpTarget = target;
+      if (cursorJumpTimer) {
+        clearTimeout(cursorJumpTimer);
+      }
+      cursorJumpTimer = setTimeout(() => {
+        cursorJumpTimer = null;
+        cursorJumpTarget = 'end';
+        renderAll();
+      }, 520);
+    }
+
+    function isSoloGame() {
+      return players.length === 1;
+    }
+
+    function getHighscoreBadgeForRound(player, roundQuality) {
+      if (!player) return '';
+      const hsList = getHighscores(selectedVariant);
+      const topEntry = hsList.length > 0 ? hsList[0] : null;
+      const ownEntry = hsList.find(
+        (item) => item.name.trim().toLowerCase() === player.name.trim().toLowerCase()
+      );
+      const refEntry = topEntry || ownEntry;
+      if (!refEntry) return '';
+
+      const matchesRecord =
+        (topEntry &&
+          topEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
+          Math.abs(topEntry.quality - roundQuality) <= 5) ||
+        (ownEntry &&
+          ownEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
+          Math.abs(ownEntry.quality - roundQuality) <= 5);
+
+      if (!matchesRecord) return '';
+      return ` [HS R${pad2(roundNumber)} ${pad3(roundQuality)}% ${refEntry.name}]`;
+    }
+
+    function buildSoloCompletedRoundEntry(completedRoundNum, player) {
+      let totalPts = 0;
+      let totalDartsInTurn = 0;
+      const throwTokens = [];
+
+      turnDarts.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        totalPts += Number(d.points) || 0;
+        totalDartsInTurn += used;
+
+        if (d.label === 'Bust') {
+          throwTokens.push('Bust');
+        } else if (used > 1) {
+          for (let i = 0; i < used; i++) {
+            throwTokens.push(formatSoloThrowToken(d.label));
+          }
+        } else {
+          throwTokens.push(formatSoloThrowToken(d.label));
+        }
+      });
+
+      const avgPtsPerDart = totalDartsInTurn > 0 ? totalPts / totalDartsInTurn : 0;
+      const roundQuality = Math.round(getDartRelativeQuality(avgPtsPerDart));
+      const throwsFormatted = throwTokens.length > 0 ? throwTokens.join(' - ') : '00 - 00 - 00';
+      const cumulativeDarts = player ? player.totalDarts : totalDartsInTurn;
+      const hsTag = getHighscoreBadgeForRound(player, roundQuality);
+
+      return {
+        round: completedRoundNum,
+        baseText: `Runde ${pad2(completedRoundNum)} | ${pad2(cumulativeDarts)} Würfe | Quote ${pad3(roundQuality)}% | ${throwsFormatted}`,
+        hsTag
+      };
+    }
+
+    function finalizeSoloCompletedRoundIfApplicable(completedRoundNum, player) {
+      if (!isSoloGame() || turnDarts.length === 0) return;
+      if (soloCompletedRoundLogs.some((item) => item.round === completedRoundNum)) return;
+
+      const entry = buildSoloCompletedRoundEntry(completedRoundNum, player);
+      soloCompletedRoundLogs.push(entry);
+      latestLoggedRoundNumber = completedRoundNum;
+    }
+
+    function buildSoloLiveDraftHtml(currentRoundNum, player) {
+      const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      let ptsInTurn = 0;
+      const tokens = [];
+
+      turnDarts.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        ptsInTurn += Number(d.points) || 0;
+        if (d.label === 'Bust') {
+          tokens.push('Bust');
+        } else if (used > 1) {
+          for (let i = 0; i < used; i++) tokens.push(formatSoloThrowToken(d.label));
+        } else {
+          tokens.push(formatSoloThrowToken(d.label));
+        }
+      });
+
+      const liveQuality = dartsAlreadyThrown > 0
+        ? Math.round(getDartRelativeQuality(ptsInTurn / dartsAlreadyThrown))
+        : 0;
+      const throwsPart = tokens.length > 0 ? tokens.join(' - ') : '00';
+      const cumulativeDarts = player ? player.totalDarts : dartsAlreadyThrown;
+      const hsTag = dartsAlreadyThrown > 0
+        ? getHighscoreBadgeForRound(player, liveQuality)
+        : '';
+
+      const cursorHtml = `<span class="solo-code-cursor">▌</span>`;
+      const quoteStr = `Quote ${pad3(liveQuality)}%`;
+      const quoteWithCursor = cursorJumpTarget === 'quote' ? `${quoteStr}${cursorHtml}` : quoteStr;
+      const throwsWithCursor = cursorJumpTarget === 'throw' ? `${throwsPart}${cursorHtml}` : throwsPart;
+      const endCursor = cursorJumpTarget === 'end' ? cursorHtml : '';
+      const hsHtml = hsTag ? ` <span class="solo-hs-tag">${escapeHtml(hsTag)}</span>` : '';
+
+      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${escapeHtml(pad2(cumulativeDarts))} Würfe | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}${endCursor}`;
+    }
+
+    function getRemainingDartsInCurrentTurn() {
+      const dartsUsedInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      let dartsLeft = Math.max(1, 3 - dartsUsedInTurn);
+      if (redemptionState && players[currentPlayerIndex]) {
+        const needed = redemptionState.targetDartsCount - players[currentPlayerIndex].totalDarts;
+        dartsLeft = Math.max(1, Math.min(dartsLeft, needed));
+      }
+      return dartsLeft;
+    }
+
+    function clearSpotlightTimers() {
+      if (spotlightExitTimer) {
+        clearTimeout(spotlightExitTimer);
+        spotlightExitTimer = null;
+      }
+      if (avatarRevealTimer) {
+        clearTimeout(avatarRevealTimer);
+        avatarRevealTimer = null;
+      }
+    }
+
+    function animateTurnShutter(mutatorFn, afterRenderFn) {
+      if (shutterTimer) {
+        clearTimeout(shutterTimer);
+        shutterTimer = null;
+      }
+
+      isShutterTransitioning = true;
+      const cardInner = document.getElementById('scoreCardInner');
+      const listTrack = document.getElementById('playerListTrack');
+
+      if (cardInner) cardInner.classList.add('shutter-out-up');
+      if (listTrack) listTrack.classList.add('shutter-out-up');
+
+      shutterTimer = setTimeout(() => {
+        shutterTimer = null;
+        mutatorFn();
+        isShutterTransitioning = false;
+        renderAll({ skipShutterReset: true });
+
+        const freshCardInner = document.getElementById('scoreCardInner');
+        const freshListTrack = document.getElementById('playerListTrack');
+        if (freshCardInner) freshCardInner.classList.add('shutter-enter-from-bottom');
+        if (freshListTrack) freshListTrack.classList.add('shutter-enter-from-bottom');
+
+        requestAnimationFrame(() => {
+          if (freshCardInner) {
+            void freshCardInner.offsetHeight;
+            freshCardInner.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
+          }
+          if (freshListTrack) {
+            void freshListTrack.offsetHeight;
+            freshListTrack.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
+          }
+          if (afterRenderFn) afterRenderFn();
+        });
+      }, 340);
+    }
+
+    function openContextMenu() {
+      if (contextMenuCloseTimer) {
+        clearTimeout(contextMenuCloseTimer);
+        contextMenuCloseTimer = null;
+      }
+      isClosingContextMenu = false;
+      const modal = document.getElementById('contextMenuModal');
+      const box = document.getElementById('contextMenuBox');
+
+      document.getElementById('menuItemClassic').classList.toggle('hidden', selectedVariant === 'classic');
+      document.getElementById('menuItemBig20').classList.toggle('hidden', selectedVariant === 'big20');
+
+      modal.classList.remove('hidden', 'closing');
+      box.classList.remove('fly-down-out');
+      void box.offsetWidth;
+    }
+
+    function hideContextMenuAfterFlight(afterCloseCallback = null) {
+      if (isClosingContextMenu) return;
+      isClosingContextMenu = true;
+      const modal = document.getElementById('contextMenuModal');
+      const box = document.getElementById('contextMenuBox');
+
+      if (box) box.classList.add('fly-down-out');
+      if (modal) modal.classList.add('closing');
+
+      contextMenuCloseTimer = setTimeout(() => {
+        contextMenuCloseTimer = null;
+        isClosingContextMenu = false;
+        if (modal) modal.classList.add('hidden');
+        if (box) box.classList.remove('fly-down-out');
+        if (afterCloseCallback) afterCloseCallback();
+      }, 260);
+    }
+
+    function closeContextMenu(event) {
+      if (event && event.target && event.target.id !== 'contextMenuModal') return;
+      hideContextMenuAfterFlight();
+    }
+
+    function selectContextAction(actionFn) {
+      hideContextMenuAfterFlight(() => {
+        if (actionFn) actionFn();
+      });
+    }
+
+    function openPlayersModalFromMenu() {
+      initSetupInputs();
+      document.getElementById('playersModal').classList.remove('hidden');
+    }
+
+    function closePlayersModal(event) {
+      if (event && event.target && event.target.id !== 'playersModal') return;
+      document.getElementById('playersModal').classList.add('hidden');
+    }
+
+    function applyPlayersAndRestart() {
+      const profiles = collectProfilesFromInputs();
+      if (profiles.length === 0) return;
+      savePlayerProfilesToStorage(profiles);
+      document.getElementById('playersModal').classList.add('hidden');
+      initGameSession(profiles, { playSound: true });
+    }
+
+    function openHighscoreModalFromMenu() {
+      openHighscoreModal();
+    }
+
+    function openRulesModalFromMenu() {
+      openRulesModal();
+    }
+
+    const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
+    function getDartboardMarkerPosition(dart, slotIndex) {
+      const spreadAngle = (slotIndex - 1) * 0.36;
+      const spreadRadius = (slotIndex - 1) * 4;
+
+      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') {
+        const missAngles = [2.4, 2.8, 3.1];
+        const ang = missAngles[slotIndex % missAngles.length];
+        return {
+          x: 50 + Math.cos(ang) * 54,
+          y: 50 + Math.sin(ang) * 54,
+          label: '0',
+          isMiss: true
+        };
+      }
+
+      if (dart.label === 'Bulls Eye') {
+        return {
+          x: 50 + Math.cos(spreadAngle) * (2 + spreadRadius * 0.3),
+          y: 50 + Math.sin(spreadAngle) * (2 + spreadRadius * 0.3),
+          label: 'BE',
+          isMiss: false
+        };
+      }
+
+      if (dart.label === 'Bull') {
+        return {
+          x: 50 + Math.cos(spreadAngle) * (10 + spreadRadius * 0.5),
+          y: 50 + Math.sin(spreadAngle) * (10 + spreadRadius * 0.5),
+          label: 'Bull',
+          isMiss: false
+        };
+      }
+
+      let sectorNum = 20;
+      let ringFactor = 0.56;
+
+      const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
+      const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
+      const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
+      const plainNum = Number(dart.label);
+
+      if (tMatch) {
+        sectorNum = Number(tMatch[1]);
+        ringFactor = 0.44;
+      } else if (dMatch) {
+        sectorNum = Number(dMatch[1]);
+        ringFactor = 0.80;
+      } else if (sMatch) {
+        sectorNum = Number(sMatch[1]);
+        ringFactor = 0.62;
+      } else if (plainNum >= 1 && plainNum <= 20) {
+        sectorNum = plainNum;
+        ringFactor = 0.62;
+      }
+
+      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
+      const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
+      const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + spreadAngle * 0.25;
+      const radiusPercent = ringFactor * 42 + spreadRadius * 0.4;
+
+      return {
+        x: 50 + Math.cos(angle) * radiusPercent,
+        y: 50 + Math.sin(angle) * radiusPercent,
+        label: dart.label,
+        isMiss: false
+      };
+    }
+
+    function renderBoardMarkers(overlayEl) {
+      const expanded = [];
+      turnDarts.forEach((d) => {
+        for (let i = 0; i < d.dartsUsed; i++) {
+          expanded.push(d);
+        }
+      });
+
+      const showMarkers = isSwitchingTurn && !isAnnouncingNextPlayer && expanded.length > 0;
+      overlayEl.classList.toggle('visible', showMarkers);
+
+      if (!showMarkers) {
+        overlayEl.innerHTML = '';
+        return;
+      }
+
+      overlayEl.innerHTML = expanded.slice(0, 3).map((d, idx) => {
+        const pos = getDartboardMarkerPosition(d, idx);
+        return `
+          <div class="dart-board-pin ${pos.isMiss ? 'miss-pin' : ''}" style="left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%;">
+            <span class="dart-board-pin-arrow">&#127919;</span>
+            <span class="dart-board-pin-tag">${escapeHtml(pos.label)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNextPlayerSpotlight(player, isRedemption) {
+      const spotlightEl = document.getElementById('nextPlayerSpotlight');
+      const avatarEl = document.getElementById('spotlightAvatar');
+      const nameEl = document.getElementById('spotlightName');
+      const subEl = document.getElementById('spotlightSub');
+
+      const showSpotlight = isSwitchingTurn && isAnnouncingNextPlayer && !!player;
+      spotlightEl.classList.toggle('visible', showSpotlight && !isSlidingSpotlightOut);
+      spotlightEl.classList.toggle('slide-out-up', showSpotlight && isSlidingSpotlightOut);
+
+      if (!showSpotlight) {
+        spotlightEl.classList.remove('slide-in-ready', 'slide-out-up');
+        nameEl.textContent = '';
+        subEl.textContent = '';
+        return;
+      }
+
+      avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
+      nameEl.textContent = isSoloGame() ? `Runde ${pad2(roundNumber)}` : player.name;
+      const q = getPlayerQualityPercent(player) ?? 0;
+      subEl.textContent = isRedemption
+        ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%`
+        : `Deine Wurfquote auf 20 = ${q}%`;
+
+      if (!isSlidingSpotlightOut) {
+        spotlightEl.classList.add('slide-in-ready');
+        requestAnimationFrame(() => {
+          void spotlightEl.offsetHeight;
+          spotlightEl.classList.remove('slide-in-ready');
+        });
+      }
+    }
+
+    function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
+      clearSpotlightTimers();
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
+      isAnnouncingNextPlayer = true;
+      renderAll({ skipShutterReset: true });
+
+      const baseTurnText = formatTurnAnnouncement(player, isRedemption);
+      const fullText = prefixText ? `${prefixText} ${baseTurnText}` : baseTurnText;
+
+      speakGerman(fullText, () => {
+        isSlidingSpotlightOut = true;
+        renderAll({ skipShutterReset: true });
+
+        avatarRevealTimer = setTimeout(() => {
+          avatarRevealTimer = null;
+          revealAvatarDuringExit = true;
+          renderAll({ skipShutterReset: true });
+        }, 120);
+
+        spotlightExitTimer = setTimeout(() => {
+          spotlightExitTimer = null;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          isAnnouncingNextPlayer = false;
+          isSwitchingTurn = false;
+          renderAll();
+        }, 260);
+      });
+    }
+
+    function getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft) {
+      if (score <= 0) return [];
+      const darts = Math.max(1, dartsLeft);
+      const threshold = darts * 60;
+      if (score > threshold) return [];
+
+      if (variant === 'classic' && darts >= 2) {
+        if (score === 120) {
+          return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
+        }
+        if (score === 110) {
+          return [{ spoken: 'Triple 20 und Bulls Eye', isPlainSingle: false }];
+        }
+        if (score === 100) {
+          return [
+            { spoken: 'zwei Mal Bulls Eye', isPlainSingle: false },
+            { spoken: 'Triple 20 und Doppel 20', isPlainSingle: false }
+          ];
+        }
+      }
+
+      const options = [];
+      if (variant === 'classic') {
+        for (let n = 20; n >= 1; n--) {
+          if (n * 3 === score) {
+            options.push({ spoken: `Triple ${n}`, isPlainSingle: false });
+          }
+        }
+        if (score === 50) {
+          options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
+        }
+        for (let n = 20; n >= 1; n--) {
+          if (n * 2 === score) {
+            options.push({ spoken: `Doppel ${n}`, isPlainSingle: false });
+          }
+        }
+        if (score === 25) {
+          options.push({ spoken: 'Bull', isPlainSingle: false });
+        }
+        if (score >= 1 && score <= 20) {
+          options.push({ spoken: `${score}`, isPlainSingle: true });
+        }
+      } else {
+        if (darts >= 2 && score === 120) {
+          return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
+        }
+        if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
+        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
+        if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
+        if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
+        if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });
+
+        if (score < 20) {
+          const hasDouble = score % 2 === 0 && score / 2 <= 10;
+          const hasTriple = score % 3 === 0 && score / 3 <= 6;
+          if (hasDouble) {
+            options.push({ spoken: `Doppel ${score / 2}`, isPlainSingle: false });
+          }
+          if (hasTriple) {
+            options.push({ spoken: `Triple ${score / 3}`, isPlainSingle: false });
+          }
+          options.push({ spoken: `${score}`, isPlainSingle: !hasDouble && !hasTriple });
+        }
+      }
+
+      return options;
+    }
+
+    function getSmartFinishTipSentence(score, variant, markAsAnnounced = false) {
+      const dartsLeft = getRemainingDartsInCurrentTurn();
+      const threshold = dartsLeft * 60;
+      if (score <= 0 || score > threshold) return null;
+      if (announcedFinishScoreInTurn === score) return null;
+
+      const options = getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft);
+
+      if (options.length !== 1 && options.length !== 2) return null;
+      if (options.length === 1 && options[0].isPlainSingle) return null;
+
+      if (markAsAnnounced) {
+        announcedFinishScoreInTurn = score;
+      }
+
+      if (options.length === 1) {
+        return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken}?`;
+      }
+      return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken} oder ${options[1].spoken}?`;
+    }
+
+    function openRulesModal() {
+      const titleEl = document.getElementById('rulesTitle');
+      const contentEl = document.getElementById('rulesContent');
+
+      if (selectedVariant === 'classic') {
+        titleEl.textContent = 'Regeln – Dart';
+        contentEl.innerHTML = `
+          <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong> (einfaches Checkout).</li>
+          <li><strong>Felder 1–20 &amp; Sonderfelder:</strong> Zahlen 1–20 sowie Doppel, Triple, Bull (25) und Bulls Eye (50) zählen.</li>
+          <li><strong>Doppel / Triple Sperre:</strong> Nach Klick auf Doppel oder Triple wird eine Zahl erwartet; erneutes Klicken löst die Sperre.</li>
+          <li><strong>Restwert unter 20:</strong> Überwurf-Felder sind rot markiert; Überwürfe bleiben klickbar und lösen sofort Bust aus.</li>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Bei Überwurf geht der Score auf den Stand vor dem überworfenen Wurf zurück und die Aufnahme endet; ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+        `;
+      } else {
+        titleEl.textContent = 'Regeln – Big20';
+        contentEl.innerHTML = `
+          <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong>.</li>
+          <li><strong>Zählende Treffer:</strong> Es zählen nur 20er-Treffer (Single-20, Doppel-20, Triple-20) sowie Bull (25) und Bulls Eye (50). Alles andere zählt 0.</li>
+          <li><strong>Bereich ab 59 &amp; unter 20:</strong> Ab 59 werden hohe Treffer stufenweise ausgegraut; unter 20 erscheinen passende Finish-Schaltflächen.</li>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0; nachfolgende Spieler in der Runde können bei weniger Würfen nachziehen.</li>
+          <li><strong>Quote &amp; Plätze:</strong> 20 Punkte = 100 % (Triple-20 = 300 %); ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
+        `;
+      }
+
+      document.getElementById('rulesModal').classList.remove('hidden');
+    }
+
+    function closeRulesModal(event) {
+      if (event && event.target && event.target.id !== 'rulesModal') return;
+      document.getElementById('rulesModal').classList.add('hidden');
+    }
+
+    function formatButtonLabelHtml(label) {
+      if (label === '0') {
+        return `<span>0</span>`;
+      }
+      if (label === 'Bull') {
+        return `<span class="btn-single-big">Bull</span>`;
+      }
+      if (label === 'Bulls Eye') {
+        return `<span class="btn-two-line"><span class="btn-line-top">Bulls</span><span class="btn-line-bottom stretch-word">Eye</span></span>`;
+      }
+      const match = label.match(/^(Triple|Doppel|Single)-(\d+)$/);
+      if (match) {
+        const word = match[1];
+        const num = match[2];
+        const scaleClass = num.length === 1 ? 'stretch-num' : 'stretch-word';
+        return `<span class="btn-two-line"><span class="btn-line-top">${word}</span><span class="btn-line-bottom ${scaleClass}">${num}</span></span>`;
+      }
+      return `<span>${escapeHtml(label)}</span>`;
+    }
+
+    function formatTurnAnnouncement(player, isRedemption) {
+      const parts = [];
+      if (isSoloGame()) {
+        if (roundNumber > 1) {
+          parts.push(`Runde ${roundNumber}.`);
+        }
+      } else if (players.length > 1) {
+        parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
+      }
+      const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+      if (finishSentence) {
+        parts.push(finishSentence);
+      } else if (!isSoloGame()) {
+        const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
+        if (!isFreshStartInFirstRound) {
+          parts.push(`Der Restwert beträgt ${player.score}.`);
+        }
+      }
+      return parts.join(' ').trim();
+    }
+
+    function getDartRelativeQuality(points) {
+      const val = Math.max(0, Number(points) || 0);
+      return (val / QUALITY_BASELINE_POINTS) * 100;
+    }
+
+    function getPlayerQualityPercent(player) {
+      if (!player || player.totalDarts <= 0) return null;
+      const sumQuality = typeof player.qualitySum === 'number'
+        ? player.qualitySum
+        : (player.totalHits || 0) * 100;
+      return Math.round(sumQuality / player.totalDarts);
+    }
+
+    function addDartsToPlayerStats(player, pointsPerDart, dartsCount) {
+      const dartRelQuality = getDartRelativeQuality(pointsPerDart);
+      player.totalDarts += dartsCount;
+      player.qualitySum = (player.qualitySum || 0) + dartRelQuality * dartsCount;
+      if (pointsPerDart > 0) {
+        player.totalHits += dartsCount;
+      }
+    }
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSynthVoice(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.2) {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    function playMathematicalSound({ points = 0, isCheckout = false, isBustOrZero = false, isGameStart = false }) {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        if (isGameStart) {
+          playSynthVoice(ctx, 261.63, 0.00, 0.16, 'triangle', 0.18);
+          playSynthVoice(ctx, 392.00, 0.09, 0.18, 'triangle', 0.19);
+          playSynthVoice(ctx, 523.25, 0.18, 0.34, 'sine', 0.22);
+          return;
+        }
+
+        if (isBustOrZero || points <= 0) {
+          playSynthVoice(ctx, 130.81, 0.00, 0.24, 'sawtooth', 0.13);
+          playSynthVoice(ctx, 92.50, 0.08, 0.32, 'triangle', 0.17);
+          return;
+        }
+
+        if (isCheckout) {
+          const finishChord = [523.25, 659.25, 783.99, 1046.50];
+          finishChord.forEach((f, idx) => {
+            playSynthVoice(ctx, f, idx * 0.07, 0.42 - idx * 0.04, 'sine', 0.18);
+          });
+          return;
+        }
+
+        const q = Math.max(0.01, Math.min(1, points / 60));
+        const rootFreq = 220 * Math.pow(3, q);
+
+        if (q >= 0.75) {
+          playSynthVoice(ctx, rootFreq, 0.00, 0.32, 'sine', 0.20);
+          playSynthVoice(ctx, rootFreq * 1.25, 0.03, 0.30, 'triangle', 0.15);
+          playSynthVoice(ctx, rootFreq * 1.5, 0.06, 0.36, 'sine', 0.16);
+        } else if (q >= 0.40) {
+          playSynthVoice(ctx, rootFreq, 0.00, 0.28, 'triangle', 0.19);
+          playSynthVoice(ctx, rootFreq * 1.5, 0.05, 0.26, 'sine', 0.14);
+        } else {
+          playSynthVoice(ctx, rootFreq, 0.00, 0.24, 'triangle', 0.21);
+        }
+      } catch (e) {}
+    }
+
+    function playNewHighscoreSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
+        notes.forEach((freq, i) => {
+          playSynthVoice(ctx, freq, i * 0.085, 0.45, 'triangle', 0.18);
+          playSynthVoice(ctx, freq * 2, i * 0.085, 0.35, 'sine', 0.07);
+        });
+      } catch (e) {}
+    }
+
+    function triggerHaptic(hapticType) {
+      if (!navigator.vibrate) return;
+      switch (hapticType) {
+        case 'single20':
+          navigator.vibrate([65]);
+          break;
+        case 'double20':
+        case 'bull':
+          navigator.vibrate([65, 55, 65]);
+          break;
+        case 'triple20':
+        case 'bullseye':
+          navigator.vibrate([65, 55, 65, 55, 65]);
+          break;
+        case 'miss':
+        case 'bust':
+          navigator.vibrate([280]);
+          break;
+        default:
+          navigator.vibrate([60]);
+          break;
+      }
+    }
+
+    function feedbackForThrow(type, mathParams = {}) {
+      triggerHaptic(type);
+      playMathematicalSound(mathParams);
+    }
+
+    function cancelSpeechQueue() {
+      speechSequenceId++;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+    }
+
+    function speakGerman(text, onDone) {
+      if (!text || !text.trim()) {
+        if (onDone) onDone();
+        return;
+      }
+
+      const currentSeq = ++speechSequenceId;
+
+      if (!('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'de-DE';
+        utterance.rate = 1.2;
+
+        const voices = window.speechSynthesis.getVoices();
+        const deVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('de'));
+        if (deVoice) {
+          utterance.voice = deVoice;
+        }
+
+        let finished = false;
+        const finishOnce = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          if (currentSeq !== speechSequenceId) return;
+          if (onDone) onDone();
+        };
+
+        const fallbackTimer = setTimeout(finishOnce, 5200);
+        utterance.onend = finishOnce;
+        utterance.onerror = finishOnce;
+
+        setTimeout(() => {
+          if (currentSeq !== speechSequenceId) return;
+          window.speechSynthesis.speak(utterance);
+        }, 30);
+      } catch (e) {
+        if (currentSeq === speechSequenceId && onDone) onDone();
+      }
+    }
+
+    function getHighscoreStorageKey(variant = selectedVariant) {
+      return variant === 'classic' ? 'big20_top10_classic' : 'big20_top10_big20';
+    }
+
+    function isBetterScore(candidate, existing) {
+      if (!existing) return true;
+      if (candidate.quality !== existing.quality) return candidate.quality > existing.quality;
+      if (candidate.darts !== existing.darts) return candidate.darts < existing.darts;
+      return candidate.mode > existing.mode;
+    }
+
+    function getHighscores(variant = selectedVariant) {
+      try {
+        const keyName = getHighscoreStorageKey(variant);
+        const raw = JSON.parse(localStorage.getItem(keyName) || '[]');
+        const list = Array.isArray(raw) ? raw.filter((e) => e && e.name) : [];
+        list.sort((a, b) => {
+          if (b.quality !== a.quality) return b.quality - a.quality;
+          if (a.darts !== b.darts) return a.darts - b.darts;
+          return b.mode - a.mode;
+        });
+        return list.slice(0, TOP10_LIMIT);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getTop1HeaderSummary(variant = selectedVariant) {
+      const top1 = getHighscores(variant)[0];
+      if (!top1) {
+        return 'Highscore – Würfe 00 Quote 000%';
+      }
+      return `Highscore ${top1.name} Würfe ${pad2(top1.darts)} Quote ${pad3(top1.quality)}%`;
+    }
+
+    function recordHighscore(player, rank) {
+      const quality = getPlayerQualityPercent(player) ?? 0;
+
+      const candidate = {
+        name: player.name.trim(),
+        quality,
+        darts: player.totalDarts,
+        hits: player.totalHits,
+        mode: selectedMode,
+        variant: selectedVariant,
+        rank,
+        date: new Date().toLocaleDateString('de-DE')
+      };
+
+      const prevList = getHighscores(selectedVariant);
+      const prevTop = prevList.length > 0 ? prevList[0] : null;
+      const wasBetterThanTop1 = !prevTop || isBetterScore(candidate, prevTop);
+
+      const merged = [...prevList, candidate];
+      merged.sort((a, b) => {
+        if (b.quality !== a.quality) return b.quality - a.quality;
+        if (a.darts !== b.darts) return a.darts - b.darts;
+        return b.mode - a.mode;
+      });
+      const top10List = merged.slice(0, TOP10_LIMIT);
+
+      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(top10List));
+
+      const boardPosition = top10List.findIndex(
+        (item) =>
+          item.name.trim().toLowerCase() === candidate.name.toLowerCase() &&
+          item.quality === candidate.quality &&
+          item.darts === candidate.darts
+      ) + 1;
+      const isNewHighscore = boardPosition > 0 && (wasBetterThanTop1 || boardPosition <= TOP10_LIMIT);
+
+      return {
+        isNewHighscore,
+        isNewTop1: wasBetterThanTop1,
+        boardPosition: boardPosition > 0 ? boardPosition : top10List.length,
+        totalEntries: top10List.length,
+        previousTop: prevTop,
+        list: top10List
+      };
+    }
+
+    function openHighscoreModal() {
+      const list = getHighscores(selectedVariant);
+      const container = document.getElementById('highscoreContent');
+      const modalTitle = document.getElementById('highscoreModalTitle');
+      const variantName = getVariantLabel(selectedVariant);
+      modalTitle.innerHTML = `&#127942; ${variantName} Top 10`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Top-10-Einträge gespeichert.</p>`;
+      } else {
+        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => `
+          <tr>
+            <td><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
+            <td><strong>${pad3(item.quality)}%</strong></td>
+            <td>${pad2(item.darts)}W</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="highscore-table">
+            <thead>
+              <tr>
+                <th>Platz / Spieler</th>
+                <th>Quote</th>
+                <th>Würfe</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('highscoreModal').classList.remove('hidden');
+    }
+
+    function closeHighscoreModal(event) {
+      if (event && event.target && event.target.id !== 'highscoreModal') return;
+      document.getElementById('highscoreModal').classList.add('hidden');
+    }
+
+    function resetHighscore() {
+      localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
+      openHighscoreModal();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getCheckoutCombinationsUnder20(target) {
+      const combos = [];
+      if (target < 1 || target >= 20) return combos;
+
+      combos.push({
+        label: `${target}`,
+        points: target,
+        dartsUsed: 1,
+        sound: 'single20'
+      });
+
+      if (target % 2 === 0) {
+        const half = target / 2;
+        combos.push({
+          label: `Doppel-${half}`,
+          points: target,
+          dartsUsed: 1,
+          sound: 'double20'
+        });
+      }
+
+      if (target % 3 === 0) {
+        const third = target / 3;
+        combos.push({
+          label: `Triple-${third}`,
+          points: target,
+          dartsUsed: 1,
+          sound: 'triple20'
+        });
+      }
+
+      return combos;
+    }
+
+    function getKnownPlayers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('big20_known_players') || '[]');
+        return Array.isArray(raw) ? raw.filter((item) => item && item.name) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function upsertKnownPlayers(profiles) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
+      const existing = getKnownPlayers();
+      const mapByKey = new Map();
+
+      existing.forEach((item) => {
+        const key = item.name.trim().toLowerCase();
+        if (key) {
+          mapByKey.set(key, {
+            name: item.name.trim(),
+            avatar: item.avatar || DEFAULT_AVATAR_URL
+          });
+        }
+      });
+
+      profiles.forEach((prof) => {
+        const cleanName = (prof.name || '').trim();
+        if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
+        const key = cleanName.toLowerCase();
+        const prev = mapByKey.get(key);
+        const chosenAvatar = (prof.avatar && prof.avatar !== DEFAULT_AVATAR_URL)
+          ? prof.avatar
+          : (prev ? prev.avatar : DEFAULT_AVATAR_URL);
+        mapByKey.set(key, {
+          name: cleanName,
+          avatar: chosenAvatar
+        });
+      });
+
+      const merged = Array.from(mapByKey.values());
+      try {
+        localStorage.setItem('big20_known_players', JSON.stringify(merged));
+      } catch (e) {}
+      renderKnownPlayersBar();
+    }
+
+    function renderKnownPlayersBar() {
+      const section = document.getElementById('knownPlayersSection');
+      const chipsEl = document.getElementById('knownPlayersChips');
+      if (!section || !chipsEl) return;
+
+      const known = getKnownPlayers();
+      if (known.length === 0) {
+        section.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      chipsEl.innerHTML = known.map((kp) => `
+        <button type="button" class="known-player-chip" onclick="selectKnownPlayerFromChip('${escapeHtml(encodeURIComponent(kp.name))}')">
+          <img src="${escapeHtml(kp.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(kp.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyKnownPlayerToRow(wrapperEl, knownPlayer) {
+      if (!wrapperEl || !knownPlayer) return;
+      const row = wrapperEl.querySelector('.player-input-row');
+      if (!row) return;
+      const inp = row.querySelector('input[type="text"]');
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      const avatar = knownPlayer.avatar || DEFAULT_AVATAR_URL;
+      if (inp) inp.value = knownPlayer.name;
+      row.dataset.avatar = avatar;
+      if (thumb) thumb.src = avatar;
+      hideAutocompleteForWrapper(wrapperEl);
+    }
+
+    function selectKnownPlayerFromChip(encodedName) {
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (!known) return;
+
+      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
+      const existingWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return inp && inp.value.trim().toLowerCase() === known.name.toLowerCase();
+      });
+      if (existingWrapper) {
+        applyKnownPlayerToRow(existingWrapper, known);
+        return;
+      }
+
+      const placeholderWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return !inp || !inp.value.trim() || /^Spieler\s+\d+$/i.test(inp.value.trim());
+      });
+
+      if (placeholderWrapper) {
+        applyKnownPlayerToRow(placeholderWrapper, known);
+      } else {
+        addPlayerInput(known.name, known.avatar || DEFAULT_AVATAR_URL);
+      }
+    }
+
+    function hideAutocompleteForWrapper(wrapperEl) {
+      if (!wrapperEl) return;
+      const dd = wrapperEl.querySelector('.autocomplete-dropdown');
+      if (dd) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+      }
+      if (activeAutocompleteRow === wrapperEl) {
+        activeAutocompleteRow = null;
+      }
+    }
+
+    function updateAutocompleteForInput(inputEl) {
+      const wrapper = inputEl.closest('.player-input-wrapper');
+      if (!wrapper) return;
+      const dd = wrapper.querySelector('.autocomplete-dropdown');
+      if (!dd) return;
+
+      const query = inputEl.value.trim().toLowerCase();
+      const known = getKnownPlayers();
+      const matches = query
+        ? known.filter((k) => k.name.toLowerCase().includes(query))
+        : known;
+
+      if (matches.length === 0) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+        return;
+      }
+
+      activeAutocompleteRow = wrapper;
+      dd.innerHTML = matches.map((m) => `
+        <button type="button" class="autocomplete-item" onmousedown="event.preventDefault(); selectAutocompleteMatch(this, '${escapeHtml(encodeURIComponent(m.name))}')">
+          <img src="${escapeHtml(m.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(m.name)}</span>
+        </button>
+      `).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function selectAutocompleteMatch(btnEl, encodedName) {
+      const wrapper = btnEl.closest('.player-input-wrapper');
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (wrapper && known) {
+        applyKnownPlayerToRow(wrapper, known);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) {
+        hideAutocompleteForWrapper(activeAutocompleteRow);
+      }
+    });
+
+    function cropImageToSquareDataUrl(img, targetSize = 240) {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetSize;
+      canvas.height = targetSize;
+      const ctx = canvas.getContext('2d');
+
+      const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      const sx = ((img.naturalWidth || img.width) - minSide) / 2;
+      const sy = ((img.naturalHeight || img.height) - minSide) / 2;
+
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+      return canvas.toDataURL('image/jpeg', 0.78);
+    }
+
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const targetRow = pendingAvatarRow;
+      e.target.value = '';
+      pendingAvatarRow = null;
+
+      if (!file || !targetRow) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const croppedDataUrl = cropImageToSquareDataUrl(img, 240);
+            targetRow.dataset.avatar = croppedDataUrl;
+            const thumb = targetRow.querySelector('.avatar-pick-btn img');
+            if (thumb) thumb.src = croppedDataUrl;
+
+            const inp = targetRow.querySelector('input[type="text"]');
+            const currentName = inp ? inp.value.trim() : '';
+            if (currentName) {
+              upsertKnownPlayers([{ name: currentName, avatar: croppedDataUrl }]);
+            }
+          } catch (err) {
+            showToast('Bild konnte nicht zugeschnitten werden');
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerAvatarPicker(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      pendingAvatarRow = row;
+      document.getElementById('avatarFileInput').click();
+    }
+
+    function resetRowAvatar(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      row.dataset.avatar = DEFAULT_AVATAR_URL;
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      if (thumb) thumb.src = DEFAULT_AVATAR_URL;
+    }
+
+    function savePlayerProfilesToStorage(profiles) {
+      upsertKnownPlayers(profiles);
+      try {
+        localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
+        localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+      } catch (e) {
+        try {
+          localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+        } catch (e2) {}
+      }
+    }
+
+    function getActiveProfilesFromInputsOrStorage() {
+      let savedProfiles = null;
+      try {
+        savedProfiles = JSON.parse(localStorage.getItem('big20_player_profiles') || 'null');
+      } catch (e) {}
+
+      if (Array.isArray(savedProfiles) && savedProfiles.length > 0) {
+        return savedProfiles.map((p, idx) => ({
+          name: (p.name || '').trim() || `Spieler ${idx + 1}`,
+          avatar: p.avatar || DEFAULT_AVATAR_URL
+        }));
+      }
+
+      try {
+        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
+        if (Array.isArray(savedNames) && savedNames.length > 0) {
+          return savedNames.map((name, idx) => ({
+            name: (name || '').trim() || `Spieler ${idx + 1}`,
+            avatar: DEFAULT_AVATAR_URL
+          }));
+        }
+      } catch (e) {}
+
+      return [
+        { name: 'Spieler 1', avatar: DEFAULT_AVATAR_URL },
+        { name: 'Spieler 2', avatar: DEFAULT_AVATAR_URL }
+      ];
+    }
+
+    function collectProfilesFromInputs() {
+      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
+      return rows.map((row, idx) => {
+        const inp = row.querySelector('input[type="text"]');
+        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
+        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
+        return { name, avatar };
+      });
+    }
+
+    function initSetupInputs() {
+      const savedProfiles = getActiveProfilesFromInputsOrStorage();
+      upsertKnownPlayers(savedProfiles);
+
+      const container = document.getElementById('playerInputs');
+      container.innerHTML = '';
+      savedProfiles.forEach((prof) => {
+        addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL);
+      });
+      renderKnownPlayersBar();
+    }
+
+    function selectStartScore(score) {
+      selectedMode = score;
+      document.querySelectorAll('#modeSelector .mode-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.score) === score);
+      });
+    }
+
+    function addPlayerInput(defaultName = '', avatarSrc = DEFAULT_AVATAR_URL) {
+      const container = document.getElementById('playerInputs');
+      const index = container.children.length + 1;
+      const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'player-input-wrapper';
+      wrapper.innerHTML = `
+        <div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}">
+          <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
+            <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
+          </button>
+          <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18"
+            onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" />
+          <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
+          <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
+        </div>
+        <div class="autocomplete-dropdown hidden"></div>
+      `;
+      container.appendChild(wrapper);
+    }
+
+    function removePlayerInput(btn) {
+      const container = document.getElementById('playerInputs');
+      const wrapper = btn.closest('.player-input-wrapper');
+      if (container.children.length > 1 && wrapper) {
+        wrapper.remove();
+      }
+    }
+
+    function initGameSession(profiles, { playSound = false } = {}) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
+      savePlayerProfilesToStorage(profiles);
+
+      if (cursorJumpTimer) {
+        clearTimeout(cursorJumpTimer);
+        cursorJumpTimer = null;
+      }
+      cursorJumpTarget = 'end';
+      clearSpotlightTimers();
+      cancelSpeechQueue();
+      tryLockPortrait();
+      initParallaxSensors();
+      if (playSound) {
+        feedbackForThrow('triple20', { isGameStart: true });
+      }
+
+      players = profiles.map((prof, idx) => ({
+        id: idx,
+        name: prof.name,
+        avatar: prof.avatar || DEFAULT_AVATAR_URL,
+        score: selectedMode,
+        totalDarts: 0,
+        totalHits: 0,
+        qualitySum: 0,
+        rank: null
+      }));
+
+      soloCompletedRoundLogs = [];
+      latestLoggedRoundNumber = null;
+      activePoolIndices = players.map((_, idx) => idx);
+      currentRankToAssign = 1;
+      currentPlayerIndex = activePoolIndices[0];
+      roundNumber = 1;
+      activeMultiplier = null;
+      turnDarts = [];
+      turnStartScore = selectedMode;
+      announcedFinishScoreInTurn = null;
+      historyStack = [];
+      isSwitchingTurn = false;
+      isAnnouncingNextPlayer = false;
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
+      isShutterTransitioning = false;
+      redemptionState = null;
+      pendingNextRankDecision = null;
+
+      document.getElementById('winnerModal').classList.add('hidden');
+      document.getElementById('nextRankModal').classList.add('hidden');
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      document.getElementById('playersModal').classList.add('hidden');
+      renderAll();
+    }
+
+    function startNewRoundWithCurrentProfiles() {
+      const currentProfiles = players.length > 0
+        ? players.map((p) => ({ name: p.name, avatar: p.avatar || DEFAULT_AVATAR_URL }))
+        : getActiveProfilesFromInputsOrStorage();
+      initGameSession(currentProfiles, { playSound: true });
+    }
+
+    function closeWinnerModal(event) {
+      if (event && event.target && event.target.id !== 'winnerModal') return;
+      document.getElementById('winnerModal').classList.add('hidden');
+    }
+
+    function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
+      if (isSwitchingTurn) return;
+      triggerHaptic('single20');
+      if (btnEl) {
+        pulseKeyFeedback(btnEl, { isRedKey });
+      }
+      if (activeMultiplier === mult) {
+        activeMultiplier = null;
+      } else {
+        activeMultiplier = mult;
+      }
+      renderAll();
+    }
+
+    function handleClassicNumberClick(num, btnEl = null, isRedKey = false) {
+      if (isSwitchingTurn) return;
+      pulseKeyFeedback(btnEl, { isRedKey });
+      let points = num;
+      let label = `${num}`;
+      let sound = 'single20';
+
+      if (activeMultiplier === 'double') {
+        points = num * 2;
+        label = `D${num}`;
+        sound = 'double20';
+      } else if (activeMultiplier === 'triple') {
+        points = num * 3;
+        label = `T${num}`;
+        sound = 'triple20';
+      }
+
+      activeMultiplier = null;
+      handleThrow(label, points, true, 1, sound);
+    }
+
+    function saveSnapshot() {
+      historyStack.push(JSON.stringify({
+        players,
+        soloCompletedRoundLogs,
+        latestLoggedRoundNumber,
+        activePoolIndices,
+        currentRankToAssign,
+        currentPlayerIndex,
+        roundNumber,
+        activeMultiplier,
+        turnDarts,
+        turnStartScore,
+        announcedFinishScoreInTurn,
+        redemptionState
+      }));
+      if (historyStack.length > 70) historyStack.shift();
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0 || isSwitchingTurn) return;
+      clearSpotlightTimers();
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
+      cancelSpeechQueue();
+      isAnnouncingNextPlayer = false;
+      const prev = JSON.parse(historyStack.pop());
+      players = prev.players;
+      soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
+      latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
+      activePoolIndices = prev.activePoolIndices;
+      currentRankToAssign = prev.currentRankToAssign;
+      currentPlayerIndex = prev.currentPlayerIndex;
+      roundNumber = prev.roundNumber;
+      activeMultiplier = prev.activeMultiplier || null;
+      turnDarts = prev.turnDarts;
+      turnStartScore = prev.turnStartScore;
+      announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
+      redemptionState = prev.redemptionState;
+      renderAll();
+    }
+
+    function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
+      if (isSwitchingTurn) return;
+
+      const player = players[currentPlayerIndex];
+      const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
+
+      let maxAllowedInThisStep = dartsRemainingInTurn;
+      if (redemptionState) {
+        const neededToEqual = redemptionState.targetDartsCount - player.totalDarts;
+        maxAllowedInThisStep = Math.min(dartsRemainingInTurn, Math.max(0, neededToEqual));
+      }
+
+      if (dartsUsed > maxAllowedInThisStep || maxAllowedInThisStep <= 0) return;
+
+      saveSnapshot();
+      activeMultiplier = null;
+
+      const scoreBeforeThisDart = player.score;
+      const newScore = scoreBeforeThisDart - points;
+
+      if (newScore < 0) {
+        feedbackForThrow('bust', { points: 0, isBustOrZero: true });
+
+        if (selectedVariant === 'classic') {
+          player.score = scoreBeforeThisDart;
+          const dartsConsumed = 1;
+          addDartsToPlayerStats(player, 0, dartsConsumed);
+          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
+          showToast(`Überworfen! (${scoreBeforeThisDart} bleibt)`);
+        } else {
+          player.score = turnStartScore;
+          const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+          const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
+          const priorQualitySumInTurn = turnDarts.reduce(
+            (sum, d) => sum + getDartRelativeQuality(d.dartsUsed > 0 ? d.points / d.dartsUsed : 0) * d.dartsUsed,
+            0
+          );
+          player.totalHits -= priorHitsInTurn;
+          player.qualitySum = Math.max(0, (player.qualitySum || 0) - priorQualitySumInTurn);
+
+          let dartsConsumed = 3 - priorDartsInTurn;
+          if (redemptionState) {
+            const cap = redemptionState.targetDartsCount - player.totalDarts;
+            dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
+          }
+          addDartsToPlayerStats(player, 0, dartsConsumed);
+          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
+          showToast(`Überworfen! (${player.score} bleibt)`);
+        }
+
+        triggerSoloCursorJump('throw');
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+
+        const bustMsg = isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`;
+        speakGerman(bustMsg, () => {
+          finishTurnAfterAnnouncement();
+        });
+        return;
+      }
+
+      const perDartPoints = dartsUsed > 0 ? points / dartsUsed : 0;
+      const isZeroCheckout = newScore === 0 && points > 0;
+      const isZeroMiss = points === 0;
+      feedbackForThrow(soundType, {
+        points: perDartPoints,
+        isCheckout: isZeroCheckout,
+        isBustOrZero: isZeroMiss
+      });
+
+      player.score = newScore;
+      addDartsToPlayerStats(player, perDartPoints, dartsUsed);
+
+      turnDarts.push({ label, points, isHit, dartsUsed });
+      triggerSoloCursorJump('quote');
+
+      if (player.score === 0) {
+        finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+        const zeroMsg = isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`;
+        speakGerman(zeroMsg, () => {
+          handlePlayerZeroScore(player);
+        });
+        return;
+      }
+
+      const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
+
+      if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
+        const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+        const turnMsg = isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`;
+        speakGerman(turnMsg, () => {
+          finishTurnAfterAnnouncement();
+        });
+      } else {
+        const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+        if (midFinishSentence) {
+          speakGerman(midFinishSentence);
+        }
+        renderAll();
+      }
+    }
+
+    function isBetterRedemptionChallenger(challenger, currentBest) {
+      if (challenger.totalDarts !== currentBest.totalDarts) {
+        return challenger.totalDarts < currentBest.totalDarts;
+      }
+      const qChallenger = getPlayerQualityPercent(challenger) ?? 0;
+      const qBest = getPlayerQualityPercent(currentBest) ?? 0;
+      return qChallenger > qBest;
+    }
+
+    function handlePlayerZeroScore(player) {
+      if (redemptionState) {
+        const candidate = players[redemptionState.candidatePlayerIndex];
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
+        if (isBetterRedemptionChallenger(player, candidate)) {
+          redemptionState.candidatePlayerIndex = currentPlayerIndex;
+          redemptionState.targetDartsCount = player.totalDarts;
+        }
+        advanceRedemptionQueue();
+        return;
+      }
+
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const remainingInRound = activePoolIndices.slice(posInPool + 1);
+      const playersWhoCanEqualize = remainingInRound.filter(
+        (idx) => players[idx].totalDarts < player.totalDarts
+      );
+
+      if (playersWhoCanEqualize.length > 0) {
+        redemptionState = {
+          candidatePlayerIndex: currentPlayerIndex,
+          targetDartsCount: player.totalDarts,
+          remainingPoolIndices: playersWhoCanEqualize,
+          completedRedemptionIndices: [],
+          pendingRank: currentRankToAssign
+        };
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
+        });
+      } else {
+        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
+      }
+    }
+
+    function finishTurnAfterAnnouncement() {
+      finalizeSoloCompletedRoundIfApplicable(roundNumber, players[currentPlayerIndex]);
+
+      if (redemptionState) {
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
+        advanceRedemptionQueue();
+        return;
+      }
+
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const isLastInRound = posInPool === activePoolIndices.length - 1;
+
+      animateTurnShutter(() => {
+        if (isLastInRound) {
+          roundNumber++;
+          currentPlayerIndex = activePoolIndices[0];
+        } else {
+          currentPlayerIndex = activePoolIndices[posInPool + 1];
+        }
+
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
+      }, () => {
+        announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
+      });
+    }
+
+    function advanceRedemptionQueue() {
+      if (redemptionState && redemptionState.remainingPoolIndices.length > 0) {
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
+        });
+      } else {
+        const winnerIdx = redemptionState.candidatePlayerIndex;
+        const rankAssigned = redemptionState.pendingRank;
+        const finishedRedemptionList = redemptionState.completedRedemptionIndices || [];
+        redemptionState = null;
+        finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
+      }
+    }
+
+    function buildStandingsHtml() {
+      return [...players]
+        .sort((a, b) => {
+          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
+          if (a.rank !== null) return -1;
+          if (b.rank !== null) return 1;
+          const qa = getPlayerQualityPercent(a) ?? 0;
+          const qb = getPlayerQualityPercent(b) ?? 0;
+          if (a.score !== b.score) return a.score - b.score;
+          return qb - qa;
+        })
+        .map((p) => {
+          const q = getPlayerQualityPercent(p) ?? 0;
+          const rankLabel = p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`;
+          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${pad2(p.totalDarts)}W, ${pad3(q)}%)</div>`;
+        })
+        .join('');
+    }
+
+    function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
+      const list = hsInfo.list || getHighscores(selectedVariant);
+      const top5 = list.slice(0, 5);
+      const posText = `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}`;
+      const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
+      const diffLabel = hsInfo.boardPosition === 1
+        ? 'Neue Bestmarke!'
+        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
+
+      const rowsHtml = top5.map((item, idx) => {
+        const isWinnerRow = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
+        return `
+          <div class="hs-compare-row ${isWinnerRow ? 'highlight-you' : ''}">
+            <span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span>
+            <span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="hs-compare-box">
+          <div class="hs-compare-title">&#127942; Highscore Top 10</div>
+          <div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
+      const winner = players[playerIdx];
+      winner.rank = rankAssigned;
+      const hsInfo = recordHighscore(winner, rankAssigned);
+
+      const quality = getPlayerQualityPercent(winner) ?? 0;
+      const announcementParts = [
+        `${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`
+      ];
+      if (hsInfo.isNewHighscore) {
+        announcementParts.push('Glückwunsch, neuer Highscore!');
+      }
+
+      const remainingAfterFilter = activePoolIndices.filter(
+        (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
+      );
+
+      let nextFreeRank = rankAssigned + 1;
+      const alreadyZeroIndices = remainingAfterFilter
+        .filter((idx) => players[idx].rank === null && players[idx].score === 0)
+        .sort((a, b) => {
+          const pa = players[a];
+          const pb = players[b];
+          if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
+          const qa = getPlayerQualityPercent(pa) ?? 0;
+          const qb = getPlayerQualityPercent(pb) ?? 0;
+          return qb - qa;
+        });
+
+      alreadyZeroIndices.forEach((zIdx) => {
+        players[zIdx].rank = nextFreeRank;
+        recordHighscore(players[zIdx], nextFreeRank);
+        announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`);
+        nextFreeRank++;
+      });
+
+      const remainingPlayers = remainingAfterFilter.filter(
+        (idx) => players[idx].rank === null && players[idx].score > 0
+      );
+      activePoolIndices = remainingPlayers;
+
+      const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
+      const announcement = announcementParts.join(' ');
+
+      if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
+        pendingNextRankDecision = {
+          winner,
+          quality,
+          nextRank: nextFreeRank,
+          remainingPlayers,
+          hsInfo
+        };
+
+        const askText = `${announcement} Möchtest Du Platz ${nextFreeRank} ausspielen?`;
+        speakGerman(askText, () => {
+          isSwitchingTurn = false;
+          isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          renderAll();
+          document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
+          document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
+          document.getElementById('nextRankText').innerHTML = `
+            Möchtest Du <strong>Platz ${nextFreeRank}</strong> ausspielen?
+          `;
+          document.getElementById('nextRankModal').classList.remove('hidden');
+        });
+      } else {
+        if (remainingPlayers.length === 1) {
+          const lastIdx = remainingPlayers[0];
+          if (players[lastIdx].rank === null) {
+            players[lastIdx].rank = nextFreeRank;
+            recordHighscore(players[lastIdx], nextFreeRank);
+          }
+        }
+
+        if (hsInfo.isNewHighscore) {
+          playNewHighscoreSound();
+        }
+
+        speakGerman(announcement, () => {
+          isSwitchingTurn = false;
+          isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          renderAll();
+          showFinalWinnerModal(winner, quality, hsInfo);
+        });
+      }
+    }
+
+    function confirmPlayNextRank(playNext) {
+      document.getElementById('nextRankModal').classList.add('hidden');
+      const decision = pendingNextRankDecision;
+      pendingNextRankDecision = null;
+      if (!decision) return;
+
+      if (playNext && Array.isArray(activePoolIndices) && activePoolIndices.length >= 2) {
+        currentRankToAssign = decision.nextRank;
+        currentPlayerIndex = activePoolIndices[0];
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
+        isSwitchingTurn = true;
+        isSlidingSpotlightOut = false;
+        revealAvatarDuringExit = false;
+        announceNextPlayerWithSpotlight(
+          players[currentPlayerIndex],
+          false,
+          `Ausspielen um Platz ${currentRankToAssign}.`
+        );
+      } else {
+        if (decision.hsInfo && decision.hsInfo.isNewHighscore) {
+          playNewHighscoreSound();
+        }
+        showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
+      }
+    }
+
+    function showFinalWinnerModal(winner, quality, hsInfo = null) {
+      const bannerEl = document.getElementById('winnerRecordBanner');
+      if (hsInfo && hsInfo.isNewHighscore) {
+        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Top-10-Highscore! (#${pad2(hsInfo.boardPosition)})</div>`;
+      } else {
+        bannerEl.innerHTML = '';
+      }
+
+      const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
+
+      document.getElementById('winnerTitle').textContent = `${winner.name} gewinnt!`;
+      document.getElementById('winnerSummary').innerHTML = `
+        <strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit <strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
+        Trefferquote: <strong>${pad3(quality)}%</strong>
+        <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
+        <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
+        ${compareHtml}
+      `;
+      document.getElementById('winnerModal').classList.remove('hidden');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function renderClassicKeypad(keypad, badgeContainer) {
+      const activeScore = players[currentPlayerIndex].score;
+      const isUnder20 = activeScore < 20 && activeScore > 0;
+      const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+
+      keypad.className = 'keypad-grid classic-5x5';
+      const modText = activeMultiplier === 'double'
+        ? ' • DOPPEL aktiv'
+        : activeMultiplier === 'triple'
+          ? ' • TRIPLE aktiv'
+          : '';
+      const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
+      if (modText || subHint) {
+        badgeContainer.innerHTML = `<span class="status-badge">${(modText + subHint).replace(/^ • /, '')}</span>`;
+      } else {
+        badgeContainer.innerHTML = '';
+      }
+
+      for (let num = 1; num <= 20; num++) {
+        const resultingPoints = num * multFactor;
+        const wouldBust = resultingPoints > activeScore;
+
+        const btn = document.createElement('button');
+        btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
+        btn.disabled = isSwitchingTurn;
+
+        if (activeMultiplier === 'double') {
+          btn.textContent = `D${num}`;
+        } else if (activeMultiplier === 'triple') {
+          btn.textContent = `T${num}`;
+        } else {
+          btn.textContent = `${num}`;
+        }
+        btn.onclick = () => handleClassicNumberClick(num, btn, wouldBust);
+        keypad.appendChild(btn);
+      }
+
+      const isDoubleSelected = activeMultiplier === 'double';
+      const isTripleSelected = activeMultiplier === 'triple';
+      const anyMultSelected = activeMultiplier !== null;
+
+      const doubleAlwaysBust = activeScore < 2;
+      const tripleAlwaysBust = activeScore < 3;
+
+      const hasValidDouble = activeScore >= 2;
+      const hasBustingDouble = activeScore < 40;
+      const pulseDouble = !doubleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
+
+      const hasValidTriple = activeScore >= 3;
+      const hasBustingTriple = activeScore < 60;
+      const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
+
+      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
+      const bullseyeBtn = document.createElement('button');
+      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
+      bullseyeBtn.onclick = () => {
+        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
+        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      };
+      keypad.appendChild(bullseyeBtn);
+
+      const bullBustRisk = !anyMultSelected && activeScore < 25;
+      const bullBtn = document.createElement('button');
+      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = isSwitchingTurn || anyMultSelected;
+      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
+      bullBtn.onclick = () => {
+        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
+        handleThrow('Bull', 25, true, 1, 'bull');
+      };
+      keypad.appendChild(bullBtn);
+
+      const missLocked = anyMultSelected;
+      const missBtn = document.createElement('button');
+      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
+      missBtn.disabled = isSwitchingTurn || missLocked;
+      missBtn.innerHTML = `<span>0</span>`;
+      missBtn.onclick = () => {
+        pulseKeyFeedback(missBtn, { isRedKey: true });
+        handleThrow('0', 0, false, 1, 'miss');
+      };
+      keypad.appendChild(missBtn);
+
+      const canUseDouble = !isSwitchingTurn && !isTripleSelected;
+      const doubleBtn = document.createElement('button');
+      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
+      doubleBtn.disabled = !canUseDouble;
+      doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
+      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust);
+      keypad.appendChild(doubleBtn);
+
+      const canUseTriple = !isSwitchingTurn && !isDoubleSelected;
+      const tripleBtn = document.createElement('button');
+      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
+      tripleBtn.disabled = !canUseTriple;
+      tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
+      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust);
+      keypad.appendChild(tripleBtn);
+    }
+
+    function renderAll({ skipShutterReset = false } = {}) {
+      if (players.length === 0) return;
+
+      const active = players[currentPlayerIndex];
+      const quality = getPlayerQualityPercent(active);
+      const soloMode = isSoloGame();
+
+      const variantLabel = getVariantLabel(selectedVariant);
+      const top1Summary = getTop1HeaderSummary(selectedVariant);
+      document.getElementById('cardVariantLabel').textContent = variantLabel;
+      document.getElementById('cardMetaPill').textContent = top1Summary;
+
+      const heroAvatarEl = document.getElementById('activePlayerAvatar');
+      heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
+      const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
+      heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
+
+      document.getElementById('activePlayerLabel').textContent =
+        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+
+      document.getElementById('mainScore').textContent = active.score;
+      document.getElementById('scoreDetails').textContent =
+        `Treffer: ${active.totalHits}/${active.totalDarts} • Quote: ${quality !== null ? quality + '%' : '–'}`;
+
+      const dotsContainer = document.getElementById('dartDots');
+      dotsContainer.innerHTML = '';
+      const expandedDarts = [];
+      turnDarts.forEach((d) => {
+        for (let i = 0; i < d.dartsUsed; i++) {
+          expandedDarts.push(d);
+        }
+      });
+
+      const maxDots = redemptionState
+        ? Math.max(1, Math.min(3, redemptionState.targetDartsCount - (active.totalDarts - turnDarts.reduce((s, x) => s + x.dartsUsed, 0))))
+        : 3;
+
+      for (let i = 0; i < maxDots; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dart-dot';
+        if (expandedDarts[i]) {
+          dot.classList.add(expandedDarts[i].isHit ? 'filled-hit' : 'filled-miss');
+          dot.textContent = expandedDarts[i].isHit ? '🎯' : '0';
+        } else {
+          dot.textContent = i + 1;
+        }
+        dotsContainer.appendChild(dot);
+      }
+
+      const wrapper = document.getElementById('keypadWrapper');
+      const keypad = document.getElementById('keypadGrid');
+      const badgeContainer = document.getElementById('badgeContainer');
+      const markersOverlay = document.getElementById('boardMarkersOverlay');
+
+      wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
+      renderBoardMarkers(markersOverlay);
+      renderNextPlayerSpotlight(active, !!redemptionState);
+
+      keypad.innerHTML = '';
+
+      if (selectedVariant === 'classic') {
+        wrapper.classList.add('classic-mode');
+        renderClassicKeypad(keypad, badgeContainer);
+      } else {
+        wrapper.classList.remove('classic-mode');
+
+        const dartsLeft = getRemainingDartsInCurrentTurn();
+
+        if (redemptionState) {
+          badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 19 && active.score > 0) {
+          badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 59 && active.score >= 20) {
+          badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
+        } else {
+          badgeContainer.innerHTML = '';
+        }
+
+        if (active.score <= 19 && active.score > 0) {
+          keypad.className = 'keypad-grid checkout-mode';
+          const combos = getCheckoutCombinationsUnder20(active.score);
+          combos.forEach((combo) => {
+            const btn = document.createElement('button');
+            btn.className = 'dart-btn checkout-btn';
+            btn.disabled = isSwitchingTurn;
+            btn.innerHTML = formatButtonLabelHtml(combo.label);
+            btn.onclick = () => {
+              pulseKeyFeedback(btn, { isRedKey: false });
+              handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
+            };
+            keypad.appendChild(btn);
+          });
+
+          const missBtn = document.createElement('button');
+          missBtn.className = 'dart-btn miss-btn';
+          missBtn.disabled = isSwitchingTurn;
+          missBtn.innerHTML = formatButtonLabelHtml('0');
+          missBtn.onclick = () => {
+            pulseKeyFeedback(missBtn, { isRedKey: true });
+            handleThrow('0', 0, false, 1, 'miss');
+          };
+          keypad.appendChild(missBtn);
+        } else {
+          keypad.className = 'keypad-grid';
+          const s = active.score;
+          const standardButtons = [
+            { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
+            { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
+            { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
+            { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
+            { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
+            { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
+          ];
+
+          standardButtons.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
+            btn.disabled = isSwitchingTurn || item.locked;
+            btn.innerHTML = formatButtonLabelHtml(item.label);
+            btn.onclick = () => {
+              pulseKeyFeedback(btn, { isRedKey: !item.isHit });
+              handleThrow(item.label, item.points, item.isHit, 1, item.sound);
+            };
+            keypad.appendChild(btn);
+          });
+        }
+      }
+
+      const soloLogPanel = document.getElementById('soloLogPanel');
+      const soloLogEntries = document.getElementById('soloLogEntries');
+      const soloLogCount = document.getElementById('soloLogCount');
+      const playersPanel = document.getElementById('playersPanel');
+      const listTrack = document.getElementById('playerListTrack');
+
+      if (soloMode) {
+        playersPanel.classList.add('hidden');
+        soloLogPanel.classList.remove('hidden');
+        soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
+
+        const htmlLines = [];
+
+        if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
+          const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active);
+          htmlLines.push(
+            `<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`
+          );
+        }
+
+        const reversedCompleted = [...soloCompletedRoundLogs].reverse();
+        reversedCompleted.forEach((entry) => {
+          const isNewest = entry.round === latestLoggedRoundNumber;
+          const hsHtml = entry.hsTag
+            ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>`
+            : '';
+          htmlLines.push(
+            `<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.baseText)}${hsHtml}</div>`
+          );
+        });
+
+        soloLogEntries.innerHTML = htmlLines.join('');
+      } else {
+        soloLogPanel.classList.add('hidden');
+        listTrack.innerHTML = '';
+
+        const upcomingIndices = [];
+        for (let offset = 1; offset < players.length; offset++) {
+          upcomingIndices.push((currentPlayerIndex + offset) % players.length);
+        }
+
+        playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
+        playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
+        playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
+
+        upcomingIndices.forEach((idx, i) => {
+          const p = players[idx];
+          const pQuality = getPlayerQualityPercent(p);
+          const qualityText = pQuality !== null ? pQuality + '%' : '0%';
+          const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
+
+          const row = document.createElement('div');
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          const statusTag = p.rank ? ` (P${p.rank})` : '';
+          row.innerHTML = `
+            <span class="player-name-cell">
+              <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
+              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
+            </span>
+            <span>${p.score}</span>
+            <span>${p.totalDarts}</span>
+            <span>${qualityText}</span>
+          `;
+          listTrack.appendChild(row);
+        });
+      }
+
+      if (!skipShutterReset && !isShutterTransitioning) {
+        const cardInner = document.getElementById('scoreCardInner');
+        if (cardInner) {
+          cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+        }
+        if (listTrack) {
+          listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+        }
+      }
+
+      document.getElementById('undoBtn').disabled = historyStack.length === 0 || isSwitchingTurn;
+    }
+
+    bindVariantSwipeZone(document.getElementById('swipeZoneLeft'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneRight'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneBelow'));
+
+    initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
+  </script>
+</body>
+</html>
+, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Big20" />
