@@ -913,10 +913,14 @@
       text-overflow: ellipsis;
     }
 
+    /* Waagerechter Modus (Landscape):
+       - Mittleres Spielfeld vergrößert (~Dartscheibe im Hintergrund), Seiten-Container anteilig schmaler
+       - Links: Aktiver Spieler oben bündig, groß & präsent
+       - Rechts: Passive Spieler / Log oben, 3 Kreise unten mittig in der Fußzeile */
     @media (orientation: landscape) {
       :root {
-        --square-size: min(204px, 49vh);
-        --classic-square-size: min(214px, 52vh);
+        --square-size: min(278px, 74vh);
+        --classic-square-size: min(292px, 78vh);
       }
 
       .parallax-bg { background-image: var(--landscape-bg-image); }
@@ -927,13 +931,13 @@
         display: block;
         width: 100%;
         height: 100%;
-        padding: 10px 12px;
+        padding: 10px 10px;
       }
 
       .keypad-wrapper,
       .keypad-wrapper.classic-mode {
         position: fixed;
-        top: calc(50% - 14px);
+        top: 50%;
         left: 50%;
         width: var(--classic-square-size);
         height: var(--classic-square-size);
@@ -947,7 +951,7 @@
 
       .mode-ribbon-strip {
         position: fixed;
-        top: calc(50% - 14px);
+        top: 50%;
         left: 50%;
         width: var(--classic-square-size);
         height: var(--classic-square-size);
@@ -956,7 +960,7 @@
 
       .board-markers-overlay {
         position: fixed;
-        top: calc(50% - 14px);
+        top: 50%;
         left: 50%;
         transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
       }
@@ -968,36 +972,13 @@
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
       }
 
-      .bottom-section.swipe-zone-below {
-        position: static;
-        display: block;
-      }
-
-      .quick-action-bar {
-        position: fixed;
-        top: calc(50% - 14px + var(--classic-square-size) / 2 + 10px);
-        left: 50%;
-        transform: translateX(-50%);
-        width: var(--classic-square-size);
-        margin-top: 0;
-        padding: 0 6px;
-        z-index: 8;
-      }
-
-      .circle-icon-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 1.02rem;
-      }
-
-      /* Linke Spalte: Aktiver Spieler nutzt den vollen Platz oben und unten */
       .left-column {
         position: fixed;
         top: 10px;
         bottom: 10px;
-        left: 12px;
+        left: 10px;
         right: auto;
-        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        width: calc(50% - var(--classic-square-size) / 2 - 18px);
         flex: none;
         height: auto;
         justify-content: stretch;
@@ -1007,7 +988,7 @@
       .score-card {
         flex: 1 1 auto;
         height: 100%;
-        padding: 10px 12px 14px;
+        padding: 8px 10px 12px;
         justify-content: flex-start;
         overflow-y: auto;
       }
@@ -1018,49 +999,82 @@
         justify-content: space-between;
       }
 
-      .active-player-banner {
-        margin-top: 4px;
-      }
-
-      .active-player-left {
-        gap: 12px;
-      }
+      .active-player-banner { margin-top: 2px; }
+      .active-player-left { gap: 10px; }
 
       .player-avatar-hero {
-        width: clamp(72px, 20vh, 108px);
-        height: clamp(72px, 20vh, 108px);
+        width: clamp(64px, 18vh, 98px);
+        height: clamp(64px, 18vh, 98px);
         border-width: 3px;
       }
 
       #activePlayerLabel {
-        font-size: clamp(1.25rem, 4.4vh, 1.85rem);
+        font-size: clamp(1.15rem, 4vh, 1.7rem);
         line-height: 1.08;
       }
 
       .score-details {
-        font-size: clamp(0.95rem, 3.1vh, 1.25rem);
-        margin-top: 5px;
+        font-size: clamp(0.88rem, 2.8vh, 1.15rem);
+        margin-top: 4px;
       }
 
       .main-score {
-        font-size: clamp(3.2rem, 16vh, 5.2rem);
+        font-size: clamp(2.8rem, 14vh, 4.6rem);
         line-height: 0.96;
         margin: auto 0 2px;
       }
 
-      .players-panel,
-      .solo-log-panel {
+      /* Rechter Container: Liste/Log oben, 3 Kreise mittig in der Fußzeile */
+      .bottom-section.swipe-zone-below {
         position: fixed;
         top: 10px;
         bottom: 10px;
-        right: 12px;
+        right: 10px;
         left: auto;
-        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        width: calc(50% - var(--classic-square-size) / 2 - 18px);
         flex: none;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 8px;
+        z-index: 6;
+      }
+
+      .players-panel,
+      .solo-log-panel {
+        position: relative;
+        top: auto;
+        bottom: auto;
+        right: auto;
+        left: auto;
+        width: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
         height: auto;
         max-height: none;
         overflow-y: auto;
-        z-index: 5;
+      }
+
+      .quick-action-bar {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        order: 2;
+        width: 100%;
+        max-width: 180px;
+        align-self: center;
+        justify-content: space-between;
+        margin-top: 0;
+        padding: 2px 4px 0;
+        flex-shrink: 0;
+      }
+
+      .circle-icon-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.05rem;
       }
     }
 
