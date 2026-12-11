@@ -524,11 +524,13 @@
       pointer-events: none;
     }
 
-    /* Waagerechter Modus (Landscape): 3 Spalten (Aktiver Spieler | Spielfeld + Kreise | Passive Spieler & Log) */
+    /* Waagerechter Modus (Landscape):
+       1. Spielfeld mittig verankert (Mitte der 13 auf Bulls Eye), Kreise darunter
+       2. Spalte links (Aktiver Spieler) & Spalte rechts (Passive Spieler / Log) */
     @media (orientation: landscape) {
       :root {
-        --square-size: min(224px, 54vh);
-        --classic-square-size: min(238px, 58vh);
+        --square-size: min(220px, 52vh);
+        --classic-square-size: min(232px, 55vh);
       }
 
       .parallax-bg {
@@ -542,66 +544,25 @@
       }
 
       main {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--classic-square-size) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        grid-template-areas:
-          "left center right"
-          "left actions right";
-        align-items: stretch;
-        column-gap: 10px;
-        row-gap: 6px;
-        padding: 8px 12px;
-      }
-
-      .left-column {
-        grid-area: left;
-        flex: none;
+        position: relative;
+        display: block;
         width: 100%;
         height: 100%;
-        justify-content: stretch;
+        padding: 10px 12px;
       }
 
-      .score-card {
-        flex: 1 1 auto;
-        height: 100%;
-        padding: 8px 10px;
-        overflow-y: auto;
-      }
-
-      .player-avatar-hero {
-        width: clamp(46px, 11vh, 68px);
-        height: clamp(46px, 11vh, 68px);
-      }
-
-      #activePlayerLabel {
-        font-size: clamp(0.95rem, 3.2vh, 1.25rem);
-      }
-
-      .main-score {
-        font-size: clamp(1.9rem, 7.2vh, 2.9rem);
-        margin: 2px auto;
-      }
-
-      .score-details {
-        font-size: clamp(0.82rem, 2.4vh, 1.02rem);
-      }
-
+      /* 1. Spielfeld exakt mittig auf Bulls Eye verankern */
       .keypad-wrapper,
       .keypad-wrapper.classic-mode {
-        grid-area: center;
-        position: static !important;
-        top: auto !important;
-        left: auto !important;
-        width: var(--classic-square-size);
-        height: var(--classic-square-size);
-        align-self: center;
-        justify-self: center;
+        position: fixed;
+        top: 50%;
+        left: 50%;
         transform:
-          translate3d(calc(var(--parallax-x) * -0.45), calc(var(--parallax-y) * -0.45), 0)
+          translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0)
           perspective(700px)
           rotateX(var(--tilt-rx))
-          rotateY(var(--tilt-ry)) !important;
+          rotateY(var(--tilt-ry));
+        z-index: 6;
       }
 
       .mode-ribbon-strip {
@@ -611,36 +572,6 @@
         width: var(--classic-square-size);
         height: var(--classic-square-size);
         transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0);
-      }
-
-      .bottom-section.swipe-zone-below {
-        display: contents;
-      }
-
-      .quick-action-bar {
-        grid-area: actions;
-        margin-top: 0;
-        padding: 0 4px 2px;
-        width: 100%;
-        max-width: var(--classic-square-size);
-        justify-self: center;
-        align-self: center;
-      }
-
-      .circle-icon-btn {
-        width: 34px;
-        height: 34px;
-        font-size: 1.05rem;
-      }
-
-      .players-panel,
-      .solo-log-panel {
-        grid-area: right;
-        flex: none;
-        width: 100%;
-        height: 100%;
-        max-height: 100%;
-        overflow-y: auto;
       }
 
       .board-markers-overlay {
@@ -655,6 +586,83 @@
         left: 14px;
         right: 14px;
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+      }
+
+      /* Aktionskreise mittig unterhalb des Spielfeldes */
+      .bottom-section.swipe-zone-below {
+        position: static;
+        display: block;
+      }
+
+      .quick-action-bar {
+        position: fixed;
+        top: calc(50% + var(--classic-square-size) / 2 + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: var(--classic-square-size);
+        margin-top: 0;
+        padding: 0 4px;
+        z-index: 7;
+      }
+
+      .circle-icon-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.05rem;
+      }
+
+      /* 2. Linke Spalte: Aktiver Spieler */
+      .left-column {
+        position: fixed;
+        top: 10px;
+        bottom: 10px;
+        left: 12px;
+        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        flex: none;
+        height: auto;
+        justify-content: stretch;
+        z-index: 5;
+      }
+
+      .score-card {
+        flex: 1 1 auto;
+        height: 100%;
+        padding: 8px 10px;
+        overflow-y: auto;
+      }
+
+      .player-avatar-hero {
+        width: clamp(44px, 10vh, 64px);
+        height: clamp(44px, 10vh, 64px);
+      }
+
+      #activePlayerLabel {
+        font-size: clamp(0.9rem, 3vh, 1.2rem);
+      }
+
+      .main-score {
+        font-size: clamp(1.8rem, 6.8vh, 2.8rem);
+        margin: 2px auto;
+      }
+
+      .score-details {
+        font-size: clamp(0.78rem, 2.3vh, 1rem);
+      }
+
+      /* 3. Rechte Spalte: Passive Spieler und Log */
+      .players-panel,
+      .solo-log-panel {
+        position: fixed;
+        top: 10px;
+        bottom: 10px;
+        right: 12px;
+        left: auto;
+        width: calc(50% - var(--classic-square-size) / 2 - 22px);
+        flex: none;
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+        z-index: 5;
       }
     }
 
