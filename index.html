@@ -913,17 +913,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Waagerechter Modus (Landscape): Gesamtsymmetrie
-       Linker Container:
-         Z1: 1 2 3
-         Z2: Dart • Highscore ...
-         Z3: Spieler-Icon groß & zentriert
-         Z4: Name ist dran zentriert darunter
-         Z5: Leer / Abstand
-         Z6: Treffer & Quote mittig zentriert
-         Z7: Restwert mittig zentriert & sehr groß
-       Rechter Container:
-         Gleiche Größe wie linker Container, 3 Kreise innen mittig in der Fußzeile */
     @media (orientation: landscape) {
       :root {
         --square-size: min(278px, 74vh);
@@ -979,7 +968,6 @@
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
       }
 
-      /* Linker Container */
       .left-column {
         position: fixed;
         top: 10px;
@@ -996,7 +984,7 @@
       .score-card {
         flex: 1 1 auto;
         height: 100%;
-        padding: 10px 12px 12px;
+        padding: 8px 10px 10px;
         justify-content: flex-start;
         overflow-y: auto;
       }
@@ -1008,21 +996,18 @@
         align-items: stretch;
       }
 
-      /* Z1: 1 2 3 rechtsbündig */
       .dart-dots-top-row {
         width: 100%;
         justify-content: flex-end;
-        margin-bottom: 2px;
+        margin-bottom: 1px;
       }
 
-      /* Z2: Dart • Highscore ... */
       .card-meta-subrow {
         width: 100%;
         justify-content: flex-start;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
 
-      /* Z3 & Z4: Spieler-Icon groß & zentriert, Name zentriert darunter */
       .active-player-banner {
         width: 100%;
         justify-content: center;
@@ -1033,13 +1018,14 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 5px;
         padding-left: 0;
       }
 
+      /* Spieler-Icon so groß, dass die 301 hineinpassen würde */
       .player-avatar-hero {
-        width: clamp(76px, 21vh, 114px);
-        height: clamp(76px, 21vh, 114px);
+        width: min(clamp(112px, 31vh, 168px), 58vw);
+        height: min(clamp(112px, 31vh, 168px), 58vw);
         border-width: 3px;
       }
 
@@ -1050,30 +1036,27 @@
       #activePlayerLabel {
         order: 1;
         text-align: center;
-        font-size: clamp(1.15rem, 3.8vh, 1.65rem);
-        line-height: 1.1;
+        font-size: clamp(1.1rem, 3.6vh, 1.55rem);
+        line-height: 1.08;
       }
 
-      /* Z5: Leerer Zwischenraum vor Z6 (Treffer/Quote) und Z7 (Restwert) */
       .score-details {
         order: 2;
         width: 100%;
         text-align: center;
         margin-top: auto;
-        padding-top: clamp(10px, 3vh, 22px);
-        font-size: clamp(0.92rem, 2.9vh, 1.2rem);
+        padding-top: clamp(4px, 1.4vh, 12px);
+        font-size: clamp(0.88rem, 2.7vh, 1.15rem);
       }
 
-      /* Z7: Restwert mittig zentriert & sehr groß */
       .main-score {
         width: 100%;
         text-align: center;
         font-size: clamp(3.3rem, 17vh, 5.4rem);
         line-height: 0.94;
-        margin: 4px auto 0;
+        margin: 3px auto 0;
       }
 
-      /* Rechter Container: exakt gleiche Größe wie der linke Container */
       .bottom-section.swipe-zone-below {
         position: fixed;
         top: 10px;
@@ -1116,7 +1099,6 @@
         padding: 0;
       }
 
-      /* Drei Kreise innen mittig in der Fußzeile des rechten Containers */
       .quick-action-bar {
         position: relative;
         top: auto;
