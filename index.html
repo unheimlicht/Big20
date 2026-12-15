@@ -116,7 +116,6 @@
       flex-shrink: 1;
     }
 
-    /* Punkt 1: Nur Text ohne Rahmen, Hintergrund oder Schattenbox */
     .portrait-top-hs-bar {
       position: relative;
       z-index: 6;
@@ -779,7 +778,6 @@
       justify-content: flex-end;
     }
 
-    /* Punkt 2 & 3: Größere Schrift & Wurf-Kette xx | xx | xx zwischen Name und Restwert */
     .active-highlight-bar {
       position: relative;
       z-index: 7;
@@ -828,11 +826,14 @@
       opacity: 0.45;
     }
 
+    /* Zahlenreihe näher am Spielernamen und breiter verteilt */
     .active-highlight-row {
       display: grid;
-      grid-template-columns: 1.35fr 1.45fr 0.65fr 0.85fr;
+      grid-template-columns: 1.05fr 1.85fr 0.58fr 0.52fr;
       align-items: center;
-      font-size: 0.95rem;
+      gap: 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
       line-height: 1.15;
       color: var(--text-dark);
       text-shadow: var(--text-shadow-light);
@@ -844,31 +845,39 @@
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.36);
     }
 
-    .active-highlight-row span:not(:first-child) {
+    .active-highlight-row .active-score-col,
+    .active-highlight-row .active-darts-col {
       text-align: right;
       font-variant-numeric: tabular-nums;
+      font-weight: 800;
       color: var(--text-dark);
     }
 
     .active-throws-chain {
-      text-align: center !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 0.86rem;
     }
 
     .throw-val-pos {
       color: #15803d;
+      font-weight: 800;
     }
 
     .throw-val-neg {
       color: #dc2626;
+      font-weight: 800;
     }
 
     .throw-sep-pipe {
       color: #0f172a;
-      margin: 0 2px;
+      font-weight: 800;
+      margin: 0 7px;
     }
 
     .quick-action-bar {
@@ -1314,7 +1323,7 @@
       }
 
       .active-highlight-row {
-        font-size: clamp(0.84rem, 2.5vh, 0.98rem);
+        font-size: clamp(0.82rem, 2.4vh, 0.96rem);
       }
 
       .players-panel .player-row {
@@ -2287,28 +2296,30 @@
       const tokens = [];
       turnDarts.forEach((d) => {
         const used = Math.max(1, Number(d.dartsUsed) || 1);
+        const pts = Number(d.points) || 0;
+        const isValidHit = d.label !== 'Bust' && !!d.isHit && pts > 0;
         if (d.label === 'Bust') {
-          tokens.push({ text: 'Bust', isPositive: false });
-        } else if (Number(d.points) > 0) {
-          const perDart = Math.round(Number(d.points) / used);
+          tokens.push({ text: 'Bust', isValid: false });
+        } else if (isValidHit) {
+          const perDart = Math.round(pts / used);
           for (let i = 0; i < used; i++) {
-            tokens.push({ text: pad2(perDart), isPositive: true });
+            tokens.push({ text: pad2(perDart), isValid: true });
           }
         } else {
           for (let i = 0; i < used; i++) {
-            tokens.push({ text: '00', isPositive: false });
+            tokens.push({ text: '00', isValid: false });
           }
         }
       });
 
       while (tokens.length < 3) {
-        tokens.push({ text: '--', isPositive: null });
+        tokens.push({ text: '--', isValid: null });
       }
 
       return tokens.slice(0, 3).map((tok, idx) => {
-        const cls = tok.isPositive === true
+        const cls = tok.isValid === true
           ? 'throw-val-pos'
-          : (tok.isPositive === false ? 'throw-val-neg' : '');
+          : (tok.isValid === false ? 'throw-val-neg' : '');
         const sep = idx < 2 ? `<span class="throw-sep-pipe">|</span>` : '';
         return `<span class="${cls}">${escapeHtml(tok.text)}</span>${sep}`;
       }).join('');
@@ -4669,8 +4680,8 @@
               <span class="player-name-text">${escapeHtml(active.name)}</span>
             </span>
             <span class="active-throws-chain">${buildActiveThrowsChainHtml()}</span>
-            <span>${active.score}</span>
-            <span>${active.totalDarts}</span>
+            <span class="active-score-col">${active.score}</span>
+            <span class="active-darts-col">${active.totalDarts}</span>
           `;
         }
 
