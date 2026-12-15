@@ -116,7 +116,7 @@
       flex-shrink: 1;
     }
 
-    /* Punkt 6: Zentrierte Highscore-Zeile oberhalb des oberen Containers im Hochformat */
+    /* Punkt 1: Nur Text ohne Rahmen, Hintergrund oder Schattenbox */
     .portrait-top-hs-bar {
       position: relative;
       z-index: 6;
@@ -124,16 +124,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 3px 10px;
-      margin: 0 auto 4px;
+      padding: 2px 10px 4px;
+      margin: 0 auto 2px;
       max-width: 100%;
-      border-radius: 999px;
-      background: rgba(240, 246, 255, 0.28);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
-      font-size: 0.74rem;
+      background: none;
+      border: none;
+      box-shadow: none;
+      font-size: 0.76rem;
       line-height: 1.2;
       color: var(--accent-blue-deep);
       text-shadow: var(--text-shadow-light);
@@ -269,7 +266,6 @@
       min-height: 20px;
     }
 
-    /* Im Hochformat aus dem oberen Container herausgenommen; nur im Querformat sichtbar */
     .card-meta-subrow {
       display: none;
     }
@@ -430,11 +426,6 @@
       will-change: transform, text-shadow;
     }
 
-    .main-score.thrown-preview {
-      color: var(--accent-blue-deep);
-      transform: perspective(440px) scale(1.12) translateZ(14px);
-    }
-
     .score-details {
       font-size: 1.14rem;
       line-height: 1.15;
@@ -526,7 +517,6 @@
       word-break: break-word;
     }
 
-    /* Punkt 7: nochmals um 10 % verkleinert */
     .spotlight-avatar {
       align-self: center;
       width: min(198px, 55vw);
@@ -789,7 +779,7 @@
       justify-content: flex-end;
     }
 
-    /* Punkt 5: Überlagert den oberen Teil der passiven Spieler-Tabelle leicht */
+    /* Punkt 2 & 3: Größere Schrift & Wurf-Kette xx | xx | xx zwischen Name und Restwert */
     .active-highlight-bar {
       position: relative;
       z-index: 7;
@@ -800,7 +790,7 @@
       -webkit-backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.78);
       border-radius: 10px;
-      padding: 4px 8px;
+      padding: 5px 8px;
       transform-style: preserve-3d;
       transform:
         perspective(520px)
@@ -840,17 +830,17 @@
 
     .active-highlight-row {
       display: grid;
-      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      grid-template-columns: 1.35fr 1.45fr 0.65fr 0.85fr;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.95rem;
       line-height: 1.15;
       color: var(--text-dark);
       text-shadow: var(--text-shadow-light);
     }
 
     .active-highlight-row .player-row-avatar {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.36);
     }
 
@@ -858,6 +848,27 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
       color: var(--text-dark);
+    }
+
+    .active-throws-chain {
+      text-align: center !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.86rem;
+    }
+
+    .throw-val-pos {
+      color: #15803d;
+    }
+
+    .throw-val-neg {
+      color: #dc2626;
+    }
+
+    .throw-sep-pipe {
+      color: #0f172a;
+      margin: 0 2px;
     }
 
     .quick-action-bar {
@@ -1303,7 +1314,7 @@
       }
 
       .active-highlight-row {
-        font-size: clamp(0.76rem, 2.2vh, 0.88rem);
+        font-size: clamp(0.84rem, 2.5vh, 0.98rem);
       }
 
       .players-panel .player-row {
@@ -2242,8 +2253,6 @@
     let latestLoggedRoundNumber = null;
     let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
-    let scorePreviewText = null;
-    let scorePreviewTimer = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
@@ -2274,15 +2283,35 @@
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
 
-    function flashClickedScorePreview(previewVal) {
-      scorePreviewText = String(previewVal);
-      renderAll();
-      if (scorePreviewTimer) clearTimeout(scorePreviewTimer);
-      scorePreviewTimer = setTimeout(() => {
-        scorePreviewTimer = null;
-        scorePreviewText = null;
-        renderAll();
-      }, 240);
+    function buildActiveThrowsChainHtml() {
+      const tokens = [];
+      turnDarts.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        if (d.label === 'Bust') {
+          tokens.push({ text: 'Bust', isPositive: false });
+        } else if (Number(d.points) > 0) {
+          const perDart = Math.round(Number(d.points) / used);
+          for (let i = 0; i < used; i++) {
+            tokens.push({ text: pad2(perDart), isPositive: true });
+          }
+        } else {
+          for (let i = 0; i < used; i++) {
+            tokens.push({ text: '00', isPositive: false });
+          }
+        }
+      });
+
+      while (tokens.length < 3) {
+        tokens.push({ text: '--', isPositive: null });
+      }
+
+      return tokens.slice(0, 3).map((tok, idx) => {
+        const cls = tok.isPositive === true
+          ? 'throw-val-pos'
+          : (tok.isPositive === false ? 'throw-val-neg' : '');
+        const sep = idx < 2 ? `<span class="throw-sep-pipe">|</span>` : '';
+        return `<span class="${cls}">${escapeHtml(tok.text)}</span>${sep}`;
+      }).join('');
     }
 
     function isGameFinished() {
@@ -3791,11 +3820,6 @@
         clearTimeout(cursorJumpTimer);
         cursorJumpTimer = null;
       }
-      if (scorePreviewTimer) {
-        clearTimeout(scorePreviewTimer);
-        scorePreviewTimer = null;
-      }
-      scorePreviewText = null;
       cursorJumpTarget = 'end';
       clearSpotlightTimers();
       cancelSpeechQueue();
@@ -3853,7 +3877,6 @@
       document.getElementById('winnerModal').classList.add('hidden');
     }
 
-    /* Punkt 4: Doppel = tok-tok, Triple = tok-tok-tok + Tastenfeedback */
     function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn || isGameFinished()) return;
       if (btnEl) pulseKeyFeedback(btnEl, { isRedKey });
@@ -3903,7 +3926,6 @@
       if (historyStack.length > 70) historyStack.shift();
     }
 
-    /* Punkt 3: Eigener Sound & Tastenfeedback für Rückgängig */
     function undoLastAction() {
       if (historyStack.length === 0 || isSwitchingTurn) return;
       const undoBtnEl = document.getElementById('undoBtn');
@@ -3984,7 +4006,6 @@
         }
 
         triggerSoloCursorJump('throw');
-        flashClickedScorePreview('BUST');
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
         renderAll();
@@ -4008,7 +4029,6 @@
 
       turnDarts.push({ label, points, isHit, dartsUsed });
       triggerSoloCursorJump('quote');
-      flashClickedScorePreview(points);
 
       if (player.score === 0) {
         finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
@@ -4319,7 +4339,6 @@
       setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
-    /* Punkt 2: Schnelle, empfindliche Auslösung über onpointerdown */
     function bindFastTap(btnEl, handlerFn) {
       btnEl.onpointerdown = (e) => {
         if (btnEl.disabled) return;
@@ -4470,13 +4489,8 @@
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
       const mainScoreEl = document.getElementById('mainScore');
-      if (scorePreviewText !== null) {
-        mainScoreEl.textContent = scorePreviewText;
-        mainScoreEl.classList.add('thrown-preview');
-      } else {
-        mainScoreEl.textContent = active.score;
-        mainScoreEl.classList.remove('thrown-preview');
-      }
+      mainScoreEl.textContent = active.score;
+      mainScoreEl.classList.remove('thrown-preview');
 
       const quoteFormatted = quality !== null ? `${quality}%` : '–';
       document.getElementById('scoreDetails').textContent = isLandscape
@@ -4648,17 +4662,15 @@
         const showHighlightBar = players.length > 1;
         highlightBar.classList.toggle('hidden', !showHighlightBar);
         if (showHighlightBar) {
-          const aQuality = getPlayerQualityPercent(active);
-          const aQualityText = aQuality !== null ? `${aQuality}%` : '0%';
           const aAvatar = active.avatar || DEFAULT_AVATAR_URL;
           highlightRow.innerHTML = `
             <span class="player-name-cell">
               <img class="player-row-avatar" src="${escapeHtml(aAvatar)}" alt="" />
               <span class="player-name-text">${escapeHtml(active.name)}</span>
             </span>
+            <span class="active-throws-chain">${buildActiveThrowsChainHtml()}</span>
             <span>${active.score}</span>
             <span>${active.totalDarts}</span>
-            <span>${aQualityText}</span>
           `;
         }
 
