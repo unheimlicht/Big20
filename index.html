@@ -778,17 +778,18 @@
       justify-content: flex-end;
     }
 
+    /* Aktive Spielerzeile unten: vergrößert & 3D-gekoppelt */
     .active-highlight-bar {
       position: relative;
       z-index: 7;
-      order: 0;
+      order: 1;
       margin-bottom: -10px;
       background: var(--glass-panel);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      border-radius: 10px;
-      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      border-radius: 12px;
+      padding: 7px 10px;
       transform-style: preserve-3d;
       transform:
         perspective(520px)
@@ -826,22 +827,21 @@
       opacity: 0.45;
     }
 
-    /* Zahlenreihe näher am Spielernamen und breiter verteilt */
     .active-highlight-row {
       display: grid;
       grid-template-columns: 1.05fr 1.85fr 0.58fr 0.52fr;
       align-items: center;
       gap: 4px;
-      font-size: 0.96rem;
+      font-size: 1.04rem;
       font-weight: 800;
-      line-height: 1.15;
+      line-height: 1.2;
       color: var(--text-dark);
       text-shadow: var(--text-shadow-light);
     }
 
     .active-highlight-row .player-row-avatar {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.36);
     }
 
@@ -858,7 +858,7 @@
       align-items: center;
       justify-content: space-evenly;
       padding: 0 4px;
-      font-size: 0.96rem;
+      font-size: 1.04rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -880,33 +880,55 @@
       margin: 0 7px;
     }
 
+    /* Rückgängig & + links/rechts knapp oberhalb der aktiven Zeile, an deren 3D-Effekt gekoppelt */
     .quick-action-bar {
-      order: 2;
+      position: relative;
+      z-index: 8;
+      order: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 2px 2px;
+      padding: 0 4px 2px;
       flex-shrink: 0;
+      transform-style: preserve-3d;
+      transform:
+        perspective(520px)
+        rotateX(calc(var(--tilt-rx) * 1.45))
+        rotateY(calc(var(--tilt-ry) * 1.45))
+        translate3d(calc(var(--parallax-x) * -0.16), calc(var(--parallax-y) * -0.16), 8px);
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+
+    /* Vollbild-Button unten mittig belassen */
+    #fullscreenBtn {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
     }
 
     .solo-log-panel,
     .players-panel {
-      order: 1;
+      order: 2;
     }
 
     .circle-icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.62);
+      background: rgba(240, 246, 255, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       color: #0f172a;
       text-shadow: var(--btn-text-halo);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       line-height: 1;
       cursor: pointer;
       box-shadow: var(--shadow-dx) var(--shadow-dy) 38px rgba(15, 23, 42, 0.68), 0 10px 20px rgba(15, 23, 42, 0.48);
@@ -1038,13 +1060,14 @@
 
     .solo-hs-tag { color: var(--accent-blue-deep); font-weight: 800; }
 
+    /* Passive Spieler: reguläre dunkle Schriftfarbe & dynamische Größenanpassung nach Spielerzahl */
     .player-row {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       align-items: center;
       padding: 3px 4px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       line-height: 1.15;
       color: var(--text-passive-dark-gray);
       text-shadow: var(--text-shadow-light);
@@ -1065,21 +1088,33 @@
       background: rgba(255, 255, 255, 0.35);
     }
 
-    .players-panel.few-players .player-row {
-      padding: 4px 5px;
-      font-size: 0.82rem;
-      margin-top: 2px;
+    .players-panel.many-players .player-row {
+      padding: 2px 4px;
+      font-size: 0.72rem;
+      line-height: 1.08;
+      margin-top: 1px;
     }
 
-    .players-panel.few-players .player-row-avatar { width: 18px; height: 18px; }
+    .players-panel.many-players .player-row-avatar {
+      width: 15px;
+      height: 15px;
+    }
 
-    .players-panel.very-few-players .player-row {
-      padding: 5px 6px;
-      font-size: 0.82rem;
+    .players-panel.few-players .player-row {
+      padding: 6px 6px;
+      font-size: 0.98rem;
       margin-top: 3px;
     }
 
-    .players-panel.very-few-players .player-row-avatar { width: 18px; height: 18px; }
+    .players-panel.few-players .player-row-avatar { width: 21px; height: 21px; }
+
+    .players-panel.very-few-players .player-row {
+      padding: 8px 7px;
+      font-size: 1.12rem;
+      margin-top: 4px;
+    }
+
+    .players-panel.very-few-players .player-row-avatar { width: 24px; height: 24px; }
 
     .player-row.next-up-row {
       background: rgba(255, 255, 255, 0.26);
@@ -1106,6 +1141,17 @@
     }
 
     .player-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .passive-last-throws-sub {
+      display: block;
+      font-size: 0.68em;
+      line-height: 1.1;
+      color: var(--text-passive-dark-gray);
+      opacity: 0.92;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1318,12 +1364,12 @@
 
       .active-highlight-bar {
         background: var(--glass-panel);
-        padding: 4px 8px;
+        padding: 5px 8px;
         margin-bottom: -8px;
       }
 
       .active-highlight-row {
-        font-size: clamp(0.82rem, 2.4vh, 0.96rem);
+        font-size: clamp(0.84rem, 2.5vh, 0.98rem);
       }
 
       .players-panel .player-row {
@@ -1365,14 +1411,18 @@
         top: auto;
         left: auto;
         transform: none;
-        order: 2;
+        order: 0;
         width: 100%;
-        max-width: 184px;
-        align-self: center;
+        align-self: stretch;
         justify-content: space-between;
         margin-top: 0;
-        padding: 4px 4px 0;
+        padding: 0 2px 2px;
         flex-shrink: 0;
+      }
+
+      #fullscreenBtn {
+        position: static;
+        transform: none;
       }
 
       .circle-icon-btn {
@@ -1922,14 +1972,14 @@
       </section>
 
       <div class="bottom-section swipe-zone-below" id="swipeZoneBelow">
-        <div class="active-highlight-bar hidden" id="activeHighlightBar">
-          <div class="active-highlight-row" id="activeHighlightRow"></div>
-        </div>
-
-        <div class="quick-action-bar">
+        <div class="quick-action-bar" id="quickActionBar">
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">&#8630;</button>
           <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
           <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">+</button>
+        </div>
+
+        <div class="active-highlight-bar hidden" id="activeHighlightBar">
+          <div class="active-highlight-row" id="activeHighlightRow"></div>
         </div>
 
         <section class="solo-log-panel hidden" id="soloLogPanel">
@@ -2291,6 +2341,24 @@
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
+
+    function formatDartsListSummary(dartsList) {
+      if (!Array.isArray(dartsList) || dartsList.length === 0) return '';
+      const parts = [];
+      dartsList.forEach((d) => {
+        const used = Math.max(1, Number(d.dartsUsed) || 1);
+        const pts = Number(d.points) || 0;
+        if (d.label === 'Bust') {
+          parts.push('Bust');
+        } else if (d.label !== 'Bust' && !!d.isHit && pts > 0) {
+          const perDart = Math.round(pts / used);
+          for (let i = 0; i < used; i++) parts.push(pad2(perDart));
+        } else {
+          for (let i = 0; i < used; i++) parts.push('00');
+        }
+      });
+      return parts.join(' | ');
+    }
 
     function buildActiveThrowsChainHtml() {
       const tokens = [];
@@ -3846,7 +3914,8 @@
         totalDarts: 0,
         totalHits: 0,
         qualitySum: 0,
-        rank: null
+        rank: null,
+        lastTurnDarts: []
       }));
 
       soloCompletedRoundLogs = [];
@@ -3965,6 +4034,11 @@
       renderAll();
     }
 
+    function storeCompletedPlayerTurnDarts(player) {
+      if (!player) return;
+      player.lastTurnDarts = turnDarts.map((d) => ({ ...d }));
+    }
+
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
 
@@ -4016,6 +4090,7 @@
           showToast(`Überworfen! (${player.score} bleibt)`);
         }
 
+        storeCompletedPlayerTurnDarts(player);
         triggerSoloCursorJump('throw');
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
@@ -4042,6 +4117,7 @@
       triggerSoloCursorJump('quote');
 
       if (player.score === 0) {
+        storeCompletedPlayerTurnDarts(player);
         finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
@@ -4055,6 +4131,7 @@
       const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
 
       if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
+        storeCompletedPlayerTurnDarts(player);
         const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
@@ -4106,6 +4183,7 @@
         const nextIdx = redemptionState.remainingPoolIndices.shift();
         animateTurnShutter(() => {
           currentPlayerIndex = nextIdx;
+          players[currentPlayerIndex].lastTurnDarts = [];
           turnDarts = [];
           turnStartScore = players[currentPlayerIndex].score;
           announcedFinishScoreInTurn = null;
@@ -4139,6 +4217,7 @@
           currentPlayerIndex = activePoolIndices[posInPool + 1];
         }
 
+        players[currentPlayerIndex].lastTurnDarts = [];
         turnDarts = [];
         turnStartScore = players[currentPlayerIndex].score;
         announcedFinishScoreInTurn = null;
@@ -4152,6 +4231,7 @@
         const nextIdx = redemptionState.remainingPoolIndices.shift();
         animateTurnShutter(() => {
           currentPlayerIndex = nextIdx;
+          players[currentPlayerIndex].lastTurnDarts = [];
           turnDarts = [];
           turnStartScore = players[currentPlayerIndex].score;
           announcedFinishScoreInTurn = null;
@@ -4501,7 +4581,6 @@
 
       const mainScoreEl = document.getElementById('mainScore');
       mainScoreEl.textContent = active.score;
-      mainScoreEl.classList.remove('thrown-preview');
 
       const quoteFormatted = quality !== null ? `${quality}%` : '–';
       document.getElementById('scoreDetails').textContent = isLandscape
@@ -4685,9 +4764,11 @@
           `;
         }
 
-        playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
-        playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
-        playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
+        const count = upcomingIndices.length;
+        playersPanel.classList.toggle('hidden', count === 0);
+        playersPanel.classList.toggle('very-few-players', count > 0 && count <= 2);
+        playersPanel.classList.toggle('few-players', count > 2 && count <= 4);
+        playersPanel.classList.toggle('many-players', count >= 6);
 
         upcomingIndices.forEach((idx, i) => {
           const p = players[idx];
@@ -4695,14 +4776,19 @@
           const qualityText = pQuality !== null ? pQuality + '%' : '0%';
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
           const isLastRotatedPlayer = currentPosInPool > 0 && i === currentPosInPool - 1;
+          const storedSummary = formatDartsListSummary(p.lastTurnDarts);
 
           const row = document.createElement('div');
           row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''}`;
           const statusTag = p.rank ? ` (P${p.rank})` : '';
+          const subLineHtml = storedSummary
+            ? `<span class="passive-last-throws-sub">Letzte: ${escapeHtml(storedSummary)}</span>`
+            : '';
+
           row.innerHTML = `
             <span class="player-name-cell">
               <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
-              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
+              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}${subLineHtml}</span>
             </span>
             <span>${p.score}</span>
             <span>${p.totalDarts}</span>
