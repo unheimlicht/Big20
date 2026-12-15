@@ -264,11 +264,21 @@
       display: none;
     }
 
+    /* Highlighten des aktiven Spielers */
     .active-player-banner {
       display: flex;
       justify-content: flex-start;
       align-items: center;
       gap: 10px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      transition: background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .active-player-banner.active-player-highlight {
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 0 2px rgba(77, 107, 138, 0.35), 0 8px 20px rgba(15, 23, 42, 0.18);
     }
 
     .active-player-left {
@@ -300,7 +310,12 @@
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.4);
       opacity: 1;
-      transition: opacity 0.18s ease-out;
+      transition: opacity 0.18s ease-out, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .active-player-banner.active-player-highlight .player-avatar-hero {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(77, 107, 138, 0.55), 0 10px 22px rgba(15, 23, 42, 0.38);
     }
 
     .player-avatar-hero.hidden-during-overlay {
@@ -316,6 +331,20 @@
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
       text-align: left;
       white-space: nowrap;
+    }
+
+    .active-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      line-height: 1;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(77, 107, 138, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      color: var(--accent-blue-deep);
+      margin-top: 3px;
     }
 
     .dart-dots {
@@ -788,9 +817,21 @@
       transform: translateY(4px);
     }
 
-    @keyframes typewriterReveal {
-      0% { max-width: 0; opacity: 0.3; }
-      100% { max-width: 100%; opacity: 1; }
+    @keyframes soloLogSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.985);
+        background: rgba(77, 107, 138, 0.34);
+      }
+      55% {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.56);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        background: rgba(240, 246, 255, 0.28);
+      }
     }
 
     @keyframes codeCursorBlink {
@@ -847,8 +888,9 @@
       border-left: 2px solid var(--accent-blue-deep);
     }
 
-    .solo-log-line.typewriter-new {
-      animation: typewriterReveal 0.42s steps(44, end) both;
+    .solo-log-line.solo-log-animated-entry {
+      animation: soloLogSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      border-left: 2px solid var(--accent-blue-deep);
     }
 
     .solo-code-cursor {
@@ -871,6 +913,13 @@
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .player-row.current-active-row {
+      background: rgba(255, 255, 255, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1.5px rgba(77, 107, 138, 0.45);
     }
 
     .player-row-avatar {
@@ -1086,6 +1135,11 @@
         margin-top: clamp(4px, 1.2vh, 10px);
         font-size: clamp(1.05rem, 3.3vh, 1.45rem);
         line-height: 1.08;
+      }
+
+      .active-pill-tag {
+        order: 1;
+        align-self: center;
       }
 
       .score-details {
@@ -1701,11 +1755,12 @@
             <span class="card-meta-pill" id="cardMetaPill">– &bull; Würfe: 00 &bull; Quote: 000%</span>
           </div>
           <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
-          <div class="active-player-banner">
+          <div class="active-player-banner active-player-highlight" id="activePlayerBanner">
             <div class="active-player-left">
               <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
               <div class="active-player-text-col">
                 <span id="activePlayerLabel">Spieler 1 ist dran</span>
+                <span class="active-pill-tag" id="activePillTag">&#9679; Aktiv</span>
                 <div class="score-details" id="scoreDetails">Treffer: 0 von 0 &bull; Quote: –</div>
               </div>
             </div>
@@ -2038,6 +2093,7 @@
     let players = [];
     let soloCompletedRoundLogs = [];
     let latestLoggedRoundNumber = null;
+    let lastSoloLogAnimationKey = '';
     let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
     let activePoolIndices = [];
@@ -3565,6 +3621,7 @@
 
       soloCompletedRoundLogs = [];
       latestLoggedRoundNumber = null;
+      lastSoloLogAnimationKey = '';
       activePoolIndices = players.map((_, idx) => idx);
       currentRankToAssign = 1;
       currentPlayerIndex = activePoolIndices[0];
@@ -4185,6 +4242,13 @@
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
+      const bannerEl = document.getElementById('activePlayerBanner');
+      const pillTagEl = document.getElementById('activePillTag');
+      bannerEl.classList.toggle('active-player-highlight', !finished);
+      if (pillTagEl) {
+        pillTagEl.textContent = finished ? '● Beendet' : (redemptionState ? '● Nachwurf' : '● Aktiv');
+      }
+
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
@@ -4309,16 +4373,24 @@
         soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
 
         const htmlLines = [];
+        const currentAnimKey = `${roundNumber}-${active.totalDarts}-${turnDarts.length}-${latestLoggedRoundNumber ?? ''}`;
+        const shouldAnimateLog = currentAnimKey !== lastSoloLogAnimationKey && (turnDarts.length > 0 || soloCompletedRoundLogs.length > 0);
+        if (shouldAnimateLog) {
+          lastSoloLogAnimationKey = currentAnimKey;
+        }
+
         if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
           const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active);
-          htmlLines.push(`<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`);
+          const draftAnimClass = shouldAnimateLog && turnDarts.length > 0 ? 'solo-log-animated-entry' : '';
+          htmlLines.push(`<div class="solo-log-line active-draft-line ${draftAnimClass}">${liveDraftHtml}</div>`);
         }
 
         const reversedCompleted = [...soloCompletedRoundLogs].reverse();
         reversedCompleted.forEach((entry) => {
           const isNewest = entry.round === latestLoggedRoundNumber;
+          const animClass = (isNewest && shouldAnimateLog) ? 'solo-log-animated-entry' : '';
           const hsHtml = entry.hsTag ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>` : '';
-          htmlLines.push(`<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
+          htmlLines.push(`<div class="solo-log-line ${animClass}">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
         });
 
         soloLogEntries.innerHTML = htmlLines.join('');
@@ -4340,9 +4412,10 @@
           const pQuality = getPlayerQualityPercent(p);
           const qualityText = pQuality !== null ? pQuality + '%' : '0%';
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
+          const isCurrentRow = idx === currentPlayerIndex && !finished;
 
           const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isCurrentRow ? 'current-active-row' : ''} ${p.rank ? 'finished-row' : ''}`;
           const statusTag = p.rank ? ` (P${p.rank})` : '';
           row.innerHTML = `
             <span class="player-name-cell">
