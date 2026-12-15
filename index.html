@@ -55,7 +55,7 @@
       --avatar-shadow-dx: 0px;
       --avatar-shadow-dy: 18px;
       --score-shadow-dx: 0px;
-      --score-shadow-dy: 8px;
+      --score-shadow-dy: 12px;
     }
 
     * {
@@ -297,7 +297,6 @@
       padding-left: 4px;
     }
 
-    /* Verstärkter 3D-Effekt + deutlich sichtbarer Bewegungsschatten für das obere Spieler-Icon */
     .player-avatar-hero {
       width: clamp(66px, 9.2vh, 92px);
       height: clamp(66px, 9.2vh, 92px);
@@ -388,7 +387,7 @@
       }
     }
 
-    /* 3D-Wackeleffekt mit Schatten für den Restwert im oberen Container */
+    /* 3D-Wackeleffekt mit deutlich kräftigerem Schatten für den Restwert im oberen Container */
     .main-score {
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
@@ -397,9 +396,10 @@
       text-align: center;
       transform-style: preserve-3d;
       text-shadow:
-        var(--score-shadow-dx) var(--score-shadow-dy) 14px rgba(15, 23, 42, 0.52),
+        var(--score-shadow-dx) var(--score-shadow-dy) 22px rgba(15, 23, 42, 0.78),
+        0 6px 14px rgba(15, 23, 42, 0.58),
         0 2px 4px rgba(255, 255, 255, 0.98),
-        0 0 14px rgba(255, 255, 255, 0.90);
+        0 0 16px rgba(255, 255, 255, 0.92);
       animation: score3dWobble 2.8s ease-in-out infinite;
       will-change: transform, text-shadow;
     }
@@ -462,7 +462,7 @@
       justify-items: center;
       text-align: center;
       padding: 16px;
-      min-height: clamp(280px, 44vh, 360px);
+      min-height: clamp(256px, 40vh, 330px);
       border-radius: 18px;
       background: rgba(240, 246, 255, 0.14);
       backdrop-filter: blur(4px);
@@ -495,11 +495,11 @@
       word-break: break-word;
     }
 
-    /* Spieler-Icon beim Spielerwechsel auf ca. 95 % der Dartscheibe vergrößert */
+    /* Spieler-Icon beim Spielerwechsel ca. 10 % kompakter als zuvor */
     .spotlight-avatar {
       align-self: center;
-      width: min(244px, 68vw);
-      height: min(244px, 68vw);
+      width: min(220px, 61vw);
+      height: min(220px, 61vw);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
@@ -1118,13 +1118,13 @@
         top: 50%;
         left: 14px;
         right: 14px;
-        min-height: clamp(280px, 78vh, 360px);
+        min-height: clamp(252px, 70vh, 326px);
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
       }
 
       .spotlight-avatar {
-        width: min(260px, 72vh);
-        height: min(260px, 72vh);
+        width: min(234px, 65vh);
+        height: min(234px, 65vh);
       }
 
       .left-column {
@@ -2123,8 +2123,8 @@
       const shadowDy = (18 - normY * 12).toFixed(2);
       const avatarShadowDx = (-normX * 22).toFixed(2);
       const avatarShadowDy = (18 - normY * 16).toFixed(2);
-      const scoreShadowDx = (-normX * 10).toFixed(2);
-      const scoreShadowDy = (8 - normY * 7).toFixed(2);
+      const scoreShadowDx = (-normX * 14).toFixed(2);
+      const scoreShadowDy = (12 - normY * 10).toFixed(2);
 
       const root = document.documentElement.style;
       root.setProperty('--parallax-x', `${bgX}px`);
