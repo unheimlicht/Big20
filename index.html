@@ -147,7 +147,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 0 12px 10px;
+      padding: 0 12px 58px;
       overflow: hidden;
     }
 
@@ -778,7 +778,6 @@
       justify-content: flex-end;
     }
 
-    /* Aktive Spielerzeile unten: vergrößert & 3D-gekoppelt */
     .active-highlight-bar {
       position: relative;
       z-index: 7;
@@ -880,7 +879,6 @@
       margin: 0 7px;
     }
 
-    /* Rückgängig & + links/rechts knapp oberhalb der aktiven Zeile, an deren 3D-Effekt gekoppelt */
     .quick-action-bar {
       position: relative;
       z-index: 8;
@@ -900,13 +898,13 @@
       will-change: transform;
     }
 
-    /* Vollbild-Button unten mittig belassen */
+    /* Punkt 1: Vollbild-Button bleibt dauerhaft am unteren Bildrand */
     #fullscreenBtn {
       position: fixed;
       bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 15;
+      z-index: 20;
     }
 
     .solo-log-panel,
@@ -966,9 +964,10 @@
 
     .players-panel.hidden { display: none; }
 
+    /* Punkt 2: Spalte für letzte Würfe zwischen Name und Rest */
     .players-header {
       display: grid;
-      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      grid-template-columns: 1.25fr 1.15fr 0.62fr 0.62fr 0.82fr;
       font-size: 0.72rem;
       color: var(--text-passive-dark-gray);
       text-shadow: var(--text-shadow-light);
@@ -976,7 +975,8 @@
       border-bottom: 1px solid rgba(15, 23, 42, 0.18);
     }
 
-    .players-header span:not(:first-child) { text-align: right; }
+    .players-header span:nth-child(2) { text-align: center; }
+    .players-header span:nth-child(n+3) { text-align: right; }
 
     #playerList { position: relative; overflow: hidden; }
 
@@ -1060,10 +1060,9 @@
 
     .solo-hs-tag { color: var(--accent-blue-deep); font-weight: 800; }
 
-    /* Passive Spieler: reguläre dunkle Schriftfarbe & dynamische Größenanpassung nach Spielerzahl */
     .player-row {
       display: grid;
-      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      grid-template-columns: 1.25fr 1.15fr 0.62fr 0.62fr 0.82fr;
       align-items: center;
       padding: 3px 4px;
       border-radius: 7px;
@@ -1126,7 +1125,17 @@
       background: rgba(255, 255, 255, 0.10);
     }
 
-    .player-row span:not(:first-child) {
+    .passive-throws-col {
+      text-align: center;
+      font-size: 0.88em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-passive-dark-gray);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-row span:nth-child(n+3) {
       text-align: right;
       font-variant-numeric: tabular-nums;
       color: var(--text-passive-dark-gray);
@@ -1141,17 +1150,6 @@
     }
 
     .player-name-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .passive-last-throws-sub {
-      display: block;
-      font-size: 0.68em;
-      line-height: 1.1;
-      color: var(--text-passive-dark-gray);
-      opacity: 0.92;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1421,8 +1419,10 @@
       }
 
       #fullscreenBtn {
-        position: static;
-        transform: none;
+        position: fixed;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
       }
 
       .circle-icon-btn {
@@ -1974,7 +1974,6 @@
       <div class="bottom-section swipe-zone-below" id="swipeZoneBelow">
         <div class="quick-action-bar" id="quickActionBar">
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">&#8630;</button>
-          <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
           <button type="button" class="circle-icon-btn" id="plusMenuBtn" onclick="openContextMenu()" title="Menü öffnen">+</button>
         </div>
 
@@ -1993,6 +1992,7 @@
         <section class="players-panel" id="playersPanel">
           <div class="players-header">
             <span>Als nächstes</span>
+            <span>Letzte</span>
             <span>Rest</span>
             <span>Würfe</span>
             <span>Quote</span>
@@ -2003,6 +2003,8 @@
         </section>
       </div>
     </div>
+
+    <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
 
     <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
 
@@ -2343,7 +2345,7 @@
     let isDraggingVariantRibbon = false;
 
     function formatDartsListSummary(dartsList) {
-      if (!Array.isArray(dartsList) || dartsList.length === 0) return '';
+      if (!Array.isArray(dartsList) || dartsList.length === 0) return '–';
       const parts = [];
       dartsList.forEach((d) => {
         const used = Math.max(1, Number(d.dartsUsed) || 1);
@@ -4781,15 +4783,13 @@
           const row = document.createElement('div');
           row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''}`;
           const statusTag = p.rank ? ` (P${p.rank})` : '';
-          const subLineHtml = storedSummary
-            ? `<span class="passive-last-throws-sub">Letzte: ${escapeHtml(storedSummary)}</span>`
-            : '';
 
           row.innerHTML = `
             <span class="player-name-cell">
               <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
-              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}${subLineHtml}</span>
+              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
             </span>
+            <span class="passive-throws-col">${escapeHtml(storedSummary)}</span>
             <span>${p.score}</span>
             <span>${p.totalDarts}</span>
             <span>${qualityText}</span>
