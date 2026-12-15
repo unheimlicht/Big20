@@ -31,6 +31,7 @@
       --btn-red: rgba(220, 38, 38, 0.32);
       --btn-red-active: rgba(185, 28, 28, 0.58);
       --text-dark: #0f172a;
+      --text-passive: #334155;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
       --btn-text-halo:
         0 0 4px rgba(255, 255, 255, 0.99),
@@ -703,7 +704,7 @@
     }
 
     .quick-action-bar {
-      order: 2;
+      order: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -711,9 +712,38 @@
       flex-shrink: 0;
     }
 
+    /* Eigene Zeile mit Fokus auf dem aktiven Spieler knapp über dem unteren Container */
+    .active-player-strip {
+      order: 1;
+      display: grid;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 11px;
+      background: rgba(240, 246, 255, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.24);
+      font-size: 0.86rem;
+      line-height: 1.15;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+      flex-shrink: 0;
+    }
+
+    .active-player-strip.hidden {
+      display: none;
+    }
+
+    .active-player-strip span:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
     .solo-log-panel,
     .players-panel {
-      order: 1;
+      order: 2;
     }
 
     .circle-icon-btn {
@@ -765,7 +795,7 @@
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       font-size: 0.74rem;
-      color: #0f172a;
+      color: var(--text-passive);
       text-shadow: var(--text-shadow-light);
       padding: 0 4px 2px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.18);
@@ -786,11 +816,6 @@
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
       transform: translateY(4px);
-    }
-
-    @keyframes typewriterReveal {
-      0% { max-width: 0; opacity: 0.3; }
-      100% { max-width: 100%; opacity: 1; }
     }
 
     @keyframes codeCursorBlink {
@@ -847,10 +872,6 @@
       border-left: 2px solid var(--accent-blue-deep);
     }
 
-    .solo-log-line.typewriter-new {
-      animation: typewriterReveal 0.42s steps(44, end) both;
-    }
-
     .solo-code-cursor {
       display: inline-block;
       color: var(--accent-blue-deep);
@@ -867,7 +888,7 @@
       border-radius: 7px;
       font-size: 0.86rem;
       line-height: 1.15;
-      color: #0f172a;
+      color: var(--text-passive);
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
@@ -901,8 +922,8 @@
     .players-panel.very-few-players .player-row-avatar { width: 28px; height: 28px; }
 
     .player-row.next-up-row {
-      background: rgba(255, 255, 255, 0.26);
-      border-left: 3px solid rgba(77, 107, 138, 0.65);
+      background: rgba(255, 255, 255, 0.24);
+      border-left: 3px solid rgba(77, 107, 138, 0.55);
     }
 
     .player-row.finished-row {
@@ -1121,10 +1142,14 @@
         box-shadow: var(--container-drop-shadow);
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: flex-start;
+        gap: 6px;
         z-index: 6;
         overflow: hidden;
+      }
+
+      .active-player-strip {
+        order: 1;
       }
 
       .solo-log-panel:not(.hidden) {
@@ -1136,6 +1161,7 @@
 
       .players-panel,
       .solo-log-panel {
+        order: 2;
         position: relative;
         top: auto;
         bottom: auto;
@@ -1162,12 +1188,12 @@
         top: auto;
         left: auto;
         transform: none;
-        order: 2;
+        order: 3;
         width: 100%;
         max-width: 184px;
         align-self: center;
         justify-content: space-between;
-        margin-top: 0;
+        margin-top: auto;
         padding: 4px 4px 0;
         flex-shrink: 0;
       }
@@ -1716,6 +1742,8 @@
       </section>
 
       <div class="bottom-section swipe-zone-below" id="swipeZoneBelow">
+        <div class="active-player-strip hidden" id="activePlayerStrip"></div>
+
         <div class="quick-action-bar">
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">&#8630;</button>
           <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
@@ -1907,193 +1935,10 @@
       if (m) {
         const prefix = m[1] || '';
         const numFormatted = pad2(Number(m[2]));
-        return `${prefix}${numFormatted}`;
-      }
-      return str.padStart(2, '0');
-    }
-
-    function tryLockPortrait() {}
-
-    function isLandscapeNow() {
-      return window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
-    }
-
-    let pendingLandscapeFullscreen = false;
-
-    function requestFullscreenSafe() {
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().then(() => {
-            pendingLandscapeFullscreen = false;
-          }).catch(() => {});
-        } else {
-          pendingLandscapeFullscreen = false;
-        }
-      } catch (e) {}
-    }
-
-    function maybeEnterLandscapeFullscreen() {
-      if (!isLandscapeNow()) {
-        pendingLandscapeFullscreen = false;
-        return;
-      }
-      if (!document.fullscreenElement) {
-        pendingLandscapeFullscreen = true;
-        requestFullscreenSafe();
-      }
-    }
-
-    document.addEventListener('pointerdown', () => {
-      if (pendingLandscapeFullscreen && isLandscapeNow() && !document.fullscreenElement) {
-        requestFullscreenSafe();
-      }
-    }, { passive: true });
-
-    function toggleFullscreenMode() {
-      try {
-        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
-      } catch (e) {}
-    }
-
-    let baseBeta = null;
-    let baseGamma = null;
-    let parallaxActive = false;
-
-    function applyParallaxValues(normX, normY) {
-      const maxShift = 18;
-      const bgX = (-normX * maxShift).toFixed(2);
-      const bgY = (-normY * maxShift).toFixed(2);
-      const tiltRy = (normX * 7).toFixed(2);
-      const tiltRx = (-normY * 7).toFixed(2);
-      const shadowDx = (-normX * 14).toFixed(2);
-      const shadowDy = (16 - normY * 10).toFixed(2);
-
-      const root = document.documentElement.style;
-      root.setProperty('--parallax-x', `${bgX}px`);
-      root.setProperty('--parallax-y', `${bgY}px`);
-      root.setProperty('--tilt-rx', `${tiltRx}deg`);
-      root.setProperty('--tilt-ry', `${tiltRy}deg`);
-      root.setProperty('--shadow-dx', `${shadowDx}px`);
-      root.setProperty('--shadow-dy', `${shadowDy}px`);
-    }
-
-    function handleDeviceOrientation(event) {
-      if (event.gamma === null || event.beta === null) return;
-      if (baseGamma === null) {
-        baseGamma = event.gamma;
-        baseBeta = event.beta;
-      }
-
-      const dGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
-      const dBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
-
-      baseGamma += (event.gamma - baseGamma) * 0.015;
-      baseBeta += (event.beta - baseBeta) * 0.015;
-
-      applyParallaxValues(dGamma / 25, dBeta / 25);
-    }
-
-    function initParallaxSensors() {
-      if (parallaxActive) return;
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission()
-          .then((state) => {
-            if (state === 'granted') {
-              window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
-              parallaxActive = true;
-            }
-          })
-          .catch(() => {});
-      } else if ('DeviceOrientationEvent' in window) {
-        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
-        parallaxActive = true;
-      }
-    }
-
-    window.addEventListener('mousemove', (e) => {
-      if (parallaxActive && baseGamma !== null) return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      applyParallaxValues(nx * 0.65, ny * 0.65);
-    }, { passive: true });
-
-    function pulseKeyFeedback(btnEl, { isRedKey = false } = {}) {
-      if (!btnEl) return;
-      btnEl.classList.remove('key-pressed-feedback', 'red-key-jitter');
-      void btnEl.offsetWidth;
-      btnEl.classList.add('key-pressed-feedback');
-      if (isRedKey) btnEl.classList.add('red-key-jitter');
-      setTimeout(() => btnEl.classList.remove('key-pressed-feedback'), 180);
-      if (isRedKey) setTimeout(() => btnEl.classList.remove('red-key-jitter'), 260);
-    }
-
-    const QUALITY_BASELINE_POINTS = 20;
-    let selectedVariant = 'classic';
-    let selectedMode = 301;
-    let activeMultiplier = null;
-    let players = [];
-    let soloCompletedRoundLogs = [];
-    let latestLoggedRoundNumber = null;
-    let cursorJumpTarget = 'end';
-    let cursorJumpTimer = null;
-    let activePoolIndices = [];
-    let currentRankToAssign = 1;
-    let currentPlayerIndex = 0;
-    let roundNumber = 1;
-    let turnDarts = [];
-    let turnStartScore = 301;
-    let announcedFinishScoreInTurn = null;
-    let historyStack = [];
-    let isSwitchingTurn = false;
-    let gameOverState = false;
-    let isAnnouncingNextPlayer = false;
-    let isSlidingSpotlightOut = false;
-    let revealAvatarDuringExit = false;
-    let spotlightExitTimer = null;
-    let avatarRevealTimer = null;
-    let isShutterTransitioning = false;
-    let shutterTimer = null;
-    let isClosingContextMenu = false;
-    let contextMenuCloseTimer = null;
-
-    let redemptionState = null;
-    let pendingNextRankDecision = null;
-    let audioCtx = null;
-    let speechSequenceId = 0;
-
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let swipeCurrentDx = 0;
-    let isDraggingVariantRibbon = false;
-
-    function isGameFinished() {
-      return gameOverState || (players.length > 0 && players.every((p) => p.rank !== null));
-    }
-
-    function syncActionButtonsState() {
-      const lockAll = isSwitchingTurn;
-      document.getElementById('undoBtn').disabled = historyStack.length === 0 || lockAll;
-      document.getElementById('fullscreenBtn').disabled = lockAll;
-      document.getElementById('plusMenuBtn').disabled = lockAll;
-    }
-
-    function getVariantLabel(variant) {
-      return variant === 'classic' ? 'Dart' : 'Big20';
-    }
-
-    function getOtherVariant(variant) {
-      return variant === 'classic' ? 'big20' : 'classic';
-    }
-
-    function switchVariantKeepState(targetVariant) {
-      selectedVariant = targetVariant;
-      activeMultiplier = null;
-      renderAll();
-      showToast(`Modus: ${getVariantLabel(targetVariant)}`);
+        return `${prefix}${numFormatted}`; } return str.padStart(2, '0'); }  function tryLockPortrait() {}  function isLandscapeNow() { return window.matchMedia && window.matchMedia('(orientation: landscape)').matches; }  let pendingLandscapeFullscreen = false;  function requestFullscreenSafe() { try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().then(() => { pendingLandscapeFullscreen = false; }).catch(() => {}); } else { pendingLandscapeFullscreen = false; } } catch (e) {} }  function maybeEnterLandscapeFullscreen() { if (!isLandscapeNow()) { pendingLandscapeFullscreen = false; return; } if (!document.fullscreenElement) { pendingLandscapeFullscreen = true; requestFullscreenSafe(); } }  document.addEventListener('pointerdown', () => { if (pendingLandscapeFullscreen && isLandscapeNow() && !document.fullscreenElement) { requestFullscreenSafe(); } }, { passive: true });  function toggleFullscreenMode() { try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(() => {}); } else if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(() => {}); } } catch (e) {} }  let baseBeta = null; let baseGamma = null; let parallaxActive = false;  function applyParallaxValues(normX, normY) { const maxShift = 18; const bgX = (-normX * maxShift).toFixed(2); const bgY = (-normY * maxShift).toFixed(2); const tiltRy = (normX * 7).toFixed(2); const tiltRx = (-normY * 7).toFixed(2); const shadowDx = (-normX * 14).toFixed(2); const shadowDy = (16 - normY * 10).toFixed(2);  const root = document.documentElement.style; root.setProperty('--parallax-x', `${bgX}px`);
+      root.setProperty('--parallax-y', `${bgY}px`); root.setProperty('--tilt-rx', `${tiltRx}deg`);
+      root.setProperty('--tilt-ry', `${tiltRy}deg`); root.setProperty('--shadow-dx', `${shadowDx}px`);
+      root.setProperty('--shadow-dy', `${shadowDy}px`); }  function handleDeviceOrientation(event) { if (event.gamma === null \vert{}\vert{} event.beta === null) return; if (baseGamma === null) { baseGamma = event.gamma; baseBeta = event.beta; }  const dGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma)); const dBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));  baseGamma += (event.gamma - baseGamma) * 0.015; baseBeta += (event.beta - baseBeta) * 0.015;  applyParallaxValues(dGamma / 25, dBeta / 25); }  function initParallaxSensors() { if (parallaxActive) return; if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission() .then((state) => { if (state === 'granted') { window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true }); parallaxActive = true; } }) .catch(() => {}); } else if ('DeviceOrientationEvent' in window) { window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true }); parallaxActive = true; } }  window.addEventListener('mousemove', (e) => { if (parallaxActive && baseGamma !== null) return; const nx = (e.clientX / window.innerWidth) * 2 - 1; const ny = (e.clientY / window.innerHeight) * 2 - 1; applyParallaxValues(nx * 0.65, ny * 0.65); }, { passive: true });  function pulseKeyFeedback(btnEl, { isRedKey = false } = {}) { if (!btnEl) return; btnEl.classList.remove('key-pressed-feedback', 'red-key-jitter'); void btnEl.offsetWidth; btnEl.classList.add('key-pressed-feedback'); if (isRedKey) btnEl.classList.add('red-key-jitter'); setTimeout(() => btnEl.classList.remove('key-pressed-feedback'), 180); if (isRedKey) setTimeout(() => btnEl.classList.remove('red-key-jitter'), 260); }  const QUALITY_BASELINE_POINTS = 20; let selectedVariant = 'classic'; let selectedMode = 301; let activeMultiplier = null; let players = []; let soloCompletedRoundLogs = []; let cursorJumpTarget = 'end'; let cursorJumpTimer = null; let activePoolIndices = []; let currentRankToAssign = 1; let currentPlayerIndex = 0; let roundNumber = 1; let turnDarts = []; let turnStartScore = 301; let announcedFinishScoreInTurn = null; let historyStack = []; let isSwitchingTurn = false; let gameOverState = false; let isAnnouncingNextPlayer = false; let isSlidingSpotlightOut = false; let revealAvatarDuringExit = false; let spotlightExitTimer = null; let avatarRevealTimer = null; let isShutterTransitioning = false; let shutterTimer = null; let isClosingContextMenu = false; let contextMenuCloseTimer = null;  let redemptionState = null; let pendingNextRankDecision = null; let audioCtx = null; let speechSequenceId = 0;  let swipeStartX = 0; let swipeStartY = 0; let swipeCurrentDx = 0; let isDraggingVariantRibbon = false;  function isGameFinished() { return gameOverState \vert{}\vert{} (players.length > 0 && players.every((p) => p.rank !== null)); }  function syncActionButtonsState() { const lockAll = isSwitchingTurn; document.getElementById('undoBtn').disabled = historyStack.length === 0 \vert{}\vert{} lockAll; document.getElementById('fullscreenBtn').disabled = lockAll; document.getElementById('plusMenuBtn').disabled = lockAll; }  function getVariantLabel(variant) { return variant === 'classic' ? 'Dart' : 'Big20'; }  function getOtherVariant(variant) { return variant === 'classic' ? 'big20' : 'classic'; }  function switchVariantKeepState(targetVariant) { selectedVariant = targetVariant; activeMultiplier = null; renderAll(); showToast(`Modus: ${getVariantLabel(targetVariant)}`);
     }
 
     function buildKeypadGridHtmlForVariant(variant) {
@@ -2116,8 +1961,7 @@
           const label = activeMultiplier === 'double'
             ? `D${num}`
             : activeMultiplier === 'triple'
-              ? `T${num}`
-              : `${num}`;
+              ? `T${num}` : `${num}`;
           html += `<button type="button" class="dart-btn ${wouldBust ? 'bust-risk-btn' : ''}">${escapeHtml(label)}</button>`;
         }
         html += `<button type="button" class="dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}"><span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span></button>`;
@@ -2194,99 +2038,10 @@
       const targetDx = shouldSwitch ? (dx < 0 ? -stripWidth : stripWidth) : 0;
 
       track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      track.style.transform = `translate3d(${(-stripWidth + targetDx).toFixed(1)}px, 0, 0)`;
-
-      setTimeout(() => {
-        if (shouldSwitch) {
-          selectedVariant = getOtherVariant(selectedVariant);
-          activeMultiplier = null;
-        }
-        strip.classList.remove('visible');
-        track.style.transition = 'none';
-        track.style.transform = `translate3d(${(-stripWidth).toFixed(1)}px, 0, 0)`;
+      track.style.transform = `translate3d(${(-stripWidth + targetDx).toFixed(1)}px, 0, 0)`;  setTimeout(() => { if (shouldSwitch) { selectedVariant = getOtherVariant(selectedVariant); activeMultiplier = null; } strip.classList.remove('visible'); track.style.transition = 'none'; track.style.transform = `translate3d(${(-stripWidth).toFixed(1)}px, 0, 0)`;
         if (wrapper) wrapper.classList.remove('ribbon-dragging');
         renderAll();
-        if (shouldSwitch) showToast(`Modus: ${getVariantLabel(selectedVariant)}`);
-      }, 220);
-    }
-
-    function bindVariantSwipeZone(zoneEl) {
-      if (!zoneEl) return;
-
-      zoneEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isDraggingVariantRibbon || isGameFinished()) return;
-        swipeStartX = e.touches[0].clientX;
-        swipeStartY = e.touches[0].clientY;
-        swipeCurrentDx = 0;
-      }, { passive: true });
-
-      zoneEl.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length !== 1 || isSwitchingTurn || isGameFinished()) return;
-        const dx = e.touches[0].clientX - swipeStartX;
-        const dy = e.touches[0].clientY - swipeStartY;
-
-        if (!isDraggingVariantRibbon && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          isDraggingVariantRibbon = true;
-        }
-
-        if (isDraggingVariantRibbon) {
-          if (e.cancelable) e.preventDefault();
-          swipeCurrentDx = dx;
-          renderRibbonAtPixelOffset(dx);
-        }
-      }, { passive: false });
-
-      zoneEl.addEventListener('touchend', () => {
-        if (!isDraggingVariantRibbon) return;
-        const finalDx = swipeCurrentDx;
-        isDraggingVariantRibbon = false;
-        swipeCurrentDx = 0;
-        settleVariantRibbon(finalDx);
-      }, { passive: true });
-
-      zoneEl.addEventListener('touchcancel', () => {
-        if (!isDraggingVariantRibbon) return;
-        isDraggingVariantRibbon = false;
-        swipeCurrentDx = 0;
-        settleVariantRibbon(0);
-      }, { passive: true });
-    }
-
-    function triggerSoloCursorJump(target = 'throw') {
-      if (!isSoloGame()) return;
-      cursorJumpTarget = target;
-      if (cursorJumpTimer) clearTimeout(cursorJumpTimer);
-      cursorJumpTimer = setTimeout(() => {
-        cursorJumpTimer = null;
-        cursorJumpTarget = 'end';
-        renderAll();
-      }, 520);
-    }
-
-    function isSoloGame() {
-      return players.length === 1;
-    }
-
-    function getHighscoreBadgeForRound(player, roundQuality) {
-      if (!player) return '';
-      const hsList = getHighscores(selectedVariant);
-      const topEntry = hsList.length > 0 ? hsList[0] : null;
-      const ownEntry = hsList.find(
-        (item) => item.name.trim().toLowerCase() === player.name.trim().toLowerCase()
-      );
-      const refEntry = topEntry || ownEntry;
-      if (!refEntry) return '';
-
-      const matchesRecord =
-        (topEntry &&
-          topEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
-          Math.abs(topEntry.quality - roundQuality) <= 5) ||
-        (ownEntry &&
-          ownEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
-          Math.abs(ownEntry.quality - roundQuality) <= 5);
-
-      if (!matchesRecord) return '';
-      return ` [HS R${pad2(roundNumber)} ${pad3(roundQuality)}% ${refEntry.name}]`;
+        if (shouldSwitch) showToast(`Modus: ${getVariantLabel(selectedVariant)}`); }, 220); }  function bindVariantSwipeZone(zoneEl) { if (!zoneEl) return;  zoneEl.addEventListener('touchstart', (e) => { if (!e.touches \vert{}\vert{} e.touches.length !== 1 \vert{}\vert{} isSwitchingTurn \vert{}\vert{} isDraggingVariantRibbon \vert{}\vert{} isGameFinished()) return; swipeStartX = e.touches[0].clientX; swipeStartY = e.touches[0].clientY; swipeCurrentDx = 0; }, { passive: true });  zoneEl.addEventListener('touchmove', (e) => { if (!e.touches \vert{}\vert{} e.touches.length !== 1 \vert{}\vert{} isSwitchingTurn \vert{}\vert{} isGameFinished()) return; const dx = e.touches[0].clientX - swipeStartX; const dy = e.touches[0].clientY - swipeStartY;  if (!isDraggingVariantRibbon && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { isDraggingVariantRibbon = true; }  if (isDraggingVariantRibbon) { if (e.cancelable) e.preventDefault(); swipeCurrentDx = dx; renderRibbonAtPixelOffset(dx); } }, { passive: false });  zoneEl.addEventListener('touchend', () => { if (!isDraggingVariantRibbon) return; const finalDx = swipeCurrentDx; isDraggingVariantRibbon = false; swipeCurrentDx = 0; settleVariantRibbon(finalDx); }, { passive: true });  zoneEl.addEventListener('touchcancel', () => { if (!isDraggingVariantRibbon) return; isDraggingVariantRibbon = false; swipeCurrentDx = 0; settleVariantRibbon(0); }, { passive: true }); }  function triggerSoloCursorJump(target = 'quote') { if (!isSoloGame()) return; cursorJumpTarget = target; if (cursorJumpTimer) clearTimeout(cursorJumpTimer); cursorJumpTimer = setTimeout(() => { cursorJumpTimer = null; cursorJumpTarget = 'end'; renderAll(); }, 560); }  function isSoloGame() { return players.length === 1; }  function getHighscoreBadgeForRound(player, roundQuality) { if (!player) return ''; const hsList = getHighscores(selectedVariant); const topEntry = hsList.length > 0 ? hsList[0] : null; const ownEntry = hsList.find( (item) => item.name.trim().toLowerCase() === player.name.trim().toLowerCase() ); const refEntry = topEntry \vert{}\vert{} ownEntry; if (!refEntry) return '';  const matchesRecord = (topEntry && topEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() && Math.abs(topEntry.quality - roundQuality) <= 5) \vert{}\vert{} (ownEntry && ownEntry.name.trim().toLowerCase() === player.name.trim().toLowerCase() && Math.abs(ownEntry.quality - roundQuality) <= 5);  if (!matchesRecord) return ''; return ` [HS R${pad2(roundNumber)} ${pad3(roundQuality)}\%${refEntry.name}]`;
     }
 
     function buildSoloCompletedRoundEntry(completedRoundNum, player) {
@@ -2316,7 +2071,7 @@
 
       return {
         round: completedRoundNum,
-        baseText: `Runde ${pad2(completedRoundNum)} | ${pad2(cumulativeDarts)} Würfe | Quote ${pad3(roundQuality)}% | ${throwsFormatted}`,
+        baseText: `Runde ${pad2(completedRoundNum)} \vert{}${pad2(cumulativeDarts)} Würfe | Quote ${pad3(roundQuality)}\% \vert{}${throwsFormatted}`,
         hsTag
       };
     }
@@ -2327,7 +2082,6 @@
 
       const entry = buildSoloCompletedRoundEntry(completedRoundNum, player);
       soloCompletedRoundLogs.push(entry);
-      latestLoggedRoundNumber = completedRoundNum;
     }
 
     function buildSoloLiveDraftHtml(currentRoundNum, player) {
@@ -2357,13 +2111,16 @@
         : '';
 
       const cursorHtml = `<span class="solo-code-cursor">▌</span>`;
-      const quoteStr = `Quote ${pad3(liveQuality)}%`;
+      const dartsStr = `${escapeHtml(pad2(cumulativeDarts))} Würfe`; const quoteStr = `Quote ${escapeHtml(pad3(liveQuality))}%`;
+
+      // Cursor an der Stelle setzen, an der gerade neu berechnet wurde
+      const dartsWithCursor = cursorJumpTarget === 'darts' ? `${dartsStr}${cursorHtml}` : dartsStr;
       const quoteWithCursor = cursorJumpTarget === 'quote' ? `${quoteStr}${cursorHtml}` : quoteStr;
-      const throwsWithCursor = cursorJumpTarget === 'throw' ? `${throwsPart}${cursorHtml}` : throwsPart;
+      const throwsWithCursor = cursorJumpTarget === 'throw' ? `${escapeHtml(throwsPart)}${cursorHtml}` : escapeHtml(throwsPart);
       const endCursor = cursorJumpTarget === 'end' ? cursorHtml : '';
       const hsHtml = hsTag ? ` <span class="solo-hs-tag">${escapeHtml(hsTag)}</span>` : '';
 
-      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${escapeHtml(pad2(cumulativeDarts))} Würfe | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}${endCursor}`;
+      return `Runde ${escapeHtml(pad2(currentRoundNum))} \vert{}${dartsWithCursor} | ${quoteWithCursor} \vert{}${throwsWithCursor}${hsHtml}${endCursor}`;
     }
 
     function getRemainingDartsInCurrentTurn() {
@@ -2579,7 +2336,7 @@
       overlayEl.innerHTML = expanded.slice(0, 3).map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
         return `
-          <div class="dart-board-pin ${pos.isMiss ? 'miss-pin' : ''}" style="left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%;">
+          <div class="dart-board-pin ${pos.isMiss ? 'miss-pin' : ''}" style="left: ${pos.x.toFixed(1)}\%; top:${pos.y.toFixed(1)}%;">
             <span class="dart-board-pin-arrow">&#127919;</span>
             <span class="dart-board-pin-tag">${escapeHtml(pos.label)}</span>
           </div>
@@ -2628,7 +2385,7 @@
       renderAll({ skipShutterReset: true });
 
       const baseTurnText = formatTurnAnnouncement(player, isRedemption);
-      const fullText = prefixText ? `${prefixText} ${baseTurnText}` : baseTurnText;
+      const fullText = prefixText ? `${prefixText}${baseTurnText}` : baseTurnText;
 
       speakGerman(fullText, () => {
         isSlidingSpotlightOut = true;
@@ -2671,28 +2428,11 @@
       const options = [];
       if (variant === 'classic') {
         for (let n = 20; n >= 1; n--) {
-          if (n * 3 === score) options.push({ spoken: `Triple ${n}`, isPlainSingle: false });
-        }
-        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
-        for (let n = 20; n >= 1; n--) {
-          if (n * 2 === score) options.push({ spoken: `Doppel ${n}`, isPlainSingle: false });
+          if (n * 3 === score) options.push({ spoken: `Triple ${n}`, isPlainSingle: false }); } if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false }); for (let n = 20; n >= 1; n--) { if (n * 2 === score) options.push({ spoken: `Doppel ${n}`, isPlainSingle: false });
         }
         if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
-        if (score >= 1 && score <= 20) options.push({ spoken: `${score}`, isPlainSingle: true });
-      } else {
-        if (darts >= 2 && score === 120) return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
-        if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
-        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
-        if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
-        if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
-        if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });
-
-        if (score < 20) {
-          const hasDouble = score % 2 === 0 && score / 2 <= 10;
-          const hasTriple = score % 3 === 0 && score / 3 <= 6;
-          if (hasDouble) options.push({ spoken: `Doppel ${score / 2}`, isPlainSingle: false });
-          if (hasTriple) options.push({ spoken: `Triple ${score / 3}`, isPlainSingle: false });
-          options.push({ spoken: `${score}`, isPlainSingle: !hasDouble && !hasTriple });
+        if (score >= 1 && score <= 20) options.push({ spoken: `${score}`, isPlainSingle: true }); } else { if (darts >= 2 && score === 120) return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }]; if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false }); if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false }); if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false }); if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false }); if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });  if (score < 20) { const hasDouble = score \% 2 === 0 && score / 2 <= 10; const hasTriple = score \% 3 === 0 && score / 3 <= 6; if (hasDouble) options.push({ spoken: `Doppel ${score / 2}`, isPlainSingle: false });
+          if (hasTriple) options.push({ spoken: `Triple ${score / 3}`, isPlainSingle: false }); options.push({ spoken: `${score}`, isPlainSingle: !hasDouble && !hasTriple });
         }
       }
 
@@ -2715,7 +2455,7 @@
       if (options.length === 1) {
         return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken}?`;
       }
-      return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken} oder ${options[1].spoken}?`;
+      return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken} oder${options[1].spoken}?`;
     }
 
     function openRulesModal() {
@@ -2737,1651 +2477,4 @@
           <li><strong>Startwerte:</strong> 301, 501, 701 oder 901 bis exakt <strong>0</strong>.</li>
           <li><strong>Zählende Treffer:</strong> Es zählen nur 20er-Treffer (Single-20, Doppel-20, Triple-20) sowie Bull (25) und Bulls Eye (50). Alles andere zählt 0.</li>
           <li><strong>Bereich ab 59 &amp; unter 20:</strong> Ab 59 werden hohe Treffer stufenweise ausgegraut; unter 20 erscheinen passende Finish-Schaltflächen.</li>
-          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0; nachfolgende Spieler in der Runde können bei weniger Würfen nachziehen.</li>
-          <li><strong>Quote &amp; Plätze:</strong> 20 Punkte = 100 % (Triple-20 = 300 %); ab 3 Spielern lassen sich Folgeplätze ausspielen.</li>
-        `;
-      }
-
-      document.getElementById('rulesModal').classList.remove('hidden');
-    }
-
-    function closeRulesModal(event) {
-      if (event && event.target && event.target.id !== 'rulesModal') return;
-      document.getElementById('rulesModal').classList.add('hidden');
-    }
-
-    function formatButtonLabelHtml(label) {
-      if (label === '0') return `<span>0</span>`;
-      if (label === 'Bull') return `<span class="btn-single-big">Bull</span>`;
-      if (label === 'Bulls Eye') {
-        return `<span class="btn-two-line"><span class="btn-line-top">Bulls</span><span class="btn-line-bottom stretch-word">Eye</span></span>`;
-      }
-      const match = label.match(/^(Triple|Doppel|Single)-(\d+)$/);
-      if (match) {
-        const word = match[1];
-        const num = match[2];
-        const scaleClass = num.length === 1 ? 'stretch-num' : 'stretch-word';
-        return `<span class="btn-two-line"><span class="btn-line-top">${word}</span><span class="btn-line-bottom ${scaleClass}">${num}</span></span>`;
-      }
-      return `<span>${escapeHtml(label)}</span>`;
-    }
-
-    function formatTurnAnnouncement(player, isRedemption) {
-      const parts = [];
-      if (isSoloGame()) {
-        parts.push(`Runde ${roundNumber}.`);
-        parts.push(`Restliche Punkte ${player.score}.`);
-      } else {
-        if (players.length > 1) {
-          parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
-        }
-        const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-        if (finishSentence) {
-          parts.push(finishSentence);
-        } else {
-          const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
-          if (!isFreshStartInFirstRound) parts.push(`Restliche Punkte ${player.score}.`);
-        }
-      }
-      return parts.join(' ').trim();
-    }
-
-    function getDartRelativeQuality(points) {
-      const val = Math.max(0, Number(points) || 0);
-      return (val / QUALITY_BASELINE_POINTS) * 100;
-    }
-
-    function getPlayerQualityPercent(player) {
-      if (!player || player.totalDarts <= 0) return null;
-      const sumQuality = typeof player.qualitySum === 'number'
-        ? player.qualitySum
-        : (player.totalHits || 0) * 100;
-      return Math.round(sumQuality / player.totalDarts);
-    }
-
-    function addDartsToPlayerStats(player, pointsPerDart, dartsCount) {
-      const dartRelQuality = getDartRelativeQuality(pointsPerDart);
-      player.totalDarts += dartsCount;
-      player.qualitySum = (player.qualitySum || 0) + dartRelQuality * dartsCount;
-      if (pointsPerDart > 0) player.totalHits += dartsCount;
-    }
-
-    function ensureAudioContext() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playSynthVoice(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.2) {
-      const now = ctx.currentTime + startOffset;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + duration + 0.03);
-    }
-
-    function playMathematicalSound({ points = 0, isCheckout = false, isBustOrZero = false, isGameStart = false }) {
-      try {
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-
-        if (isGameStart) {
-          playSynthVoice(ctx, 261.63, 0.00, 0.16, 'triangle', 0.18);
-          playSynthVoice(ctx, 392.00, 0.09, 0.18, 'triangle', 0.19);
-          playSynthVoice(ctx, 523.25, 0.18, 0.34, 'sine', 0.22);
-          return;
-        }
-
-        if (isBustOrZero || points <= 0) {
-          playSynthVoice(ctx, 130.81, 0.00, 0.24, 'sawtooth', 0.13);
-          playSynthVoice(ctx, 92.50, 0.08, 0.32, 'triangle', 0.17);
-          return;
-        }
-
-        if (isCheckout) {
-          const finishChord = [523.25, 659.25, 783.99, 1046.50];
-          finishChord.forEach((f, idx) => {
-            playSynthVoice(ctx, f, idx * 0.07, 0.42 - idx * 0.04, 'sine', 0.18);
-          });
-          return;
-        }
-
-        const q = Math.max(0.01, Math.min(1, points / 60));
-        const rootFreq = 220 * Math.pow(3, q);
-
-        if (q >= 0.75) {
-          playSynthVoice(ctx, rootFreq, 0.00, 0.32, 'sine', 0.20);
-          playSynthVoice(ctx, rootFreq * 1.25, 0.03, 0.30, 'triangle', 0.15);
-          playSynthVoice(ctx, rootFreq * 1.5, 0.06, 0.36, 'sine', 0.16);
-        } else if (q >= 0.40) {
-          playSynthVoice(ctx, rootFreq, 0.00, 0.28, 'triangle', 0.19);
-          playSynthVoice(ctx, rootFreq * 1.5, 0.05, 0.26, 'sine', 0.14);
-        } else {
-          playSynthVoice(ctx, rootFreq, 0.00, 0.24, 'triangle', 0.21);
-        }
-      } catch (e) {}
-    }
-
-    function playNewHighscoreSound() {
-      try {
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-        const notes = [523.25, 659.25, 783.99, 987.77, 1046.50];
-        notes.forEach((freq, i) => {
-          playSynthVoice(ctx, freq, i * 0.085, 0.45, 'triangle', 0.18);
-          playSynthVoice(ctx, freq * 2, i * 0.085, 0.35, 'sine', 0.07);
-        });
-      } catch (e) {}
-    }
-
-    function triggerHaptic(hapticType) {
-      if (!navigator.vibrate) return;
-      switch (hapticType) {
-        case 'single20': navigator.vibrate([65]); break;
-        case 'double20':
-        case 'bull': navigator.vibrate([65, 55, 65]); break;
-        case 'triple20':
-        case 'bullseye': navigator.vibrate([65, 55, 65, 55, 65]); break;
-        case 'miss':
-        case 'bust': navigator.vibrate([280]); break;
-        default: navigator.vibrate([60]); break;
-      }
-    }
-
-    function feedbackForThrow(type, mathParams = {}) {
-      triggerHaptic(type);
-      playMathematicalSound(mathParams);
-    }
-
-    function cancelSpeechQueue() {
-      speechSequenceId++;
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-    }
-
-    function speakGerman(text, onDone) {
-      if (!text || !text.trim()) {
-        if (onDone) onDone();
-        return;
-      }
-
-      const currentSeq = ++speechSequenceId;
-      if (!('speechSynthesis' in window)) {
-        if (onDone) onDone();
-        return;
-      }
-
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'de-DE';
-        utterance.rate = 1.2;
-
-        const voices = window.speechSynthesis.getVoices();
-        const deVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('de'));
-        if (deVoice) utterance.voice = deVoice;
-
-        let finished = false;
-        const finishOnce = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(fallbackTimer);
-          if (currentSeq !== speechSequenceId) return;
-          if (onDone) onDone();
-        };
-
-        const fallbackTimer = setTimeout(finishOnce, 5200);
-        utterance.onend = finishOnce;
-        utterance.onerror = finishOnce;
-
-        setTimeout(() => {
-          if (currentSeq !== speechSequenceId) return;
-          window.speechSynthesis.speak(utterance);
-        }, 30);
-      } catch (e) {
-        if (currentSeq === speechSequenceId && onDone) onDone();
-      }
-    }
-
-    function getHighscoreStorageKey(variant = selectedVariant) {
-      return variant === 'classic' ? 'big20_top10_classic' : 'big20_top10_big20';
-    }
-
-    function isBetterScore(candidate, existing) {
-      if (!existing) return true;
-      if (candidate.quality !== existing.quality) return candidate.quality > existing.quality;
-      if (candidate.darts !== existing.darts) return candidate.darts < existing.darts;
-      return candidate.mode > existing.mode;
-    }
-
-    function getHighscores(variant = selectedVariant) {
-      try {
-        const keyName = getHighscoreStorageKey(variant);
-        const raw = JSON.parse(localStorage.getItem(keyName) || '[]');
-        const list = Array.isArray(raw) ? raw.filter((e) => e && e.name) : [];
-        list.sort((a, b) => {
-          if (b.quality !== a.quality) return b.quality - a.quality;
-          if (a.darts !== b.darts) return a.darts - b.darts;
-          return b.mode - a.mode;
-        });
-        return list.slice(0, TOP10_LIMIT);
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function getTop1HeaderSummary(variant = selectedVariant) {
-      const top1 = getHighscores(variant)[0];
-      if (!top1) return '– • Würfe: 00 • Quote: 000%';
-      return `${top1.name} • Würfe: ${pad2(top1.darts)} • Quote: ${pad3(top1.quality)}%`;
-    }
-
-    function getHighscoreDetailLine(variant = selectedVariant) {
-      const top1 = getHighscores(variant)[0];
-      if (!top1) return '– • Würfe: 00 • Quote: 000%';
-      return `${top1.name} • Würfe: ${pad2(top1.darts)} • Quote: ${pad3(top1.quality)}%`;
-    }
-
-    function recordHighscore(player, rank) {
-      const quality = getPlayerQualityPercent(player) ?? 0;
-
-      const candidate = {
-        name: player.name.trim(),
-        quality,
-        darts: player.totalDarts,
-        hits: player.totalHits,
-        mode: selectedMode,
-        variant: selectedVariant,
-        rank,
-        date: new Date().toLocaleDateString('de-DE')
-      };
-
-      const prevList = getHighscores(selectedVariant);
-      const prevTop = prevList.length > 0 ? prevList[0] : null;
-      const wasBetterThanTop1 = !prevTop || isBetterScore(candidate, prevTop);
-
-      const merged = [...prevList, candidate];
-      merged.sort((a, b) => {
-        if (b.quality !== a.quality) return b.quality - a.quality;
-        if (a.darts !== b.darts) return a.darts - b.darts;
-        return b.mode - a.mode;
-      });
-      const top10List = merged.slice(0, TOP10_LIMIT);
-
-      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(top10List));
-
-      const boardPosition = top10List.findIndex(
-        (item) =>
-          item.name.trim().toLowerCase() === candidate.name.toLowerCase() &&
-          item.quality === candidate.quality &&
-          item.darts === candidate.darts
-      ) + 1;
-      const isNewHighscore = boardPosition > 0 && (wasBetterThanTop1 || boardPosition <= TOP10_LIMIT);
-
-      return {
-        isNewHighscore,
-        isNewTop1: wasBetterThanTop1,
-        boardPosition: boardPosition > 0 ? boardPosition : top10List.length,
-        totalEntries: top10List.length,
-        previousTop: prevTop,
-        list: top10List
-      };
-    }
-
-    function openHighscoreModal() {
-      const list = getHighscores(selectedVariant);
-      const container = document.getElementById('highscoreContent');
-      const modalTitle = document.getElementById('highscoreModalTitle');
-      const variantName = getVariantLabel(selectedVariant);
-      modalTitle.innerHTML = `&#127942; ${variantName} Top 10`;
-
-      if (list.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Top-10-Einträge gespeichert.</p>`;
-      } else {
-        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => `
-          <tr>
-            <td><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
-            <td><strong>${pad3(item.quality)}%</strong></td>
-            <td>${pad2(item.darts)}W</td>
-          </tr>
-        `).join('');
-
-        container.innerHTML = `
-          <table class="highscore-table">
-            <thead>
-              <tr>
-                <th>Platz / Spieler</th>
-                <th>Quote</th>
-                <th>Würfe</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
-      }
-
-      document.getElementById('highscoreModal').classList.remove('hidden');
-    }
-
-    function closeHighscoreModal(event) {
-      if (event && event.target && event.target.id !== 'highscoreModal') return;
-      document.getElementById('highscoreModal').classList.add('hidden');
-    }
-
-    function resetHighscore() {
-      localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
-      openHighscoreModal();
-      renderAll();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function getCheckoutCombinationsUnder20(target) {
-      const combos = [];
-      if (target < 1 || target >= 20) return combos;
-
-      combos.push({ label: `${target}`, points: target, dartsUsed: 1, sound: 'single20' });
-      if (target % 2 === 0) {
-        combos.push({ label: `Doppel-${target / 2}`, points: target, dartsUsed: 1, sound: 'double20' });
-      }
-      if (target % 3 === 0) {
-        combos.push({ label: `Triple-${target / 3}`, points: target, dartsUsed: 1, sound: 'triple20' });
-      }
-      return combos;
-    }
-
-    function getKnownPlayers() {
-      try {
-        const raw = JSON.parse(localStorage.getItem('big20_known_players') || '[]');
-        return Array.isArray(raw) ? raw.filter((item) => item && item.name) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function upsertKnownPlayers(profiles) {
-      if (!Array.isArray(profiles) || profiles.length === 0) return;
-      const existing = getKnownPlayers();
-      const mapByKey = new Map();
-
-      existing.forEach((item) => {
-        const key = item.name.trim().toLowerCase();
-        if (key) mapByKey.set(key, { name: item.name.trim(), avatar: item.avatar || DEFAULT_AVATAR_URL });
-      });
-
-      profiles.forEach((prof) => {
-        const cleanName = (prof.name || '').trim();
-        if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
-        const key = cleanName.toLowerCase();
-        const prev = mapByKey.get(key);
-        const chosenAvatar = (prof.avatar && prof.avatar !== DEFAULT_AVATAR_URL)
-          ? prof.avatar
-          : (prev ? prev.avatar : DEFAULT_AVATAR_URL);
-        mapByKey.set(key, { name: cleanName, avatar: chosenAvatar });
-      });
-
-      try { localStorage.setItem('big20_known_players', JSON.stringify(Array.from(mapByKey.values()))); } catch (e) {}
-      renderKnownPlayersBar();
-    }
-
-    function renderKnownPlayersBar() {
-      const section = document.getElementById('knownPlayersSection');
-      const chipsEl = document.getElementById('knownPlayersChips');
-      if (!section || !chipsEl) return;
-
-      const known = getKnownPlayers();
-      if (known.length === 0) {
-        section.classList.add('hidden');
-        chipsEl.innerHTML = '';
-        return;
-      }
-
-      section.classList.remove('hidden');
-      chipsEl.innerHTML = known.map((kp) => `
-        <button type="button" class="known-player-chip" onclick="selectKnownPlayerFromChip('${escapeHtml(encodeURIComponent(kp.name))}')">
-          <img src="${escapeHtml(kp.avatar || DEFAULT_AVATAR_URL)}" alt="" />
-          <span>${escapeHtml(kp.name)}</span>
-        </button>
-      `).join('');
-    }
-
-    function applyKnownPlayerToRow(wrapperEl, knownPlayer) {
-      if (!wrapperEl || !knownPlayer) return;
-      const row = wrapperEl.querySelector('.player-input-row');
-      if (!row) return;
-      const inp = row.querySelector('input[type="text"]');
-      const thumb = row.querySelector('.avatar-pick-btn img');
-      const avatar = knownPlayer.avatar || DEFAULT_AVATAR_URL;
-      if (inp) inp.value = knownPlayer.name;
-      row.dataset.avatar = avatar;
-      if (thumb) thumb.src = avatar;
-      hideAutocompleteForWrapper(wrapperEl);
-    }
-
-    function selectKnownPlayerFromChip(encodedName) {
-      const targetName = decodeURIComponent(encodedName);
-      const known = getKnownPlayers().find((k) => k.name === targetName);
-      if (!known) return;
-
-      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
-      const existingWrapper = wrappers.find((w) => {
-        const inp = w.querySelector('input[type="text"]');
-        return inp && inp.value.trim().toLowerCase() === known.name.toLowerCase();
-      });
-      if (existingWrapper) {
-        applyKnownPlayerToRow(existingWrapper, known);
-        return;
-      }
-
-      const placeholderWrapper = wrappers.find((w) => {
-        const inp = w.querySelector('input[type="text"]');
-        return !inp || !inp.value.trim() || /^Spieler\s+\d+$/i.test(inp.value.trim());
-      });
-
-      if (placeholderWrapper) applyKnownPlayerToRow(placeholderWrapper, known);
-      else addPlayerInput(known.name, known.avatar || DEFAULT_AVATAR_URL);
-    }
-
-    function hideAutocompleteForWrapper(wrapperEl) {
-      if (!wrapperEl) return;
-      const dd = wrapperEl.querySelector('.autocomplete-dropdown');
-      if (dd) {
-        dd.classList.add('hidden');
-        dd.innerHTML = '';
-      }
-      if (activeAutocompleteRow === wrapperEl) activeAutocompleteRow = null;
-    }
-
-    function updateAutocompleteForInput(inputEl) {
-      const wrapper = inputEl.closest('.player-input-wrapper');
-      if (!wrapper) return;
-      const dd = wrapper.querySelector('.autocomplete-dropdown');
-      if (!dd) return;
-
-      const query = inputEl.value.trim().toLowerCase();
-      const known = getKnownPlayers();
-      const matches = query ? known.filter((k) => k.name.toLowerCase().includes(query)) : known;
-
-      if (matches.length === 0) {
-        dd.classList.add('hidden');
-        dd.innerHTML = '';
-        return;
-      }
-
-      activeAutocompleteRow = wrapper;
-      dd.innerHTML = matches.map((m) => `
-        <button type="button" class="autocomplete-item" onmousedown="event.preventDefault(); selectAutocompleteMatch(this, '${escapeHtml(encodeURIComponent(m.name))}')">
-          <img src="${escapeHtml(m.avatar || DEFAULT_AVATAR_URL)}" alt="" />
-          <span>${escapeHtml(m.name)}</span>
-        </button>
-      `).join('');
-      dd.classList.remove('hidden');
-    }
-
-    function selectAutocompleteMatch(btnEl, encodedName) {
-      const wrapper = btnEl.closest('.player-input-wrapper');
-      const targetName = decodeURIComponent(encodedName);
-      const known = getKnownPlayers().find((k) => k.name === targetName);
-      if (wrapper && known) applyKnownPlayerToRow(wrapper, known);
-    }
-
-    document.addEventListener('click', (e) => {
-      if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) {
-        hideAutocompleteForWrapper(activeAutocompleteRow);
-      }
-    });
-
-    function openAvatarFocusModal(dataUrl, targetRow) {
-      pendingFocusImage = { dataUrl, targetRow };
-      const imgEl = document.getElementById('avatarFocusPreviewImg');
-      const ox = document.getElementById('focusOffsetX');
-      const oy = document.getElementById('focusOffsetY');
-      const zoom = document.getElementById('focusZoom');
-      ox.value = 0;
-      oy.value = 0;
-      zoom.value = 100;
-      imgEl.src = dataUrl;
-      updateFocusPreview();
-      document.getElementById('avatarFocusModal').classList.remove('hidden');
-    }
-
-    function updateFocusPreview() {
-      const imgEl = document.getElementById('avatarFocusPreviewImg');
-      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
-      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
-      const z = (Number(document.getElementById('focusZoom').value) || 100) / 100;
-
-      const tx = -50 + ox * 0.35;
-      const ty = -50 + oy * 0.35;
-      imgEl.style.width = `${(210 * z).toFixed(1)}px`;
-      imgEl.style.height = `${(210 * z).toFixed(1)}px`;
-      imgEl.style.objectFit = 'cover';
-      imgEl.style.transform = `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
-    }
-
-    function cancelAvatarFocusModal(event) {
-      if (event && event.target && event.target.id !== 'avatarFocusModal') return;
-      pendingFocusImage = null;
-      document.getElementById('avatarFocusModal').classList.add('hidden');
-    }
-
-    function saveAvatarFocusSelection() {
-      if (!pendingFocusImage) return;
-      const { dataUrl, targetRow } = pendingFocusImage;
-      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
-      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
-      const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
-
-      const img = new Image();
-      img.onload = () => {
-        const size = 240;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        const natW = img.naturalWidth || img.width;
-        const natH = img.naturalHeight || img.height;
-        const baseScale = Math.max(size / natW, size / natH) * zoom;
-        const drawW = natW * baseScale;
-        const drawH = natH * baseScale;
-
-        const maxShiftX = Math.max(0, (drawW - size) / 2);
-        const maxShiftY = Math.max(0, (drawH - size) / 2);
-        const dx = (size - drawW) / 2 + (ox / 100) * maxShiftX;
-        const dy = (size - drawH) / 2 + (oy / 100) * maxShiftY;
-
-        ctx.drawImage(img, dx, dy, drawW, drawH);
-        const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
-
-        if (targetRow) {
-          targetRow.dataset.avatar = finalUrl;
-          const thumb = targetRow.querySelector('.avatar-pick-btn img');
-          if (thumb) thumb.src = finalUrl;
-          const inp = targetRow.querySelector('input[type="text"]');
-          const currentName = inp ? inp.value.trim() : '';
-          if (currentName) upsertKnownPlayers([{ name: currentName, avatar: finalUrl }]);
-        }
-
-        pendingFocusImage = null;
-        document.getElementById('avatarFocusModal').classList.add('hidden');
-      };
-      img.src = dataUrl;
-    }
-
-    (function bindFocusStageDrag() {
-      const stage = document.getElementById('avatarFocusStage');
-      if (!stage) return;
-      stage.addEventListener('pointerdown', (e) => {
-        focusDragStart = {
-          x: e.clientX,
-          y: e.clientY,
-          ox: Number(document.getElementById('focusOffsetX').value) || 0,
-          oy: Number(document.getElementById('focusOffsetY').value) || 0
-        };
-        stage.setPointerCapture(e.pointerId);
-      });
-      stage.addEventListener('pointermove', (e) => {
-        if (!focusDragStart) return;
-        const dx = e.clientX - focusDragStart.x;
-        const dy = e.clientY - focusDragStart.y;
-        document.getElementById('focusOffsetX').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.ox + dx * 1.1)));
-        document.getElementById('focusOffsetY').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.oy + dy * 1.1)));
-        updateFocusPreview();
-      });
-      const stopDrag = () => { focusDragStart = null; };
-      stage.addEventListener('pointerup', stopDrag);
-      stage.addEventListener('pointercancel', stopDrag);
-    })();
-
-    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      const targetRow = pendingAvatarRow;
-      e.target.value = '';
-      pendingAvatarRow = null;
-      if (!file || !targetRow) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          openAvatarFocusModal(reader.result, targetRow);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function triggerAvatarPicker(btn) {
-      const row = btn.closest('.player-input-row');
-      if (!row) return;
-      pendingAvatarRow = row;
-      document.getElementById('avatarFileInput').click();
-    }
-
-    function resetRowAvatar(btn) {
-      const row = btn.closest('.player-input-row');
-      if (!row) return;
-      row.dataset.avatar = DEFAULT_AVATAR_URL;
-      const thumb = row.querySelector('.avatar-pick-btn img');
-      if (thumb) thumb.src = DEFAULT_AVATAR_URL;
-    }
-
-    function savePlayerProfilesToStorage(profiles) {
-      upsertKnownPlayers(profiles);
-      try {
-        localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
-        localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
-      } catch (e) {
-        try { localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name))); } catch (e2) {}
-      }
-    }
-
-    function getActiveProfilesFromInputsOrStorage() {
-      let savedProfiles = null;
-      try { savedProfiles = JSON.parse(localStorage.getItem('big20_player_profiles') || 'null'); } catch (e) {}
-      if (Array.isArray(savedProfiles) && savedProfiles.length > 0) {
-        return savedProfiles.map((p, idx) => ({
-          name: (p.name || '').trim() || `Spieler ${idx + 1}`,
-          avatar: p.avatar || DEFAULT_AVATAR_URL
-        }));
-      }
-
-      try {
-        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
-        if (Array.isArray(savedNames) && savedNames.length > 0) {
-          return savedNames.map((name, idx) => ({
-            name: (name || '').trim() || `Spieler ${idx + 1}`,
-            avatar: DEFAULT_AVATAR_URL
-          }));
-        }
-      } catch (e) {}
-
-      return [
-        { name: 'Spieler 1', avatar: DEFAULT_AVATAR_URL },
-        { name: 'Spieler 2', avatar: DEFAULT_AVATAR_URL }
-      ];
-    }
-
-    function collectProfilesFromInputs() {
-      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
-      return rows.map((row, idx) => {
-        const inp = row.querySelector('input[type="text"]');
-        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
-        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
-        return { name, avatar };
-      });
-    }
-
-    function refreshStartSlotNumbers() {
-      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
-      wrappers.forEach((w, idx) => {
-        const badge = w.querySelector('.start-slot-badge');
-        if (badge) badge.textContent = `#${idx + 1}`;
-      });
-    }
-
-    function bindRowDragAndDrop(wrapper) {
-      const handle = wrapper.querySelector('.drag-handle-btn');
-      if (!handle) return;
-
-      handle.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        draggedWrapperEl = wrapper;
-        wrapper.classList.add('dragging-row');
-        handle.setPointerCapture(e.pointerId);
-
-        const onMove = (ev) => {
-          if (!draggedWrapperEl) return;
-          const container = document.getElementById('playerInputs');
-          const others = Array.from(container.querySelectorAll('.player-input-wrapper')).filter((el) => el !== draggedWrapperEl);
-          others.forEach((el) => el.classList.remove('drag-over'));
-
-          for (const target of others) {
-            const rect = target.getBoundingClientRect();
-            const midY = rect.top + rect.height / 2;
-            if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
-              target.classList.add('drag-over');
-              if (ev.clientY < midY) {
-                container.insertBefore(draggedWrapperEl, target);
-              } else {
-                container.insertBefore(draggedWrapperEl, target.nextSibling);
-              }
-              refreshStartSlotNumbers();
-              break;
-            }
-          }
-        };
-
-        const onUp = () => {
-          document.removeEventListener('pointermove', onMove);
-          document.removeEventListener('pointerup', onUp);
-          document.removeEventListener('pointercancel', onUp);
-          if (draggedWrapperEl) {
-            draggedWrapperEl.classList.remove('dragging-row');
-            draggedWrapperEl = null;
-          }
-          document.querySelectorAll('#playerInputs .player-input-wrapper.drag-over').forEach((el) => el.classList.remove('drag-over'));
-          refreshStartSlotNumbers();
-        };
-
-        document.addEventListener('pointermove', onMove);
-        document.addEventListener('pointerup', onUp);
-        document.addEventListener('pointercancel', onUp);
-      });
-    }
-
-    function initSetupInputs() {
-      const savedProfiles = getActiveProfilesFromInputsOrStorage();
-      upsertKnownPlayers(savedProfiles);
-      const container = document.getElementById('playerInputs');
-      container.innerHTML = '';
-      savedProfiles.forEach((prof) => addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL));
-      refreshStartSlotNumbers();
-      renderKnownPlayersBar();
-    }
-
-    function selectStartScore(score) {
-      selectedMode = score;
-      document.querySelectorAll('#modeSelector .mode-btn').forEach((btn) => {
-        btn.classList.toggle('selected', Number(btn.dataset.score) === score);
-      });
-    }
-
-    function addPlayerInput(defaultName = '', avatarSrc = DEFAULT_AVATAR_URL) {
-      const container = document.getElementById('playerInputs');
-      const index = container.children.length + 1;
-      const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'player-input-wrapper';
-      wrapper.innerHTML = `
-        <div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}">
-          <button type="button" class="drag-handle-btn" title="Startplatz per Drag &amp; Drop verschieben">&#8942;</button>
-          <span class="start-slot-badge">#${index}</span>
-          <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
-            <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
-          </button>
-          <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18"
-            onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" />
-          <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
-          <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
-        </div>
-        <div class="autocomplete-dropdown hidden"></div>
-      `;
-      container.appendChild(wrapper);
-      bindRowDragAndDrop(wrapper);
-      refreshStartSlotNumbers();
-    }
-
-    function removePlayerInput(btn) {
-      const container = document.getElementById('playerInputs');
-      const wrapper = btn.closest('.player-input-wrapper');
-      if (container.children.length > 1 && wrapper) {
-        wrapper.remove();
-        refreshStartSlotNumbers();
-      }
-    }
-
-    function initGameSession(profiles, { playSound = false } = {}) {
-      if (!Array.isArray(profiles) || profiles.length === 0) return;
-      savePlayerProfilesToStorage(profiles);
-
-      if (cursorJumpTimer) {
-        clearTimeout(cursorJumpTimer);
-        cursorJumpTimer = null;
-      }
-      cursorJumpTarget = 'end';
-      clearSpotlightTimers();
-      cancelSpeechQueue();
-      tryLockPortrait();
-      initParallaxSensors();
-      if (playSound) feedbackForThrow('triple20', { isGameStart: true });
-
-      players = profiles.map((prof, idx) => ({
-        id: idx,
-        name: prof.name,
-        avatar: prof.avatar || DEFAULT_AVATAR_URL,
-        score: selectedMode,
-        totalDarts: 0,
-        totalHits: 0,
-        qualitySum: 0,
-        rank: null
-      }));
-
-      soloCompletedRoundLogs = [];
-      latestLoggedRoundNumber = null;
-      activePoolIndices = players.map((_, idx) => idx);
-      currentRankToAssign = 1;
-      currentPlayerIndex = activePoolIndices[0];
-      roundNumber = 1;
-      activeMultiplier = null;
-      turnDarts = [];
-      turnStartScore = selectedMode;
-      announcedFinishScoreInTurn = null;
-      historyStack = [];
-      isSwitchingTurn = false;
-      gameOverState = false;
-      isAnnouncingNextPlayer = false;
-      isSlidingSpotlightOut = false;
-      revealAvatarDuringExit = false;
-      isShutterTransitioning = false;
-      redemptionState = null;
-      pendingNextRankDecision = null;
-
-      document.getElementById('winnerModal').classList.add('hidden');
-      document.getElementById('nextRankModal').classList.add('hidden');
-      document.getElementById('contextMenuModal').classList.add('hidden');
-      document.getElementById('playersModal').classList.add('hidden');
-      renderAll();
-    }
-
-    function startNewRoundWithCurrentProfiles() {
-      const currentProfiles = players.length > 0
-        ? players.map((p) => ({ name: p.name, avatar: p.avatar || DEFAULT_AVATAR_URL }))
-        : getActiveProfilesFromInputsOrStorage();
-      initGameSession(currentProfiles, { playSound: true });
-    }
-
-    function closeWinnerModal(event) {
-      if (event && event.target && event.target.id !== 'winnerModal') return;
-      document.getElementById('winnerModal').classList.add('hidden');
-    }
-
-    function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
-      if (isSwitchingTurn || isGameFinished()) return;
-      triggerHaptic('single20');
-      if (btnEl) pulseKeyFeedback(btnEl, { isRedKey });
-      activeMultiplier = activeMultiplier === mult ? null : mult;
-      renderAll();
-    }
-
-    function handleClassicNumberClick(num, btnEl = null, isRedKey = false) {
-      if (isSwitchingTurn || isGameFinished()) return;
-      pulseKeyFeedback(btnEl, { isRedKey });
-      let points = num;
-      let label = `${num}`;
-      let sound = 'single20';
-
-      if (activeMultiplier === 'double') {
-        points = num * 2;
-        label = `D${num}`;
-        sound = 'double20';
-      } else if (activeMultiplier === 'triple') {
-        points = num * 3;
-        label = `T${num}`;
-        sound = 'triple20';
-      }
-
-      activeMultiplier = null;
-      handleThrow(label, points, true, 1, sound);
-    }
-
-    function saveSnapshot() {
-      historyStack.push(JSON.stringify({
-        players,
-        soloCompletedRoundLogs,
-        latestLoggedRoundNumber,
-        activePoolIndices,
-        currentRankToAssign,
-        currentPlayerIndex,
-        roundNumber,
-        activeMultiplier,
-        turnDarts,
-        turnStartScore,
-        announcedFinishScoreInTurn,
-        redemptionState,
-        gameOverState
-      }));
-      if (historyStack.length > 70) historyStack.shift();
-    }
-
-    function undoLastAction() {
-      if (historyStack.length === 0 || isSwitchingTurn) return;
-      clearSpotlightTimers();
-      isSlidingSpotlightOut = false;
-      revealAvatarDuringExit = false;
-      cancelSpeechQueue();
-      isAnnouncingNextPlayer = false;
-      const prev = JSON.parse(historyStack.pop());
-      players = prev.players;
-      soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
-      latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
-      activePoolIndices = prev.activePoolIndices;
-      currentRankToAssign = prev.currentRankToAssign;
-      currentPlayerIndex = prev.currentPlayerIndex;
-      roundNumber = prev.roundNumber;
-      activeMultiplier = prev.activeMultiplier || null;
-      turnDarts = prev.turnDarts;
-      turnStartScore = prev.turnStartScore;
-      announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
-      redemptionState = prev.redemptionState;
-      gameOverState = !!prev.gameOverState;
-      renderAll();
-    }
-
-    function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
-      if (isSwitchingTurn || isGameFinished()) return;
-
-      const player = players[currentPlayerIndex];
-      const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
-
-      let maxAllowedInThisStep = dartsRemainingInTurn;
-      if (redemptionState) {
-        const neededToEqual = redemptionState.targetDartsCount - player.totalDarts;
-        maxAllowedInThisStep = Math.min(dartsRemainingInTurn, Math.max(0, neededToEqual));
-      }
-
-      if (dartsUsed > maxAllowedInThisStep || maxAllowedInThisStep <= 0) return;
-
-      saveSnapshot();
-      activeMultiplier = null;
-
-      const scoreBeforeThisDart = player.score;
-      const newScore = scoreBeforeThisDart - points;
-
-      if (newScore < 0) {
-        feedbackForThrow('bust', { points: 0, isBustOrZero: true });
-
-        if (selectedVariant === 'classic') {
-          player.score = scoreBeforeThisDart;
-          const dartsConsumed = 1;
-          addDartsToPlayerStats(player, 0, dartsConsumed);
-          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
-          showToast(`Überworfen! (${scoreBeforeThisDart} bleibt)`);
-        } else {
-          player.score = turnStartScore;
-          const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-          const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
-          const priorQualitySumInTurn = turnDarts.reduce(
-            (sum, d) => sum + getDartRelativeQuality(d.dartsUsed > 0 ? d.points / d.dartsUsed : 0) * d.dartsUsed,
-            0
-          );
-          player.totalHits -= priorHitsInTurn;
-          player.qualitySum = Math.max(0, (player.qualitySum || 0) - priorQualitySumInTurn);
-
-          let dartsConsumed = 3 - priorDartsInTurn;
-          if (redemptionState) {
-            const cap = redemptionState.targetDartsCount - player.totalDarts;
-            dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
-          }
-          addDartsToPlayerStats(player, 0, dartsConsumed);
-          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
-          showToast(`Überworfen! (${player.score} bleibt)`);
-        }
-
-        triggerSoloCursorJump('throw');
-        isSwitchingTurn = true;
-        isAnnouncingNextPlayer = false;
-        renderAll();
-
-        const bustMsg = isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`;
-        speakGerman(bustMsg, () => finishTurnAfterAnnouncement());
-        return;
-      }
-
-      const perDartPoints = dartsUsed > 0 ? points / dartsUsed : 0;
-      const isZeroCheckout = newScore === 0 && points > 0;
-      const isZeroMiss = points === 0;
-      feedbackForThrow(soundType, {
-        points: perDartPoints,
-        isCheckout: isZeroCheckout,
-        isBustOrZero: isZeroMiss
-      });
-
-      player.score = newScore;
-      addDartsToPlayerStats(player, perDartPoints, dartsUsed);
-
-      turnDarts.push({ label, points, isHit, dartsUsed });
-      triggerSoloCursorJump('quote');
-
-      if (player.score === 0) {
-        finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
-        isSwitchingTurn = true;
-        isAnnouncingNextPlayer = false;
-        renderAll();
-        const zeroMsg = isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`;
-        speakGerman(zeroMsg, () => handlePlayerZeroScore(player));
-        return;
-      }
-
-      const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
-      const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
-
-      if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
-        const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
-        isSwitchingTurn = true;
-        isAnnouncingNextPlayer = false;
-        renderAll();
-        const turnMsg = isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`;
-        speakGerman(turnMsg, () => finishTurnAfterAnnouncement());
-      } else {
-        const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-        if (midFinishSentence) speakGerman(midFinishSentence);
-        renderAll();
-      }
-    }
-
-    function isBetterRedemptionChallenger(challenger, currentBest) {
-      if (challenger.totalDarts !== currentBest.totalDarts) return challenger.totalDarts < currentBest.totalDarts;
-      const qChallenger = getPlayerQualityPercent(challenger) ?? 0;
-      const qBest = getPlayerQualityPercent(currentBest) ?? 0;
-      return qChallenger > qBest;
-    }
-
-    function handlePlayerZeroScore(player) {
-      if (redemptionState) {
-        const candidate = players[redemptionState.candidatePlayerIndex];
-        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
-          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
-        }
-        if (isBetterRedemptionChallenger(player, candidate)) {
-          redemptionState.candidatePlayerIndex = currentPlayerIndex;
-          redemptionState.targetDartsCount = player.totalDarts;
-        }
-        advanceRedemptionQueue();
-        return;
-      }
-
-      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
-      const remainingInRound = activePoolIndices.slice(posInPool + 1);
-      const playersWhoCanEqualize = remainingInRound.filter(
-        (idx) => players[idx].totalDarts < player.totalDarts
-      );
-
-      if (playersWhoCanEqualize.length > 0) {
-        redemptionState = {
-          candidatePlayerIndex: currentPlayerIndex,
-          targetDartsCount: player.totalDarts,
-          remainingPoolIndices: playersWhoCanEqualize,
-          completedRedemptionIndices: [],
-          pendingRank: currentRankToAssign
-        };
-        const nextIdx = redemptionState.remainingPoolIndices.shift();
-        animateTurnShutter(() => {
-          currentPlayerIndex = nextIdx;
-          turnDarts = [];
-          turnStartScore = players[currentPlayerIndex].score;
-          announcedFinishScoreInTurn = null;
-        }, () => {
-          announceNextPlayerWithSpotlight(players[nextIdx], true);
-        });
-      } else {
-        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
-      }
-    }
-
-    function finishTurnAfterAnnouncement() {
-      finalizeSoloCompletedRoundIfApplicable(roundNumber, players[currentPlayerIndex]);
-
-      if (redemptionState) {
-        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
-          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
-        }
-        advanceRedemptionQueue();
-        return;
-      }
-
-      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
-      const isLastInRound = posInPool === activePoolIndices.length - 1;
-
-      animateTurnShutter(() => {
-        if (isLastInRound) {
-          roundNumber++;
-          currentPlayerIndex = activePoolIndices[0];
-        } else {
-          currentPlayerIndex = activePoolIndices[posInPool + 1];
-        }
-
-        turnDarts = [];
-        turnStartScore = players[currentPlayerIndex].score;
-        announcedFinishScoreInTurn = null;
-      }, () => {
-        announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
-      });
-    }
-
-    function advanceRedemptionQueue() {
-      if (redemptionState && redemptionState.remainingPoolIndices.length > 0) {
-        const nextIdx = redemptionState.remainingPoolIndices.shift();
-        animateTurnShutter(() => {
-          currentPlayerIndex = nextIdx;
-          turnDarts = [];
-          turnStartScore = players[currentPlayerIndex].score;
-          announcedFinishScoreInTurn = null;
-        }, () => {
-          announceNextPlayerWithSpotlight(players[nextIdx], true);
-        });
-      } else {
-        const winnerIdx = redemptionState.candidatePlayerIndex;
-        const rankAssigned = redemptionState.pendingRank;
-        const finishedRedemptionList = redemptionState.completedRedemptionIndices || [];
-        redemptionState = null;
-        finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
-      }
-    }
-
-    function buildStandingsHtml() {
-      return [...players]
-        .sort((a, b) => {
-          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
-          if (a.rank !== null) return -1;
-          if (b.rank !== null) return 1;
-          const qa = getPlayerQualityPercent(a) ?? 0;
-          const qb = getPlayerQualityPercent(b) ?? 0;
-          if (a.score !== b.score) return a.score - b.score;
-          return qb - qa;
-        })
-        .map((p) => {
-          const q = getPlayerQualityPercent(p) ?? 0;
-          const rankLabel = p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`;
-          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${pad2(p.totalDarts)}W, ${pad3(q)}%)</div>`;
-        })
-        .join('');
-    }
-
-    function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
-      const list = hsInfo.list || getHighscores(selectedVariant);
-      const top5 = list.slice(0, 5);
-      const posText = `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}`;
-      const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
-      const diffLabel = hsInfo.boardPosition === 1
-        ? 'Neue Bestmarke!'
-        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
-
-      const rowsHtml = top5.map((item, idx) => {
-        const isWinnerRow = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
-        return `
-          <div class="hs-compare-row ${isWinnerRow ? 'highlight-you' : ''}">
-            <span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span>
-            <span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="hs-compare-box">
-          <div class="hs-compare-title">&#127942; Highscore Top 10</div>
-          <div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>
-          ${rowsHtml}
-        </div>
-      `;
-    }
-
-    function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
-      const winner = players[playerIdx];
-      winner.rank = rankAssigned;
-      const hsInfo = recordHighscore(winner, rankAssigned);
-
-      const quality = getPlayerQualityPercent(winner) ?? 0;
-      const solo = isSoloGame();
-      const announcementParts = [];
-      if (!solo) {
-        announcementParts.push(`${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`);
-      } else {
-        announcementParts.push(`Trefferquote ${quality} Prozent.`);
-      }
-      if (hsInfo.isNewHighscore) announcementParts.push('Glückwunsch, neuer Highscore!');
-
-      const remainingAfterFilter = activePoolIndices.filter(
-        (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
-      );
-
-      let nextFreeRank = rankAssigned + 1;
-      const alreadyZeroIndices = remainingAfterFilter
-        .filter((idx) => players[idx].rank === null && players[idx].score === 0)
-        .sort((a, b) => {
-          const pa = players[a];
-          const pb = players[b];
-          if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
-          const qa = getPlayerQualityPercent(pa) ?? 0;
-          const qb = getPlayerQualityPercent(pb) ?? 0;
-          return qb - qa;
-        });
-
-      alreadyZeroIndices.forEach((zIdx) => {
-        players[zIdx].rank = nextFreeRank;
-        recordHighscore(players[zIdx], nextFreeRank);
-        announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`);
-        nextFreeRank++;
-      });
-
-      const remainingPlayers = remainingAfterFilter.filter(
-        (idx) => players[idx].rank === null && players[idx].score > 0
-      );
-      activePoolIndices = remainingPlayers;
-
-      const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
-      const announcement = announcementParts.join(' ');
-
-      if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
-        pendingNextRankDecision = { winner, quality, nextRank: nextFreeRank, remainingPlayers, hsInfo };
-        const askText = `${announcement} Möchtest Du Platz ${nextFreeRank} ausspielen?`;
-        speakGerman(askText, () => {
-          isSwitchingTurn = false;
-          isAnnouncingNextPlayer = false;
-          isSlidingSpotlightOut = false;
-          revealAvatarDuringExit = false;
-          renderAll();
-          document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
-          document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
-          document.getElementById('nextRankText').innerHTML = `Möchtest Du <strong>Platz ${nextFreeRank}</strong> ausspielen?`;
-          document.getElementById('nextRankModal').classList.remove('hidden');
-        });
-      } else {
-        if (remainingPlayers.length === 1) {
-          const lastIdx = remainingPlayers[0];
-          if (players[lastIdx].rank === null) {
-            players[lastIdx].rank = nextFreeRank;
-            recordHighscore(players[lastIdx], nextFreeRank);
-          }
-        }
-        gameOverState = true;
-        if (hsInfo.isNewHighscore) playNewHighscoreSound();
-        speakGerman(announcement, () => {
-          isSwitchingTurn = false;
-          isAnnouncingNextPlayer = false;
-          isSlidingSpotlightOut = false;
-          revealAvatarDuringExit = false;
-          renderAll();
-          showFinalWinnerModal(winner, quality, hsInfo);
-        });
-      }
-    }
-
-    function confirmPlayNextRank(playNext) {
-      document.getElementById('nextRankModal').classList.add('hidden');
-      const decision = pendingNextRankDecision;
-      pendingNextRankDecision = null;
-      if (!decision) return;
-
-      if (playNext && Array.isArray(activePoolIndices) && activePoolIndices.length >= 2) {
-        currentRankToAssign = decision.nextRank;
-        currentPlayerIndex = activePoolIndices[0];
-        turnDarts = [];
-        turnStartScore = players[currentPlayerIndex].score;
-        announcedFinishScoreInTurn = null;
-        isSwitchingTurn = true;
-        isSlidingSpotlightOut = false;
-        revealAvatarDuringExit = false;
-        announceNextPlayerWithSpotlight(
-          players[currentPlayerIndex],
-          false,
-          `Ausspielen um Platz ${currentRankToAssign}.`
-        );
-      } else {
-        gameOverState = true;
-        renderAll();
-        if (decision.hsInfo && decision.hsInfo.isNewHighscore) playNewHighscoreSound();
-        showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
-      }
-    }
-
-    function showFinalWinnerModal(winner, quality, hsInfo = null) {
-      const bannerEl = document.getElementById('winnerRecordBanner');
-      if (hsInfo && hsInfo.isNewHighscore) {
-        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Top-10-Highscore! (#${pad2(hsInfo.boardPosition)})</div>`;
-      } else {
-        bannerEl.innerHTML = '';
-      }
-
-      const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
-      document.getElementById('winnerTitle').textContent = isSoloGame() ? 'Runde beendet!' : `${winner.name} gewinnt!`;
-      document.getElementById('winnerSummary').innerHTML = `
-        ${isSoloGame() ? '' : `<strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit `}<strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
-        Trefferquote: <strong>${pad3(quality)}%</strong>
-        <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
-        <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
-        ${compareHtml}
-      `;
-      document.getElementById('winnerModal').classList.remove('hidden');
-    }
-
-    function showToast(text) {
-      const toast = document.getElementById('toastMsg');
-      toast.textContent = text;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 1800);
-    }
-
-    function renderClassicKeypad(keypad, badgeContainer) {
-      const activeScore = players[currentPlayerIndex].score;
-      const isUnder20 = activeScore < 20 && activeScore > 0;
-      const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
-      const lockedByEnd = isSwitchingTurn || isGameFinished();
-
-      keypad.className = 'keypad-grid classic-5x5';
-      const modText = activeMultiplier === 'double'
-        ? ' • DOPPEL aktiv'
-        : activeMultiplier === 'triple'
-          ? ' • TRIPLE aktiv'
-          : '';
-      const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
-      if (modText || subHint) {
-        badgeContainer.innerHTML = `<span class="status-badge">${(modText + subHint).replace(/^ • /, '')}</span>`;
-      } else {
-        badgeContainer.innerHTML = '';
-      }
-
-      for (let num = 1; num <= 20; num++) {
-        const resultingPoints = num * multFactor;
-        const wouldBust = resultingPoints > activeScore;
-
-        const btn = document.createElement('button');
-        btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
-        btn.disabled = lockedByEnd;
-
-        if (activeMultiplier === 'double') btn.textContent = `D${num}`;
-        else if (activeMultiplier === 'triple') btn.textContent = `T${num}`;
-        else btn.textContent = `${num}`;
-
-        btn.onclick = () => handleClassicNumberClick(num, btn, wouldBust);
-        keypad.appendChild(btn);
-      }
-
-      const isDoubleSelected = activeMultiplier === 'double';
-      const isTripleSelected = activeMultiplier === 'triple';
-      const anyMultSelected = activeMultiplier !== null;
-
-      const doubleAlwaysBust = activeScore < 2;
-      const tripleAlwaysBust = activeScore < 3;
-
-      const hasValidDouble = activeScore >= 2;
-      const hasBustingDouble = activeScore < 40;
-      const pulseDouble = !doubleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
-
-      const hasValidTriple = activeScore >= 3;
-      const hasBustingTriple = activeScore < 60;
-      const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
-
-      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
-      const bullseyeBtn = document.createElement('button');
-      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullseyeBtn.disabled = lockedByEnd || anyMultSelected;
-      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
-      bullseyeBtn.onclick = () => {
-        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
-        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
-      };
-      keypad.appendChild(bullseyeBtn);
-
-      const bullBustRisk = !anyMultSelected && activeScore < 25;
-      const bullBtn = document.createElement('button');
-      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
-      bullBtn.disabled = lockedByEnd || anyMultSelected;
-      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
-      bullBtn.onclick = () => {
-        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
-        handleThrow('Bull', 25, true, 1, 'bull');
-      };
-      keypad.appendChild(bullBtn);
-
-      const missLocked = anyMultSelected;
-      const missBtn = document.createElement('button');
-      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
-      missBtn.disabled = lockedByEnd || missLocked;
-      missBtn.innerHTML = `<span>0</span>`;
-      missBtn.onclick = () => {
-        pulseKeyFeedback(missBtn, { isRedKey: true });
-        handleThrow('0', 0, false, 1, 'miss');
-      };
-      keypad.appendChild(missBtn);
-
-      const canUseDouble = !lockedByEnd && !isTripleSelected;
-      const doubleBtn = document.createElement('button');
-      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
-      doubleBtn.disabled = !canUseDouble;
-      doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
-      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust);
-      keypad.appendChild(doubleBtn);
-
-      const canUseTriple = !lockedByEnd && !isDoubleSelected;
-      const tripleBtn = document.createElement('button');
-      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
-      tripleBtn.disabled = !canUseTriple;
-      tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
-      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust);
-      keypad.appendChild(tripleBtn);
-    }
-
-    function renderAll({ skipShutterReset = false } = {}) {
-      if (players.length === 0) return;
-
-      const active = players[currentPlayerIndex];
-      const quality = getPlayerQualityPercent(active);
-      const soloMode = isSoloGame();
-      const finished = isGameFinished();
-
-      const isLandscape = isLandscapeNow();
-      const variantLabel = getVariantLabel(selectedVariant);
-      const top1Summary = getTop1HeaderSummary(selectedVariant);
-
-      if (isLandscape) {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
-        document.getElementById('cardMetaPill').textContent = '';
-        document.getElementById('cardHsDetailLine').textContent = getHighscoreDetailLine(selectedVariant);
-      } else {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore:`;
-        document.getElementById('cardMetaPill').textContent = top1Summary;
-      }
-
-      const heroAvatarEl = document.getElementById('activePlayerAvatar');
-      heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
-      const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
-      heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
-
-      document.getElementById('activePlayerLabel').textContent =
-        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
-
-      document.getElementById('mainScore').textContent = active.score;
-      const quoteFormatted = quality !== null ? `${quality}%` : '–';
-      document.getElementById('scoreDetails').textContent = isLandscape
-        ? `Treffer: ${active.totalHits} von ${active.totalDarts} • Quote: ${quoteFormatted}`
-        : `Treffer: ${active.totalHits}/${active.totalDarts} • Quote: ${quoteFormatted}`;
-
-      const dotsContainer = document.getElementById('dartDots');
-      dotsContainer.innerHTML = '';
-      const expandedDarts = [];
-      turnDarts.forEach((d) => {
-        for (let i = 0; i < d.dartsUsed; i++) expandedDarts.push(d);
-      });
-
-      const maxDots = redemptionState
-        ? Math.max(1, Math.min(3, redemptionState.targetDartsCount - (active.totalDarts - turnDarts.reduce((s, x) => s + x.dartsUsed, 0))))
-        : 3;
-
-      for (let i = 0; i < maxDots; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'dart-dot';
-        if (expandedDarts[i]) {
-          dot.classList.add(expandedDarts[i].isHit ? 'filled-hit' : 'filled-miss');
-          dot.textContent = expandedDarts[i].isHit ? '🎯' : '0';
-        } else {
-          dot.textContent = i + 1;
-        }
-        dotsContainer.appendChild(dot);
-      }
-
-      const wrapper = document.getElementById('keypadWrapper');
-      const keypad = document.getElementById('keypadGrid');
-      const badgeContainer = document.getElementById('badgeContainer');
-      const markersOverlay = document.getElementById('boardMarkersOverlay');
-
-      wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
-      wrapper.classList.toggle('game-ended-grayed', finished);
-      renderBoardMarkers(markersOverlay);
-      renderNextPlayerSpotlight(active, !!redemptionState);
-
-      keypad.innerHTML = '';
-
-      if (selectedVariant === 'classic') {
-        wrapper.classList.add('classic-mode');
-        renderClassicKeypad(keypad, badgeContainer);
-      } else {
-        wrapper.classList.remove('classic-mode');
-        const dartsLeft = getRemainingDartsInCurrentTurn();
-        const lockedByEnd = isSwitchingTurn || finished;
-
-        if (redemptionState) {
-          badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
-        } else if (active.score <= 19 && active.score > 0) {
-          badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
-        } else if (active.score <= 59 && active.score >= 20) {
-          badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
-        } else {
-          badgeContainer.innerHTML = '';
-        }
-
-        if (active.score <= 19 && active.score > 0) {
-          keypad.className = 'keypad-grid checkout-mode';
-          const combos = getCheckoutCombinationsUnder20(active.score);
-          combos.forEach((combo) => {
-            const btn = document.createElement('button');
-            btn.className = 'dart-btn checkout-btn';
-            btn.disabled = lockedByEnd;
-            btn.innerHTML = formatButtonLabelHtml(combo.label);
-            btn.onclick = () => {
-              pulseKeyFeedback(btn, { isRedKey: false });
-              handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
-            };
-            keypad.appendChild(btn);
-          });
-
-          const missBtn = document.createElement('button');
-          missBtn.className = 'dart-btn miss-btn';
-          missBtn.disabled = lockedByEnd;
-          missBtn.innerHTML = formatButtonLabelHtml('0');
-          missBtn.onclick = () => {
-            pulseKeyFeedback(missBtn, { isRedKey: true });
-            handleThrow('0', 0, false, 1, 'miss');
-          };
-          keypad.appendChild(missBtn);
-        } else {
-          keypad.className = 'keypad-grid';
-          const s = active.score;
-          const standardButtons = [
-            { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
-            { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
-            { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
-            { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
-            { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
-            { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
-          ];
-
-          standardButtons.forEach((item) => {
-            const btn = document.createElement('button');
-            btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
-            btn.disabled = lockedByEnd || item.locked;
-            btn.innerHTML = formatButtonLabelHtml(item.label);
-            btn.onclick = () => {
-              pulseKeyFeedback(btn, { isRedKey: !item.isHit });
-              handleThrow(item.label, item.points, item.isHit, 1, item.sound);
-            };
-            keypad.appendChild(btn);
-          });
-        }
-      }
-
-      const soloLogPanel = document.getElementById('soloLogPanel');
-      const soloLogEntries = document.getElementById('soloLogEntries');
-      const soloLogCount = document.getElementById('soloLogCount');
-      const playersPanel = document.getElementById('playersPanel');
-      const listTrack = document.getElementById('playerListTrack');
-
-      if (soloMode) {
-        playersPanel.classList.add('hidden');
-        soloLogPanel.classList.remove('hidden');
-        soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
-
-        const htmlLines = [];
-        if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
-          const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active);
-          htmlLines.push(`<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`);
-        }
-
-        const reversedCompleted = [...soloCompletedRoundLogs].reverse();
-        reversedCompleted.forEach((entry) => {
-          const isNewest = entry.round === latestLoggedRoundNumber;
-          const hsHtml = entry.hsTag ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>` : '';
-          htmlLines.push(`<div class="solo-log-line ${isNewest ? 'typewriter-new' : ''}">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
-        });
-
-        soloLogEntries.innerHTML = htmlLines.join('');
-      } else {
-        soloLogPanel.classList.add('hidden');
-        listTrack.innerHTML = '';
-
-        const upcomingIndices = [];
-        for (let offset = 1; offset < players.length; offset++) {
-          upcomingIndices.push((currentPlayerIndex + offset) % players.length);
-        }
-
-        playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
-        playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
-        playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
-
-        upcomingIndices.forEach((idx, i) => {
-          const p = players[idx];
-          const pQuality = getPlayerQualityPercent(p);
-          const qualityText = pQuality !== null ? pQuality + '%' : '0%';
-          const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
-
-          const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
-          const statusTag = p.rank ? ` (P${p.rank})` : '';
-          row.innerHTML = `
-            <span class="player-name-cell">
-              <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
-              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
-            </span>
-            <span>${p.score}</span>
-            <span>${p.totalDarts}</span>
-            <span>${qualityText}</span>
-          `;
-          listTrack.appendChild(row);
-        });
-      }
-
-      if (!skipShutterReset && !isShutterTransitioning) {
-        const cardInner = document.getElementById('scoreCardInner');
-        if (cardInner) cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
-        if (listTrack) listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
-      }
-
-      syncActionButtonsState();
-    }
-
-    function handleOrientationChange() {
-      maybeEnterLandscapeFullscreen();
-      setTimeout(() => renderAll(), 60);
-    }
-
-    window.addEventListener('orientationchange', handleOrientationChange);
-    window.addEventListener('resize', () => {
-      maybeEnterLandscapeFullscreen();
-      renderAll();
-    }, { passive: true });
-
-    bindVariantSwipeZone(document.getElementById('swipeZoneLeft'));
-    bindVariantSwipeZone(document.getElementById('swipeZoneRight'));
-    bindVariantSwipeZone(document.getElementById('swipeZoneBelow'));
-
-    initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
-  </script>
-</body>
-</html>
+          <li><strong>Überwerfen &amp; Nachwurf:</strong> Überwerfen zählt 0; nachfolgende Spieler in der Runde können bei weniger Würfen
