@@ -101,6 +101,7 @@
     button, input {
       font-family: inherit;
       font-weight: 800;
+      touch-action: manipulation;
     }
 
     .top-spacer-header {
@@ -108,11 +109,38 @@
       z-index: 10;
       background: transparent;
       border: none;
-      flex: 0 1 clamp(10px, 2.5vh, 22px);
-      min-height: 8px;
+      flex: 0 1 clamp(6px, 1.5vh, 14px);
+      min-height: 4px;
       width: 100%;
       pointer-events: none;
       flex-shrink: 1;
+    }
+
+    /* Punkt 6: Zentrierte Highscore-Zeile oberhalb des oberen Containers im Hochformat */
+    .portrait-top-hs-bar {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3px 10px;
+      margin: 0 auto 4px;
+      max-width: 100%;
+      border-radius: 999px;
+      background: rgba(240, 246, 255, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+      font-size: 0.74rem;
+      line-height: 1.2;
+      color: var(--accent-blue-deep);
+      text-shadow: var(--text-shadow-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
     main {
@@ -241,13 +269,9 @@
       min-height: 20px;
     }
 
+    /* Im Hochformat aus dem oberen Container herausgenommen; nur im Querformat sichtbar */
     .card-meta-subrow {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 5px;
-      margin-bottom: 4px;
-      min-width: 0;
+      display: none;
     }
 
     .card-variant-label {
@@ -390,7 +414,6 @@
       }
     }
 
-    /* Ruhige 3D-Kippung ohne Hoch-/Runterschwanken + leuchtender Glow */
     .main-score {
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
@@ -405,6 +428,11 @@
         0 2px 5px rgba(15, 23, 42, 0.36);
       animation: score3dTilt 3.2s ease-in-out infinite;
       will-change: transform, text-shadow;
+    }
+
+    .main-score.thrown-preview {
+      color: var(--accent-blue-deep);
+      transform: perspective(440px) scale(1.12) translateZ(14px);
     }
 
     .score-details {
@@ -465,7 +493,7 @@
       justify-items: center;
       text-align: center;
       padding: 16px;
-      min-height: clamp(256px, 40vh, 330px);
+      min-height: clamp(234px, 36vh, 300px);
       border-radius: 18px;
       background: rgba(240, 246, 255, 0.14);
       backdrop-filter: blur(4px);
@@ -498,10 +526,11 @@
       word-break: break-word;
     }
 
+    /* Punkt 7: nochmals um 10 % verkleinert */
     .spotlight-avatar {
       align-self: center;
-      width: min(220px, 61vw);
-      height: min(220px, 61vw);
+      width: min(198px, 55vw);
+      height: min(198px, 55vw);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
@@ -760,13 +789,18 @@
       justify-content: flex-end;
     }
 
-    /* 3D-Neigung + Bewegungsschatten für die Zeile des aktiven Spielers über dem unteren Bereich */
+    /* Punkt 5: Überlagert den oberen Teil der passiven Spieler-Tabelle leicht */
     .active-highlight-bar {
+      position: relative;
+      z-index: 7;
       order: 0;
-      background: rgba(240, 246, 255, 0.36);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 12px;
-      padding: 7px 10px;
+      margin-bottom: -10px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 10px;
+      padding: 4px 8px;
       transform-style: preserve-3d;
       transform:
         perspective(520px)
@@ -808,21 +842,22 @@
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       align-items: center;
-      font-size: 1.12rem;
-      line-height: 1.2;
+      font-size: 0.82rem;
+      line-height: 1.15;
       color: var(--text-dark);
       text-shadow: var(--text-shadow-light);
     }
 
     .active-highlight-row .player-row-avatar {
-      width: 22px;
-      height: 22px;
-      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.48);
+      width: 18px;
+      height: 18px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.36);
     }
 
     .active-highlight-row span:not(:first-child) {
       text-align: right;
       font-variant-numeric: tabular-nums;
+      color: var(--text-dark);
     }
 
     .quick-action-bar {
@@ -858,6 +893,11 @@
       transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
     }
 
+    .circle-icon-btn.key-pressed-feedback {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.34);
+    }
+
     .circle-icon-btn:active:not(:disabled) {
       transform: scale(0.92);
       background: rgba(255, 255, 255, 0.25);
@@ -875,7 +915,7 @@
       background: var(--glass-panel);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
-      padding: 6px 9px;
+      padding: 12px 9px 6px;
       box-shadow: var(--container-drop-shadow);
       max-height: 320px;
       overflow: hidden;
@@ -914,23 +954,6 @@
       transition: none !important;
       transform: translateY(16px);
       opacity: 0.45;
-    }
-
-    @keyframes soloLogSlideIn {
-      0% {
-        opacity: 0;
-        transform: translateY(-8px) scale(0.985);
-        background: rgba(77, 107, 138, 0.34);
-      }
-      55% {
-        opacity: 1;
-        background: rgba(255, 255, 255, 0.56);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        background: rgba(240, 246, 255, 0.28);
-      }
     }
 
     @keyframes codeCursorBlink {
@@ -983,12 +1006,7 @@
     }
 
     .solo-log-line.active-draft-line {
-      background: rgba(240, 246, 255, 0.42);
-      border-left: 2px solid var(--accent-blue-deep);
-    }
-
-    .solo-log-line.solo-log-animated-entry {
-      animation: soloLogSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: rgba(240, 246, 255, 0.44);
       border-left: 2px solid var(--accent-blue-deep);
     }
 
@@ -1028,20 +1046,20 @@
     }
 
     .players-panel.few-players .player-row {
-      padding: 5px 5px;
-      font-size: 0.88rem;
+      padding: 4px 5px;
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .players-panel.few-players .player-row-avatar { width: 18px; height: 18px; }
+
+    .players-panel.very-few-players .player-row {
+      padding: 5px 6px;
+      font-size: 0.82rem;
       margin-top: 3px;
     }
 
-    .players-panel.few-players .player-row-avatar { width: 20px; height: 20px; }
-
-    .players-panel.very-few-players .player-row {
-      padding: 6px 6px;
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-
-    .players-panel.very-few-players .player-row-avatar { width: 22px; height: 22px; }
+    .players-panel.very-few-players .player-row-avatar { width: 18px; height: 18px; }
 
     .player-row.next-up-row {
       background: rgba(255, 255, 255, 0.26);
@@ -1093,7 +1111,7 @@
         transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.18);
       }
 
-      .top-spacer-header, .swipe-zone-left, .swipe-zone-right { display: none; }
+      .portrait-top-hs-bar, .top-spacer-header, .swipe-zone-left, .swipe-zone-right { display: none; }
 
       main {
         position: relative;
@@ -1138,13 +1156,13 @@
         top: 50%;
         left: 14px;
         right: 14px;
-        min-height: clamp(252px, 70vh, 326px);
+        min-height: clamp(228px, 64vh, 294px);
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
       }
 
       .spotlight-avatar {
-        width: min(234px, 65vh);
-        height: min(234px, 65vh);
+        width: min(210px, 58vh);
+        height: min(210px, 58vh);
       }
 
       .left-column {
@@ -1183,6 +1201,7 @@
       }
 
       .card-meta-subrow {
+        display: flex;
         width: 100%;
         justify-content: center;
         margin-top: clamp(6px, 1.8vh, 14px);
@@ -1278,12 +1297,13 @@
       }
 
       .active-highlight-bar {
-        background: rgba(255, 255, 255, 0.34);
-        padding: 5px 8px;
+        background: var(--glass-panel);
+        padding: 4px 8px;
+        margin-bottom: -8px;
       }
 
       .active-highlight-row {
-        font-size: clamp(0.86rem, 2.6vh, 1.05rem);
+        font-size: clamp(0.76rem, 2.2vh, 0.88rem);
       }
 
       .players-panel .player-row {
@@ -1317,7 +1337,7 @@
         background: transparent;
         border: none;
         border-radius: 0;
-        padding: 0;
+        padding: 10px 0 0;
       }
 
       .quick-action-bar {
@@ -1844,6 +1864,7 @@
   <div class="swipe-zone-right" id="swipeZoneRight" aria-hidden="true"></div>
 
   <div class="top-spacer-header" aria-hidden="true"></div>
+  <div class="portrait-top-hs-bar" id="portraitTopHsBar">Dart &bull; Highscore: – &bull; Würfe: 00 &bull; Quote: 000%</div>
   <div class="toast" id="toastMsg">Überworfen!</div>
 
   <div class="mode-ribbon-strip" id="modeRibbonStrip" aria-hidden="true">
@@ -1862,8 +1883,8 @@
             </div>
           </div>
           <div class="card-meta-subrow">
-            <span class="card-variant-label" id="cardVariantLabel">Dart &bull; Highscore:</span>
-            <span class="card-meta-pill" id="cardMetaPill">– &bull; Würfe: 00 &bull; Quote: 000%</span>
+            <span class="card-variant-label" id="cardVariantLabel">Dart &bull; Highscore</span>
+            <span class="card-meta-pill" id="cardMetaPill"></span>
           </div>
           <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
           <div class="active-player-banner">
@@ -2208,7 +2229,7 @@
       void btnEl.offsetWidth;
       btnEl.classList.add('key-pressed-feedback');
       if (isRedKey) btnEl.classList.add('red-key-jitter');
-      setTimeout(() => btnEl.classList.remove('key-pressed-feedback'), 180);
+      setTimeout(() => btnEl.classList.remove('key-pressed-feedback'), 190);
       if (isRedKey) setTimeout(() => btnEl.classList.remove('red-key-jitter'), 260);
     }
 
@@ -2219,9 +2240,10 @@
     let players = [];
     let soloCompletedRoundLogs = [];
     let latestLoggedRoundNumber = null;
-    let lastSoloLogAnimationKey = '';
     let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
+    let scorePreviewText = null;
+    let scorePreviewTimer = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
@@ -2251,6 +2273,17 @@
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
+
+    function flashClickedScorePreview(previewVal) {
+      scorePreviewText = String(previewVal);
+      renderAll();
+      if (scorePreviewTimer) clearTimeout(scorePreviewTimer);
+      scorePreviewTimer = setTimeout(() => {
+        scorePreviewTimer = null;
+        scorePreviewText = null;
+        renderAll();
+      }, 240);
+    }
 
     function isGameFinished() {
       return gameOverState || (players.length > 0 && players.every((p) => p.rank !== null));
@@ -2434,7 +2467,7 @@
       }, { passive: true });
     }
 
-    function triggerSoloCursorJump(target = 'throw') {
+    function triggerSoloCursorJump(target = 'quote') {
       if (!isSoloGame()) return;
       cursorJumpTarget = target;
       if (cursorJumpTimer) clearTimeout(cursorJumpTimer);
@@ -2442,7 +2475,7 @@
         cursorJumpTimer = null;
         cursorJumpTarget = 'end';
         renderAll();
-      }, 520);
+      }, 700);
     }
 
     function isSoloGame() {
@@ -2539,13 +2572,17 @@
         : '';
 
       const cursorHtml = `<span class="solo-code-cursor">▌</span>`;
+      const hasCalculatedThrow = dartsAlreadyThrown > 0;
+
+      const dartsStr = `${pad2(cumulativeDarts)} Würfe`;
       const quoteStr = `Quote ${pad3(liveQuality)}%`;
-      const quoteWithCursor = cursorJumpTarget === 'quote' ? `${quoteStr}${cursorHtml}` : quoteStr;
-      const throwsWithCursor = cursorJumpTarget === 'throw' ? `${throwsPart}${cursorHtml}` : throwsPart;
-      const endCursor = cursorJumpTarget === 'end' ? cursorHtml : '';
+
+      const dartsWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'darts') ? `${dartsStr}${cursorHtml}` : dartsStr;
+      const quoteWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'quote') ? `${quoteStr}${cursorHtml}` : quoteStr;
+      const throwsWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'throw') ? `${throwsPart}${cursorHtml}` : throwsPart;
       const hsHtml = hsTag ? ` <span class="solo-hs-tag">${escapeHtml(hsTag)}</span>` : '';
 
-      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${escapeHtml(pad2(cumulativeDarts))} Würfe | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}${endCursor}`;
+      return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${dartsWithCursor} | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}`;
     }
 
     function getRemainingDartsInCurrentTurn() {
@@ -3020,6 +3057,25 @@
 
       osc.start(now);
       osc.stop(now + duration + 0.03);
+    }
+
+    function playTokSequence(count) {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        for (let i = 0; i < count; i++) {
+          playSynthVoice(ctx, 740 + i * 55, i * 0.085, 0.065, 'triangle', 0.22);
+        }
+      } catch (e) {}
+    }
+
+    function playUndoSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        playSynthVoice(ctx, 440, 0.00, 0.11, 'triangle', 0.2);
+        playSynthVoice(ctx, 311.13, 0.09, 0.16, 'sine', 0.22);
+      } catch (e) {}
     }
 
     function playMathematicalSound({ points = 0, isCheckout = false, isBustOrZero = false, isGameStart = false }) {
@@ -3735,6 +3791,11 @@
         clearTimeout(cursorJumpTimer);
         cursorJumpTimer = null;
       }
+      if (scorePreviewTimer) {
+        clearTimeout(scorePreviewTimer);
+        scorePreviewTimer = null;
+      }
+      scorePreviewText = null;
       cursorJumpTarget = 'end';
       clearSpotlightTimers();
       cancelSpeechQueue();
@@ -3755,7 +3816,6 @@
 
       soloCompletedRoundLogs = [];
       latestLoggedRoundNumber = null;
-      lastSoloLogAnimationKey = '';
       activePoolIndices = players.map((_, idx) => idx);
       currentRankToAssign = 1;
       currentPlayerIndex = activePoolIndices[0];
@@ -3793,10 +3853,12 @@
       document.getElementById('winnerModal').classList.add('hidden');
     }
 
+    /* Punkt 4: Doppel = tok-tok, Triple = tok-tok-tok + Tastenfeedback */
     function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
       if (isSwitchingTurn || isGameFinished()) return;
-      triggerHaptic('single20');
       if (btnEl) pulseKeyFeedback(btnEl, { isRedKey });
+      triggerHaptic(mult === 'triple' ? 'triple20' : 'double20');
+      playTokSequence(mult === 'triple' ? 3 : 2);
       activeMultiplier = activeMultiplier === mult ? null : mult;
       renderAll();
     }
@@ -3841,8 +3903,13 @@
       if (historyStack.length > 70) historyStack.shift();
     }
 
+    /* Punkt 3: Eigener Sound & Tastenfeedback für Rückgängig */
     function undoLastAction() {
       if (historyStack.length === 0 || isSwitchingTurn) return;
+      const undoBtnEl = document.getElementById('undoBtn');
+      pulseKeyFeedback(undoBtnEl, { isRedKey: false });
+      triggerHaptic('single20');
+      playUndoSound();
       clearSpotlightTimers();
       isSlidingSpotlightOut = false;
       revealAvatarDuringExit = false;
@@ -3917,6 +3984,7 @@
         }
 
         triggerSoloCursorJump('throw');
+        flashClickedScorePreview('BUST');
         isSwitchingTurn = true;
         isAnnouncingNextPlayer = false;
         renderAll();
@@ -3940,6 +4008,7 @@
 
       turnDarts.push({ label, points, isHit, dartsUsed });
       triggerSoloCursorJump('quote');
+      flashClickedScorePreview(points);
 
       if (player.score === 0) {
         finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
@@ -4250,6 +4319,16 @@
       setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
+    /* Punkt 2: Schnelle, empfindliche Auslösung über onpointerdown */
+    function bindFastTap(btnEl, handlerFn) {
+      btnEl.onpointerdown = (e) => {
+        if (btnEl.disabled) return;
+        e.preventDefault();
+        handlerFn();
+      };
+      btnEl.onclick = (e) => e.preventDefault();
+    }
+
     function renderClassicKeypad(keypad, badgeContainer) {
       const activeScore = players[currentPlayerIndex].score;
       const isUnder20 = activeScore < 20 && activeScore > 0;
@@ -4274,6 +4353,7 @@
         const wouldBust = resultingPoints > activeScore;
 
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
         btn.disabled = lockedByEnd;
 
@@ -4281,7 +4361,7 @@
         else if (activeMultiplier === 'triple') btn.textContent = `T${num}`;
         else btn.textContent = `${num}`;
 
-        btn.onclick = () => handleClassicNumberClick(num, btn, wouldBust);
+        bindFastTap(btn, () => handleClassicNumberClick(num, btn, wouldBust));
         keypad.appendChild(btn);
       }
 
@@ -4302,51 +4382,56 @@
 
       const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
       const bullseyeBtn = document.createElement('button');
+      bullseyeBtn.type = 'button';
       bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
       bullseyeBtn.disabled = lockedByEnd || anyMultSelected;
       bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
-      bullseyeBtn.onclick = () => {
+      bindFastTap(bullseyeBtn, () => {
         pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
         handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
-      };
+      });
       keypad.appendChild(bullseyeBtn);
 
       const bullBustRisk = !anyMultSelected && activeScore < 25;
       const bullBtn = document.createElement('button');
+      bullBtn.type = 'button';
       bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
       bullBtn.disabled = lockedByEnd || anyMultSelected;
       bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
-      bullBtn.onclick = () => {
+      bindFastTap(bullBtn, () => {
         pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
         handleThrow('Bull', 25, true, 1, 'bull');
-      };
+      });
       keypad.appendChild(bullBtn);
 
       const missLocked = anyMultSelected;
       const missBtn = document.createElement('button');
+      missBtn.type = 'button';
       missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
       missBtn.disabled = lockedByEnd || missLocked;
       missBtn.innerHTML = `<span>0</span>`;
-      missBtn.onclick = () => {
+      bindFastTap(missBtn, () => {
         pulseKeyFeedback(missBtn, { isRedKey: true });
         handleThrow('0', 0, false, 1, 'miss');
-      };
+      });
       keypad.appendChild(missBtn);
 
       const canUseDouble = !lockedByEnd && !isTripleSelected;
       const doubleBtn = document.createElement('button');
+      doubleBtn.type = 'button';
       doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
       doubleBtn.disabled = !canUseDouble;
       doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
-      doubleBtn.onclick = () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust);
+      bindFastTap(doubleBtn, () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust));
       keypad.appendChild(doubleBtn);
 
       const canUseTriple = !lockedByEnd && !isDoubleSelected;
       const tripleBtn = document.createElement('button');
+      tripleBtn.type = 'button';
       tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
       tripleBtn.disabled = !canUseTriple;
       tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
-      tripleBtn.onclick = () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust);
+      bindFastTap(tripleBtn, () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust));
       keypad.appendChild(tripleBtn);
     }
 
@@ -4362,13 +4447,18 @@
       const variantLabel = getVariantLabel(selectedVariant);
       const top1Summary = getTop1HeaderSummary(selectedVariant);
 
+      const portraitTopBar = document.getElementById('portraitTopHsBar');
+      if (portraitTopBar) {
+        portraitTopBar.textContent = `${variantLabel} • Highscore: ${top1Summary}`;
+      }
+
       if (isLandscape) {
         document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
         document.getElementById('cardMetaPill').textContent = '';
         document.getElementById('cardHsDetailLine').textContent = getHighscoreDetailLine(selectedVariant);
       } else {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore:`;
-        document.getElementById('cardMetaPill').textContent = top1Summary;
+        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
+        document.getElementById('cardMetaPill').textContent = '';
       }
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
@@ -4379,7 +4469,15 @@
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
-      document.getElementById('mainScore').textContent = active.score;
+      const mainScoreEl = document.getElementById('mainScore');
+      if (scorePreviewText !== null) {
+        mainScoreEl.textContent = scorePreviewText;
+        mainScoreEl.classList.add('thrown-preview');
+      } else {
+        mainScoreEl.textContent = active.score;
+        mainScoreEl.classList.remove('thrown-preview');
+      }
+
       const quoteFormatted = quality !== null ? `${quality}%` : '–';
       document.getElementById('scoreDetails').textContent = isLandscape
         ? `Treffer: ${active.totalHits} von ${active.totalDarts} • Quote: ${quoteFormatted}`
@@ -4443,24 +4541,26 @@
           const combos = getCheckoutCombinationsUnder20(active.score);
           combos.forEach((combo) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'dart-btn checkout-btn';
             btn.disabled = lockedByEnd;
             btn.innerHTML = formatButtonLabelHtml(combo.label);
-            btn.onclick = () => {
+            bindFastTap(btn, () => {
               pulseKeyFeedback(btn, { isRedKey: false });
               handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
-            };
+            });
             keypad.appendChild(btn);
           });
 
           const missBtn = document.createElement('button');
+          missBtn.type = 'button';
           missBtn.className = 'dart-btn miss-btn';
           missBtn.disabled = lockedByEnd;
           missBtn.innerHTML = formatButtonLabelHtml('0');
-          missBtn.onclick = () => {
+          bindFastTap(missBtn, () => {
             pulseKeyFeedback(missBtn, { isRedKey: true });
             handleThrow('0', 0, false, 1, 'miss');
-          };
+          });
           keypad.appendChild(missBtn);
         } else {
           keypad.className = 'keypad-grid';
@@ -4476,13 +4576,14 @@
 
           standardButtons.forEach((item) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
             btn.disabled = lockedByEnd || item.locked;
             btn.innerHTML = formatButtonLabelHtml(item.label);
-            btn.onclick = () => {
+            bindFastTap(btn, () => {
               pulseKeyFeedback(btn, { isRedKey: !item.isHit });
               handleThrow(item.label, item.points, item.isHit, 1, item.sound);
-            };
+            });
             keypad.appendChild(btn);
           });
         }
@@ -4503,24 +4604,16 @@
         soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
 
         const htmlLines = [];
-        const currentAnimKey = `${roundNumber}-${active.totalDarts}-${turnDarts.length}-${latestLoggedRoundNumber ?? ''}`;
-        const shouldAnimateLog = currentAnimKey !== lastSoloLogAnimationKey && (turnDarts.length > 0 || soloCompletedRoundLogs.length > 0);
-        if (shouldAnimateLog) {
-          lastSoloLogAnimationKey = currentAnimKey;
-        }
 
         if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
           const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active);
-          const draftAnimClass = shouldAnimateLog && turnDarts.length > 0 ? 'solo-log-animated-entry' : '';
-          htmlLines.push(`<div class="solo-log-line active-draft-line ${draftAnimClass}">${liveDraftHtml}</div>`);
+          htmlLines.push(`<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`);
         }
 
         const reversedCompleted = [...soloCompletedRoundLogs].reverse();
         reversedCompleted.forEach((entry) => {
-          const isNewest = entry.round === latestLoggedRoundNumber;
-          const animClass = (isNewest && shouldAnimateLog) ? 'solo-log-animated-entry' : '';
           const hsHtml = entry.hsTag ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>` : '';
-          htmlLines.push(`<div class="solo-log-line ${animClass}">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
+          htmlLines.push(`<div class="solo-log-line">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
         });
 
         soloLogEntries.innerHTML = htmlLines.join('');
