@@ -39,6 +39,7 @@
         0 1px 3px rgba(255, 255, 255, 0.98);
       --btn-drop-shadow: 0 16px 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
       --container-drop-shadow: 0 18px 36px rgba(15, 23, 42, 0.42), 0 8px 16px rgba(15, 23, 42, 0.28);
+      --active-row-strong-shadow: 0 18px 34px rgba(15, 23, 42, 0.56), 0 8px 16px rgba(15, 23, 42, 0.38);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
@@ -703,19 +704,31 @@
       justify-content: flex-end;
     }
 
-    /* Eigene Highlight-Zeile oberhalb des unteren Containers: größere Schrift als passive Spieler */
+    /* Kräftigerer Schatten für die Zeile aktiver Spieler im unteren Bereich */
     .active-highlight-bar {
       order: 0;
-      background: var(--glass-panel);
-      border: 1px solid rgba(255, 255, 255, 0.82);
+      background: rgba(240, 246, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       border-radius: 12px;
       padding: 7px 10px;
-      box-shadow: var(--container-drop-shadow);
+      box-shadow: var(--active-row-strong-shadow);
       flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
 
     .active-highlight-bar.hidden {
       display: none;
+    }
+
+    .active-highlight-bar.shift-up-out {
+      transform: translateY(-10px);
+      opacity: 0.45;
+    }
+
+    .active-highlight-bar.shift-enter-from-bottom {
+      transition: none !important;
+      transform: translateY(10px);
+      opacity: 0.45;
     }
 
     .active-highlight-row {
@@ -814,14 +827,19 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.36s ease-out;
-      will-change: transform;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      will-change: transform, opacity;
     }
 
-    .player-list-track.shutter-out-up { transform: translateY(-4px); }
+    .player-list-track.shutter-out-up {
+      transform: translateY(-16px);
+      opacity: 0.45;
+    }
+
     .player-list-track.shutter-enter-from-bottom {
       transition: none !important;
-      transform: translateY(4px);
+      transform: translateY(16px);
+      opacity: 0.45;
     }
 
     @keyframes soloLogSlideIn {
@@ -908,7 +926,6 @@
 
     .solo-hs-tag { color: var(--accent-blue-deep); font-weight: 800; }
 
-    /* Passive Spieler: kleinere Schrift & dunkelgraue Schriftfarbe */
     .player-row {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
@@ -1179,8 +1196,9 @@
       }
 
       .active-highlight-bar {
-        background: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.32);
         padding: 5px 8px;
+        box-shadow: var(--active-row-strong-shadow);
       }
 
       .active-highlight-row {
@@ -2464,9 +2482,11 @@
 
       isShutterTransitioning = true;
       const cardInner = document.getElementById('scoreCardInner');
+      const highlightBar = document.getElementById('activeHighlightBar');
       const listTrack = document.getElementById('playerListTrack');
 
       if (cardInner) cardInner.classList.add('shutter-out-up');
+      if (highlightBar) highlightBar.classList.add('shift-up-out');
       if (listTrack) listTrack.classList.add('shutter-out-up');
 
       shutterTimer = setTimeout(() => {
@@ -2476,14 +2496,20 @@
         renderAll({ skipShutterReset: true });
 
         const freshCardInner = document.getElementById('scoreCardInner');
+        const freshHighlightBar = document.getElementById('activeHighlightBar');
         const freshListTrack = document.getElementById('playerListTrack');
         if (freshCardInner) freshCardInner.classList.add('shutter-enter-from-bottom');
+        if (freshHighlightBar) freshHighlightBar.classList.add('shift-enter-from-bottom');
         if (freshListTrack) freshListTrack.classList.add('shutter-enter-from-bottom');
 
         requestAnimationFrame(() => {
           if (freshCardInner) {
             void freshCardInner.offsetHeight;
             freshCardInner.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
+          }
+          if (freshHighlightBar) {
+            void freshHighlightBar.offsetHeight;
+            freshHighlightBar.classList.remove('shift-enter-from-bottom', 'shift-up-out');
           }
           if (freshListTrack) {
             void freshListTrack.offsetHeight;
@@ -4407,10 +4433,31 @@
         soloLogPanel.classList.add('hidden');
         listTrack.innerHTML = '';
 
-        const upcomingIndices = [];
-        for (let offset = 1; offset < players.length; offset++) {
-          upcomingIndices.push((currentPlayerIndex + offset) % players.length);
+        // Nach dem Zug rutscht der zuletzt beendete Spieler ans Ende der Runde,
+        // während die nachfolgenden Spieler im Pool nach vorne rücken.
+        const pool = activePoolIndices.length > 0
+          ? activePoolIndices
+          : players.map((_, idx) => idx);
+        const currentPosInPool = pool.indexOf(currentPlayerIndex);
+        const orderedUpcoming = [];
+
+        if (currentPosInPool >= 0) {
+          for (let i = currentPosInPool + 1; i < pool.length; i++) {
+            orderedUpcoming.push(pool[i]);
+          }
+          for (let i = 0; i < currentPosInPool; i++) {
+            orderedUpcoming.push(pool[i]);
+          }
+        } else {
+          for (let offset = 1; offset < players.length; offset++) {
+            orderedUpcoming.push((currentPlayerIndex + offset) % players.length);
+          }
         }
+
+        const finishedOtherIndices = players
+          .map((_, idx) => idx)
+          .filter((idx) => idx !== currentPlayerIndex && !orderedUpcoming.includes(idx));
+        const upcomingIndices = [...orderedUpcoming, ...finishedOtherIndices];
 
         const showHighlightBar = players.length > 1;
         highlightBar.classList.toggle('hidden', !showHighlightBar);
@@ -4438,9 +4485,10 @@
           const pQuality = getPlayerQualityPercent(p);
           const qualityText = pQuality !== null ? pQuality + '%' : '0%';
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
+          const isLastRotatedPlayer = currentPosInPool > 0 && i === currentPosInPool - 1;
 
           const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''}`;
           const statusTag = p.rank ? ` (P${p.rank})` : '';
           row.innerHTML = `
             <span class="player-name-cell">
@@ -4457,7 +4505,9 @@
 
       if (!skipShutterReset && !isShutterTransitioning) {
         const cardInner = document.getElementById('scoreCardInner');
+        const highlightBarEl = document.getElementById('activeHighlightBar');
         if (cardInner) cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+        if (highlightBarEl) highlightBarEl.classList.remove('shift-up-out', 'shift-enter-from-bottom');
         if (listTrack) listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
       }
 
