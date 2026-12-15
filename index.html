@@ -264,21 +264,11 @@
       display: none;
     }
 
-    /* Highlighten des aktiven Spielers */
     .active-player-banner {
       display: flex;
       justify-content: flex-start;
       align-items: center;
       gap: 10px;
-      padding: 4px 6px;
-      border-radius: 12px;
-      transition: background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-
-    .active-player-banner.active-player-highlight {
-      background: rgba(255, 255, 255, 0.34);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 0 0 2px rgba(77, 107, 138, 0.35), 0 8px 20px rgba(15, 23, 42, 0.18);
     }
 
     .active-player-left {
@@ -310,12 +300,7 @@
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.4);
       opacity: 1;
-      transition: opacity 0.18s ease-out, box-shadow 0.22s ease, transform 0.22s ease;
-    }
-
-    .active-player-banner.active-player-highlight .player-avatar-hero {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(77, 107, 138, 0.55), 0 10px 22px rgba(15, 23, 42, 0.38);
+      transition: opacity 0.18s ease-out;
     }
 
     .player-avatar-hero.hidden-during-overlay {
@@ -331,20 +316,6 @@
       text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
       text-align: left;
       white-space: nowrap;
-    }
-
-    .active-pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.68rem;
-      line-height: 1;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(77, 107, 138, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      color: var(--accent-blue-deep);
-      margin-top: 3px;
     }
 
     .dart-dots {
@@ -731,6 +702,36 @@
       justify-content: flex-end;
     }
 
+    /* Eigene Highlight-Zeile oberhalb des unteren Containers */
+    .active-highlight-bar {
+      order: 0;
+      background: var(--glass-panel);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: var(--container-drop-shadow);
+      flex-shrink: 0;
+    }
+
+    .active-highlight-bar.hidden {
+      display: none;
+    }
+
+    .active-highlight-row {
+      display: grid;
+      grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
+      align-items: center;
+      font-size: 0.92rem;
+      line-height: 1.2;
+      color: #0f172a;
+      text-shadow: var(--text-shadow-light);
+    }
+
+    .active-highlight-row span:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
     .quick-action-bar {
       order: 2;
       display: flex;
@@ -913,13 +914,6 @@
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
-      transition: background 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .player-row.current-active-row {
-      background: rgba(255, 255, 255, 0.46);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 0 1.5px rgba(77, 107, 138, 0.45);
     }
 
     .player-row-avatar {
@@ -1137,11 +1131,6 @@
         line-height: 1.08;
       }
 
-      .active-pill-tag {
-        order: 1;
-        align-self: center;
-      }
-
       .score-details {
         order: 2;
         width: 100%;
@@ -1179,6 +1168,11 @@
         gap: 8px;
         z-index: 6;
         overflow: hidden;
+      }
+
+      .active-highlight-bar {
+        background: rgba(255, 255, 255, 0.24);
+        padding: 5px 8px;
       }
 
       .solo-log-panel:not(.hidden) {
@@ -1755,12 +1749,11 @@
             <span class="card-meta-pill" id="cardMetaPill">– &bull; Würfe: 00 &bull; Quote: 000%</span>
           </div>
           <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
-          <div class="active-player-banner active-player-highlight" id="activePlayerBanner">
+          <div class="active-player-banner">
             <div class="active-player-left">
               <img class="player-avatar-hero" id="activePlayerAvatar" src="" alt="" />
               <div class="active-player-text-col">
                 <span id="activePlayerLabel">Spieler 1 ist dran</span>
-                <span class="active-pill-tag" id="activePillTag">&#9679; Aktiv</span>
                 <div class="score-details" id="scoreDetails">Treffer: 0 von 0 &bull; Quote: –</div>
               </div>
             </div>
@@ -1771,6 +1764,10 @@
       </section>
 
       <div class="bottom-section swipe-zone-below" id="swipeZoneBelow">
+        <div class="active-highlight-bar hidden" id="activeHighlightBar">
+          <div class="active-highlight-row" id="activeHighlightRow"></div>
+        </div>
+
         <div class="quick-action-bar">
           <button type="button" class="circle-icon-btn" id="undoBtn" onclick="undoLastAction()" disabled title="Rückgängig">&#8630;</button>
           <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
@@ -4242,13 +4239,6 @@
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
-      const bannerEl = document.getElementById('activePlayerBanner');
-      const pillTagEl = document.getElementById('activePillTag');
-      bannerEl.classList.toggle('active-player-highlight', !finished);
-      if (pillTagEl) {
-        pillTagEl.textContent = finished ? '● Beendet' : (redemptionState ? '● Nachwurf' : '● Aktiv');
-      }
-
       document.getElementById('activePlayerLabel').textContent =
         redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
 
@@ -4361,6 +4351,8 @@
         }
       }
 
+      const highlightBar = document.getElementById('activeHighlightBar');
+      const highlightRow = document.getElementById('activeHighlightRow');
       const soloLogPanel = document.getElementById('soloLogPanel');
       const soloLogEntries = document.getElementById('soloLogEntries');
       const soloLogCount = document.getElementById('soloLogCount');
@@ -4368,6 +4360,7 @@
       const listTrack = document.getElementById('playerListTrack');
 
       if (soloMode) {
+        highlightBar.classList.add('hidden');
         playersPanel.classList.add('hidden');
         soloLogPanel.classList.remove('hidden');
         soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
@@ -4403,6 +4396,23 @@
           upcomingIndices.push((currentPlayerIndex + offset) % players.length);
         }
 
+        const showHighlightBar = players.length > 1;
+        highlightBar.classList.toggle('hidden', !showHighlightBar);
+        if (showHighlightBar) {
+          const aQuality = getPlayerQualityPercent(active);
+          const aQualityText = aQuality !== null ? `${aQuality}%` : '0%';
+          const aAvatar = active.avatar || DEFAULT_AVATAR_URL;
+          highlightRow.innerHTML = `
+            <span class="player-name-cell">
+              <img class="player-row-avatar" src="${escapeHtml(aAvatar)}" alt="" />
+              <span class="player-name-text">${escapeHtml(active.name)}</span>
+            </span>
+            <span>${active.score}</span>
+            <span>${active.totalDarts}</span>
+            <span>${aQualityText}</span>
+          `;
+        }
+
         playersPanel.classList.toggle('hidden', upcomingIndices.length === 0);
         playersPanel.classList.toggle('very-few-players', upcomingIndices.length > 0 && upcomingIndices.length <= 2);
         playersPanel.classList.toggle('few-players', upcomingIndices.length > 2 && upcomingIndices.length <= 4);
@@ -4412,10 +4422,9 @@
           const pQuality = getPlayerQualityPercent(p);
           const qualityText = pQuality !== null ? pQuality + '%' : '0%';
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
-          const isCurrentRow = idx === currentPlayerIndex && !finished;
 
           const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isCurrentRow ? 'current-active-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${p.rank ? 'finished-row' : ''}`;
           const statusTag = p.rank ? ` (P${p.rank})` : '';
           row.innerHTML = `
             <span class="player-name-cell">
