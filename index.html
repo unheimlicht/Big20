@@ -32,15 +32,15 @@
       --btn-red-active: rgba(185, 28, 28, 0.58);
       --text-dark: #0f172a;
       --text-passive-dark-gray: #475569;
-      --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
+      --text-shadow-light: 0 2px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.86);
       --btn-text-halo:
         0 0 4px rgba(255, 255, 255, 0.99),
         0 0 10px rgba(255, 255, 255, 0.95),
         0 1px 3px rgba(255, 255, 255, 0.98);
-      --btn-drop-shadow: 0 16px 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
-      --container-drop-shadow: 0 18px 36px rgba(15, 23, 42, 0.42), 0 8px 16px rgba(15, 23, 42, 0.28);
-      --active-row-strong-shadow: 0 18px 34px rgba(15, 23, 42, 0.56), 0 8px 16px rgba(15, 23, 42, 0.38);
-      --spotlight-strong-shadow: 0 24px 48px rgba(15, 23, 42, 0.62), 0 10px 22px rgba(15, 23, 42, 0.44);
+      --btn-drop-shadow: 0 22px 42px rgba(15, 23, 42, 0.68), 0 10px 20px rgba(15, 23, 42, 0.48);
+      --container-drop-shadow: 0 24px 48px rgba(15, 23, 42, 0.58), 0 12px 24px rgba(15, 23, 42, 0.40);
+      --active-row-strong-shadow: 0 24px 46px rgba(15, 23, 42, 0.72), 0 12px 22px rgba(15, 23, 42, 0.50);
+      --spotlight-strong-shadow: 0 30px 60px rgba(15, 23, 42, 0.76), 0 14px 28px rgba(15, 23, 42, 0.54);
       --accent-blue: #4d6b8a;
       --accent-blue-deep: #364f6b;
       --accent-red: #c92a2a;
@@ -51,9 +51,11 @@
       --tilt-rx: 0deg;
       --tilt-ry: 0deg;
       --shadow-dx: 0px;
-      --shadow-dy: 16px;
+      --shadow-dy: 18px;
       --avatar-shadow-dx: 0px;
-      --avatar-shadow-dy: 12px;
+      --avatar-shadow-dy: 18px;
+      --score-shadow-dx: 0px;
+      --score-shadow-dy: 8px;
     }
 
     * {
@@ -295,27 +297,27 @@
       padding-left: 4px;
     }
 
-    /* Lebendiger 3D-Effekt + interaktiver Schatten für das aktive Spieler-Icon oben */
+    /* Verstärkter 3D-Effekt + deutlich sichtbarer Bewegungsschatten für das obere Spieler-Icon */
     .player-avatar-hero {
       width: clamp(66px, 9.2vh, 92px);
       height: clamp(66px, 9.2vh, 92px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
-      border: 2.5px solid rgba(255, 255, 255, 0.94);
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        var(--avatar-shadow-dx) var(--avatar-shadow-dy) 22px rgba(15, 23, 42, 0.52),
-        0 4px 10px rgba(15, 23, 42, 0.34),
-        inset 0 2px 4px rgba(255, 255, 255, 0.65);
+        var(--avatar-shadow-dx) var(--avatar-shadow-dy) 28px rgba(15, 23, 42, 0.74),
+        0 8px 18px rgba(15, 23, 42, 0.52),
+        inset 0 2px 5px rgba(255, 255, 255, 0.72);
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.4);
       opacity: 1;
       transform-style: preserve-3d;
       transform:
-        perspective(420px)
-        rotateX(calc(var(--tilt-rx) * 1.45))
-        rotateY(calc(var(--tilt-ry) * 1.45))
-        translate3d(calc(var(--parallax-x) * -0.18), calc(var(--parallax-y) * -0.18), 6px);
+        perspective(380px)
+        rotateX(calc(var(--tilt-rx) * 1.85))
+        rotateY(calc(var(--tilt-ry) * 1.85))
+        translate3d(calc(var(--parallax-x) * -0.28), calc(var(--parallax-y) * -0.28), 10px);
       transition: opacity 0.18s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out;
       will-change: transform, box-shadow, opacity;
     }
@@ -330,7 +332,7 @@
       line-height: 1.12;
       letter-spacing: 0.2px;
       color: #0f172a;
-      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.96), 0 0 10px rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.98), 0 0 12px rgba(255, 255, 255, 0.88), 0 4px 10px rgba(15, 23, 42, 0.26);
       text-align: left;
       white-space: nowrap;
     }
@@ -347,6 +349,7 @@
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.32);
       border: 1px solid rgba(15, 23, 42, 0.35);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.34);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -368,13 +371,37 @@
       border-color: rgba(185, 28, 28, 0.8);
     }
 
+    @keyframes score3dWobble {
+      0%, 100% {
+        transform:
+          perspective(420px)
+          rotateX(calc(var(--tilt-rx) * 1.35 + 3.2deg))
+          rotateY(calc(var(--tilt-ry) * 1.35 - 3.8deg))
+          translate3d(calc(var(--parallax-x) * -0.14), calc(var(--parallax-y) * -0.14 - 1.5px), 8px);
+      }
+      50% {
+        transform:
+          perspective(420px)
+          rotateX(calc(var(--tilt-rx) * 1.35 - 3.2deg))
+          rotateY(calc(var(--tilt-ry) * 1.35 + 3.8deg))
+          translate3d(calc(var(--parallax-x) * -0.14), calc(var(--parallax-y) * -0.14 + 1.5px), 8px);
+      }
+    }
+
+    /* 3D-Wackeleffekt mit Schatten für den Restwert im oberen Container */
     .main-score {
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
       margin: 5px auto 3px;
       text-align: center;
-      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
+      transform-style: preserve-3d;
+      text-shadow:
+        var(--score-shadow-dx) var(--score-shadow-dy) 14px rgba(15, 23, 42, 0.52),
+        0 2px 4px rgba(255, 255, 255, 0.98),
+        0 0 14px rgba(255, 255, 255, 0.90);
+      animation: score3dWobble 2.8s ease-in-out infinite;
+      will-change: transform, text-shadow;
     }
 
     .score-details {
@@ -393,6 +420,7 @@
       border-radius: 999px;
       background: rgba(219, 234, 254, 0.36);
       border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32);
       color: var(--accent-blue-deep);
       font-size: 0.74rem;
       text-shadow: var(--text-shadow-light);
@@ -418,8 +446,6 @@
 
     .board-markers-overlay.visible { opacity: 1; }
 
-    /* Spotlight beim Spielerwechsel: Spieler-Icon exakt in der Bildmitte (50% / 50%) verankert,
-       Zeilen darüber und darunter symmetrisch am Icon ausgerichtet */
     .next-player-spotlight {
       position: fixed;
       top: 50%;
@@ -436,7 +462,7 @@
       justify-items: center;
       text-align: center;
       padding: 16px;
-      min-height: clamp(248px, 38vh, 330px);
+      min-height: clamp(280px, 44vh, 360px);
       border-radius: 18px;
       background: rgba(240, 246, 255, 0.14);
       backdrop-filter: blur(4px);
@@ -465,18 +491,19 @@
       color: var(--wallpaper-blue);
       line-height: 1.05;
       margin-bottom: 10px;
-      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.88);
+      text-shadow: 0 4px 12px rgba(15, 23, 42, 0.42), 0 2px 4px rgba(255, 255, 255, 0.98), 0 0 12px rgba(255, 255, 255, 0.88);
       word-break: break-word;
     }
 
+    /* Spieler-Icon beim Spielerwechsel auf ca. 95 % der Dartscheibe vergrößert */
     .spotlight-avatar {
       align-self: center;
-      width: clamp(114px, 17vh, 152px);
-      height: clamp(114px, 17vh, 152px);
+      width: min(244px, 68vw);
+      height: min(244px, 68vw);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid rgba(255, 255, 255, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.96);
       box-shadow: var(--spotlight-strong-shadow);
       margin: 0 auto;
       display: block;
@@ -489,7 +516,7 @@
       font-size: clamp(1.12rem, 4.1vw, 1.6rem);
       line-height: 1.2;
       color: #0f172a;
-      text-shadow: var(--text-shadow-light);
+      text-shadow: 0 4px 10px rgba(15, 23, 42, 0.36), var(--text-shadow-light);
     }
 
     .dart-board-pin {
@@ -499,7 +526,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.55));
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.72));
     }
 
     .dart-board-pin-arrow { font-size: 1.35rem; line-height: 1; }
@@ -512,6 +539,7 @@
       background: rgba(255, 255, 255, 0.86);
       color: #0f172a;
       border: 1px solid rgba(15, 23, 42, 0.25);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.45);
       margin-top: 1px;
       white-space: nowrap;
     }
@@ -588,7 +616,7 @@
       line-height: 1.05;
       padding: 2px 3px;
       cursor: pointer;
-      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 38px rgba(15, 23, 42, 0.68), 0 10px 20px rgba(15, 23, 42, 0.48);
       transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
       display: flex;
       flex-direction: column;
@@ -602,7 +630,7 @@
     .dart-btn.key-pressed-feedback {
       transform: scale(0.92);
       background: var(--btn-blue-active);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.52);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.65);
     }
 
     .dart-btn:disabled { cursor: not-allowed; }
@@ -612,7 +640,7 @@
       border-color: rgba(255, 255, 255, 0.35);
       color: rgba(15, 23, 42, 0.42);
       opacity: 0.55;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.34);
     }
 
     .dart-btn.bust-risk-btn {
@@ -769,6 +797,7 @@
     .active-highlight-row .player-row-avatar {
       width: 22px;
       height: 22px;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.48);
     }
 
     .active-highlight-row span:not(:first-child) {
@@ -805,7 +834,7 @@
       font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
-      box-shadow: var(--shadow-dx) var(--shadow-dy) 32px rgba(15, 23, 42, 0.54), 0 7px 14px rgba(15, 23, 42, 0.36);
+      box-shadow: var(--shadow-dx) var(--shadow-dy) 38px rgba(15, 23, 42, 0.68), 0 10px 20px rgba(15, 23, 42, 0.48);
       transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
     }
 
@@ -963,6 +992,7 @@
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
     }
 
     .player-row-avatar {
@@ -972,6 +1002,7 @@
       border-radius: 50%;
       object-fit: cover;
       border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.36);
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.35);
     }
@@ -1087,8 +1118,13 @@
         top: 50%;
         left: 14px;
         right: 14px;
-        min-height: clamp(220px, 62vh, 300px);
+        min-height: clamp(280px, 78vh, 360px);
         transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0);
+      }
+
+      .spotlight-avatar {
+        width: min(260px, 72vh);
+        height: min(260px, 72vh);
       }
 
       .left-column {
@@ -1300,7 +1336,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.22);
+      background: rgba(15, 23, 42, 0.26);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       display: flex;
@@ -1324,7 +1360,7 @@
       width: 100%;
       max-width: 410px;
       padding: 18px;
-      box-shadow: var(--container-drop-shadow);
+      box-shadow: var(--spotlight-strong-shadow);
       max-height: 90vh;
       overflow-y: auto;
       animation: modalSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1350,6 +1386,7 @@
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: var(--spotlight-strong-shadow);
       animation: menuFlyUpToCenter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
       transition: transform 0.26s ease-in, opacity 0.22s ease-in;
     }
@@ -1371,7 +1408,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.32);
       transition: transform 0.1s ease, background 0.14s ease;
     }
 
@@ -1389,7 +1426,7 @@
       font-size: 0.92rem;
       cursor: pointer;
       text-align: center;
-      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
       transition: transform 0.1s ease, background 0.14s ease;
     }
 
@@ -1760,13 +1797,14 @@
       top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(8px);
       color: #fff;
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 0.84rem;
       line-height: 1.3;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.56);
       z-index: 95;
       opacity: 0;
       pointer-events: none;
@@ -2081,10 +2119,12 @@
       const bgY = (-normY * maxShift).toFixed(2);
       const tiltRy = (normX * 7).toFixed(2);
       const tiltRx = (-normY * 7).toFixed(2);
-      const shadowDx = (-normX * 14).toFixed(2);
-      const shadowDy = (16 - normY * 10).toFixed(2);
-      const avatarShadowDx = (-normX * 11).toFixed(2);
-      const avatarShadowDy = (12 - normY * 9).toFixed(2);
+      const shadowDx = (-normX * 16).toFixed(2);
+      const shadowDy = (18 - normY * 12).toFixed(2);
+      const avatarShadowDx = (-normX * 22).toFixed(2);
+      const avatarShadowDy = (18 - normY * 16).toFixed(2);
+      const scoreShadowDx = (-normX * 10).toFixed(2);
+      const scoreShadowDy = (8 - normY * 7).toFixed(2);
 
       const root = document.documentElement.style;
       root.setProperty('--parallax-x', `${bgX}px`);
@@ -2095,6 +2135,8 @@
       root.setProperty('--shadow-dy', `${shadowDy}px`);
       root.setProperty('--avatar-shadow-dx', `${avatarShadowDx}px`);
       root.setProperty('--avatar-shadow-dy', `${avatarShadowDy}px`);
+      root.setProperty('--score-shadow-dx', `${scoreShadowDx}px`);
+      root.setProperty('--score-shadow-dy', `${scoreShadowDy}px`);
     }
 
     function handleDeviceOrientation(event) {
