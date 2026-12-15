@@ -31,6 +31,7 @@
       --btn-red: rgba(220, 38, 38, 0.32);
       --btn-red-active: rgba(185, 28, 28, 0.58);
       --text-dark: #0f172a;
+      --text-passive-dark-gray: #475569;
       --text-shadow-light: 0 1px 2px rgba(255, 255, 255, 0.94), 0 0 8px rgba(255, 255, 255, 0.80);
       --btn-text-halo:
         0 0 4px rgba(255, 255, 255, 0.99),
@@ -702,13 +703,13 @@
       justify-content: flex-end;
     }
 
-    /* Eigene Highlight-Zeile oberhalb des unteren Containers */
+    /* Eigene Highlight-Zeile oberhalb des unteren Containers: größere Schrift als passive Spieler */
     .active-highlight-bar {
       order: 0;
       background: var(--glass-panel);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.82);
       border-radius: 12px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       box-shadow: var(--container-drop-shadow);
       flex-shrink: 0;
     }
@@ -721,10 +722,15 @@
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       align-items: center;
-      font-size: 0.92rem;
+      font-size: 1.12rem;
       line-height: 1.2;
-      color: #0f172a;
+      color: var(--text-dark);
       text-shadow: var(--text-shadow-light);
+    }
+
+    .active-highlight-row .player-row-avatar {
+      width: 22px;
+      height: 22px;
     }
 
     .active-highlight-row span:not(:first-child) {
@@ -794,8 +800,8 @@
     .players-header {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
-      font-size: 0.74rem;
-      color: #0f172a;
+      font-size: 0.72rem;
+      color: var(--text-passive-dark-gray);
       text-shadow: var(--text-shadow-light);
       padding: 0 4px 2px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.18);
@@ -902,15 +908,16 @@
 
     .solo-hs-tag { color: var(--accent-blue-deep); font-weight: 800; }
 
+    /* Passive Spieler: kleinere Schrift & dunkelgraue Schriftfarbe */
     .player-row {
       display: grid;
       grid-template-columns: 1.75fr 0.68fr 0.72fr 0.95fr;
       align-items: center;
       padding: 3px 4px;
       border-radius: 7px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       line-height: 1.15;
-      color: #0f172a;
+      color: var(--text-passive-dark-gray);
       text-shadow: var(--text-shadow-light);
       margin-top: 2px;
       background: rgba(255, 255, 255, 0.18);
@@ -928,20 +935,20 @@
     }
 
     .players-panel.few-players .player-row {
-      padding: 7px 6px;
-      font-size: 1.12rem;
+      padding: 5px 5px;
+      font-size: 0.88rem;
+      margin-top: 3px;
+    }
+
+    .players-panel.few-players .player-row-avatar { width: 20px; height: 20px; }
+
+    .players-panel.very-few-players .player-row {
+      padding: 6px 6px;
+      font-size: 0.92rem;
       margin-top: 4px;
     }
 
-    .players-panel.few-players .player-row-avatar { width: 24px; height: 24px; }
-
-    .players-panel.very-few-players .player-row {
-      padding: 9px 7px;
-      font-size: 1.2rem;
-      margin-top: 5px;
-    }
-
-    .players-panel.very-few-players .player-row-avatar { width: 28px; height: 28px; }
+    .players-panel.very-few-players .player-row-avatar { width: 22px; height: 22px; }
 
     .player-row.next-up-row {
       background: rgba(255, 255, 255, 0.26);
@@ -956,6 +963,7 @@
     .player-row span:not(:first-child) {
       text-align: right;
       font-variant-numeric: tabular-nums;
+      color: var(--text-passive-dark-gray);
     }
 
     .player-name-cell {
@@ -1171,8 +1179,16 @@
       }
 
       .active-highlight-bar {
-        background: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.28);
         padding: 5px 8px;
+      }
+
+      .active-highlight-row {
+        font-size: clamp(0.86rem, 2.6vh, 1.05rem);
+      }
+
+      .players-panel .player-row {
+        font-size: clamp(0.72rem, 2.1vh, 0.84rem);
       }
 
       .solo-log-panel:not(.hidden) {
