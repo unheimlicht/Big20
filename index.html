@@ -109,13 +109,14 @@
       z-index: 10;
       background: transparent;
       border: none;
-      flex: 0 1 clamp(6px, 1.5vh, 14px);
-      min-height: 4px;
+      flex: 0 0 2px;
+      height: 2px;
+      min-height: 2px;
       width: 100%;
       pointer-events: none;
-      flex-shrink: 1;
     }
 
+    /* Weiter nach oben an den oberen Bildrand gerückt */
     .portrait-top-hs-bar {
       position: relative;
       z-index: 6;
@@ -123,14 +124,14 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 2px 10px 4px;
+      padding: 1px 8px 3px;
       margin: 0 auto 2px;
       max-width: 100%;
       background: none;
       border: none;
       box-shadow: none;
-      font-size: 0.76rem;
-      line-height: 1.2;
+      font-size: 0.74rem;
+      line-height: 1.12;
       color: var(--accent-blue-deep);
       text-shadow: var(--text-shadow-light);
       white-space: nowrap;
@@ -422,6 +423,8 @@
       color: var(--wallpaper-blue);
       line-height: 1.0;
       margin: 0 auto;
+      padding: 2px 14px;
+      border-radius: 14px;
       text-align: center;
       transform-style: preserve-3d;
       text-shadow:
@@ -431,6 +434,13 @@
         0 2px 5px rgba(15, 23, 42, 0.36);
       animation: score3dTilt 3.2s ease-in-out infinite;
       will-change: transform, text-shadow;
+    }
+
+    /* Roter Ring um den im Fokus stehenden Wert nach Rückgängig */
+    .undo-focus-ring {
+      outline: 2.5px solid #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28), 0 0 18px rgba(220, 38, 38, 0.45) !important;
+      border-radius: 10px;
     }
 
     .score-details {
@@ -786,6 +796,30 @@
       justify-content: flex-end;
     }
 
+    /* Gestaffelte Flip-Clock-Klappanimation beim Spielerwechsel */
+    @keyframes flipClockLeaf {
+      0% {
+        transform: perspective(460px) rotateX(0deg);
+      }
+      45% {
+        transform: perspective(460px) rotateX(-86deg);
+        background: rgba(255, 255, 255, 0.52);
+      }
+      55% {
+        transform: perspective(460px) rotateX(82deg);
+        background: rgba(255, 255, 255, 0.52);
+      }
+      100% {
+        transform: perspective(460px) rotateX(0deg);
+      }
+    }
+
+    .flip-clock-cascade {
+      transform-origin: center top;
+      animation: flipClockLeaf 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--flip-delay, 0ms);
+    }
+
     /* 3D-Tiefe & Schatten ohne Hin-und-her-Schwenken */
     .active-highlight-bar {
       position: relative;
@@ -805,20 +839,11 @@
         0 8px 18px rgba(15, 23, 42, 0.44);
       flex-shrink: 0;
       transition: box-shadow 0.14s ease-out, opacity 0.24s ease;
-      will-change: box-shadow;
+      will-change: box-shadow, transform;
     }
 
     .active-highlight-bar.hidden {
       display: none;
-    }
-
-    .active-highlight-bar.shift-up-out {
-      opacity: 0.45;
-    }
-
-    .active-highlight-bar.shift-enter-from-bottom {
-      transition: none !important;
-      opacity: 0.45;
     }
 
     .active-highlight-row {
@@ -874,7 +899,6 @@
       margin: 0 7px;
     }
 
-    /* Rückgängig & + links/rechts knapp über der aktiven Zeile, 3D-Tiefe ohne Schwenken */
     .quick-action-bar {
       position: relative;
       z-index: 8;
@@ -975,19 +999,7 @@
     .player-list-track {
       transform: translateY(0);
       opacity: 1;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       will-change: transform, opacity;
-    }
-
-    .player-list-track.shutter-out-up {
-      transform: translateY(-16px);
-      opacity: 0.45;
-    }
-
-    .player-list-track.shutter-enter-from-bottom {
-      transition: none !important;
-      transform: translateY(16px);
-      opacity: 0.45;
     }
 
     @keyframes codeCursorBlink {
@@ -2311,6 +2323,10 @@
     let latestLoggedRoundNumber = null;
     let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
+    let flipClockActive = false;
+    let flipClockTimer = null;
+    let undoFocusPlayerId = null;
+    let undoFocusTimer = null;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
     let currentPlayerIndex = 0;
@@ -2340,6 +2356,26 @@
     let swipeStartY = 0;
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
+
+    function triggerFlipClockCascade() {
+      flipClockActive = true;
+      if (flipClockTimer) clearTimeout(flipClockTimer);
+      flipClockTimer = setTimeout(() => {
+        flipClockTimer = null;
+        flipClockActive = false;
+        renderAll();
+      }, 950);
+    }
+
+    function triggerUndoFocusRing(playerId) {
+      undoFocusPlayerId = playerId;
+      if (undoFocusTimer) clearTimeout(undoFocusTimer);
+      undoFocusTimer = setTimeout(() => {
+        undoFocusTimer = null;
+        undoFocusPlayerId = null;
+        renderAll();
+      }, 900);
+    }
 
     function formatDartsListSummary(dartsList) {
       if (!Array.isArray(dartsList) || dartsList.length === 0) return '–';
@@ -2720,42 +2756,14 @@
       }
 
       isShutterTransitioning = true;
-      const cardInner = document.getElementById('scoreCardInner');
-      const highlightBar = document.getElementById('activeHighlightBar');
-      const listTrack = document.getElementById('playerListTrack');
-
-      if (cardInner) cardInner.classList.add('shutter-out-up');
-      if (highlightBar) highlightBar.classList.add('shift-up-out');
-      if (listTrack) listTrack.classList.add('shutter-out-up');
+      mutatorFn();
+      triggerFlipClockCascade();
+      isShutterTransitioning = false;
+      renderAll();
 
       shutterTimer = setTimeout(() => {
         shutterTimer = null;
-        mutatorFn();
-        isShutterTransitioning = false;
-        renderAll({ skipShutterReset: true });
-
-        const freshCardInner = document.getElementById('scoreCardInner');
-        const freshHighlightBar = document.getElementById('activeHighlightBar');
-        const freshListTrack = document.getElementById('playerListTrack');
-        if (freshCardInner) freshCardInner.classList.add('shutter-enter-from-bottom');
-        if (freshHighlightBar) freshHighlightBar.classList.add('shift-enter-from-bottom');
-        if (freshListTrack) freshListTrack.classList.add('shutter-enter-from-bottom');
-
-        requestAnimationFrame(() => {
-          if (freshCardInner) {
-            void freshCardInner.offsetHeight;
-            freshCardInner.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
-          }
-          if (freshHighlightBar) {
-            void freshHighlightBar.offsetHeight;
-            freshHighlightBar.classList.remove('shift-enter-from-bottom', 'shift-up-out');
-          }
-          if (freshListTrack) {
-            void freshListTrack.offsetHeight;
-            freshListTrack.classList.remove('shutter-enter-from-bottom', 'shutter-out-up');
-          }
-          if (afterRenderFn) afterRenderFn();
-        });
+        if (afterRenderFn) afterRenderFn();
       }, 340);
     }
 
@@ -3898,6 +3906,16 @@
         clearTimeout(cursorJumpTimer);
         cursorJumpTimer = null;
       }
+      if (flipClockTimer) {
+        clearTimeout(flipClockTimer);
+        flipClockTimer = null;
+      }
+      if (undoFocusTimer) {
+        clearTimeout(undoFocusTimer);
+        undoFocusTimer = null;
+      }
+      flipClockActive = false;
+      undoFocusPlayerId = null;
       cursorJumpTarget = 'end';
       clearSpotlightTimers();
       cancelSpeechQueue();
@@ -4030,6 +4048,8 @@
       announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
       redemptionState = prev.redemptionState;
       gameOverState = !!prev.gameOverState;
+      const focusPlayer = players[currentPlayerIndex];
+      triggerUndoFocusRing(focusPlayer ? focusPlayer.id : null);
       renderAll();
     }
 
@@ -4580,6 +4600,7 @@
 
       const mainScoreEl = document.getElementById('mainScore');
       mainScoreEl.textContent = active.score;
+      mainScoreEl.classList.toggle('undo-focus-ring', undoFocusPlayerId !== null && active.id === undoFocusPlayerId);
 
       const quoteFormatted = quality !== null ? `${quality}%` : '–';
       document.getElementById('scoreDetails').textContent = isLandscape
@@ -4750,15 +4771,18 @@
 
         const showHighlightBar = players.length > 1;
         highlightBar.classList.toggle('hidden', !showHighlightBar);
+        highlightBar.classList.toggle('flip-clock-cascade', showHighlightBar && flipClockActive);
         if (showHighlightBar) {
+          highlightBar.style.setProperty('--flip-delay', '0ms');
           const aAvatar = active.avatar || DEFAULT_AVATAR_URL;
+          const isUndoTargetActive = undoFocusPlayerId !== null && active.id === undoFocusPlayerId;
           highlightRow.innerHTML = `
             <span class="player-name-cell">
               <img class="player-row-avatar" src="${escapeHtml(aAvatar)}" alt="" />
               <span class="player-name-text">${escapeHtml(active.name)}</span>
             </span>
             <span class="active-throws-chain">${buildActiveThrowsChainHtml()}</span>
-            <span class="active-score-col">${active.score}</span>
+            <span class="active-score-col ${isUndoTargetActive ? 'undo-focus-ring' : ''}">${active.score}</span>
             <span class="active-darts-col">${active.totalDarts}</span>
           `;
         }
@@ -4776,9 +4800,13 @@
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
           const isLastRotatedPlayer = currentPosInPool > 0 && i === currentPosInPool - 1;
           const storedSummary = formatDartsListSummary(p.lastTurnDarts);
+          const isUndoTargetRow = undoFocusPlayerId !== null && p.id === undoFocusPlayerId;
 
           const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''}`;
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''} ${flipClockActive ? 'flip-clock-cascade' : ''} ${isUndoTargetRow ? 'undo-focus-ring' : ''}`;
+          if (flipClockActive) {
+            row.style.setProperty('--flip-delay', `${(i + 1) * 75}ms`);
+          }
           const statusTag = p.rank ? ` (P${p.rank})` : '';
 
           row.innerHTML = `
@@ -4797,10 +4825,7 @@
 
       if (!skipShutterReset && !isShutterTransitioning) {
         const cardInner = document.getElementById('scoreCardInner');
-        const highlightBarEl = document.getElementById('activeHighlightBar');
         if (cardInner) cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
-        if (highlightBarEl) highlightBarEl.classList.remove('shift-up-out', 'shift-enter-from-bottom');
-        if (listTrack) listTrack.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
       }
 
       syncActionButtonsState();
