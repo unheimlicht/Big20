@@ -147,7 +147,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 0 12px 58px;
+      padding: 0 12px 10px;
       overflow: hidden;
     }
 
@@ -171,7 +171,6 @@
       position: relative;
       z-index: 12;
       touch-action: pan-y;
-      perspective: 650px;
     }
 
     .mode-ribbon-strip {
@@ -409,11 +408,20 @@
       }
     }
 
+    .score-value-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin: 5px auto 3px;
+    }
+
     .main-score {
       font-size: 3.3rem;
       color: var(--wallpaper-blue);
       line-height: 1.0;
-      margin: 5px auto 3px;
+      margin: 0 auto;
       text-align: center;
       transform-style: preserve-3d;
       text-shadow:
@@ -778,6 +786,7 @@
       justify-content: flex-end;
     }
 
+    /* 3D-Tiefe & Schatten ohne Hin-und-her-Schwenken */
     .active-highlight-bar {
       position: relative;
       z-index: 7;
@@ -790,17 +799,13 @@
       border-radius: 12px;
       padding: 7px 10px;
       transform-style: preserve-3d;
-      transform:
-        perspective(520px)
-        rotateX(calc(var(--tilt-rx) * 1.45))
-        rotateY(calc(var(--tilt-ry) * 1.45))
-        translate3d(calc(var(--parallax-x) * -0.16), calc(var(--parallax-y) * -0.16), 8px);
+      transform: perspective(600px) translateZ(8px);
       box-shadow:
         var(--highlight-shadow-dx) var(--highlight-shadow-dy) 32px rgba(15, 23, 42, 0.68),
         0 8px 18px rgba(15, 23, 42, 0.44);
       flex-shrink: 0;
-      transition: transform 0.14s ease-out, box-shadow 0.14s ease-out, opacity 0.24s ease;
-      will-change: transform, box-shadow;
+      transition: box-shadow 0.14s ease-out, opacity 0.24s ease;
+      will-change: box-shadow;
     }
 
     .active-highlight-bar.hidden {
@@ -808,21 +813,11 @@
     }
 
     .active-highlight-bar.shift-up-out {
-      transform:
-        perspective(520px)
-        rotateX(calc(var(--tilt-rx) * 1.45))
-        rotateY(calc(var(--tilt-ry) * 1.45))
-        translate3d(0, -10px, 8px);
       opacity: 0.45;
     }
 
     .active-highlight-bar.shift-enter-from-bottom {
       transition: none !important;
-      transform:
-        perspective(520px)
-        rotateX(calc(var(--tilt-rx) * 1.45))
-        rotateY(calc(var(--tilt-ry) * 1.45))
-        translate3d(0, 10px, 8px);
       opacity: 0.45;
     }
 
@@ -879,6 +874,7 @@
       margin: 0 7px;
     }
 
+    /* Rückgängig & + links/rechts knapp über der aktiven Zeile, 3D-Tiefe ohne Schwenken */
     .quick-action-bar {
       position: relative;
       z-index: 8;
@@ -889,22 +885,19 @@
       padding: 0 4px 2px;
       flex-shrink: 0;
       transform-style: preserve-3d;
-      transform:
-        perspective(520px)
-        rotateX(calc(var(--tilt-rx) * 1.45))
-        rotateY(calc(var(--tilt-ry) * 1.45))
-        translate3d(calc(var(--parallax-x) * -0.16), calc(var(--parallax-y) * -0.16), 8px);
-      transition: transform 0.14s ease-out;
-      will-change: transform;
+      transform: perspective(600px) translateZ(8px);
     }
 
-    /* Punkt 1: Vollbild-Button bleibt dauerhaft am unteren Bildrand */
+    /* Vollbild-Button rechtsbündig auf Höhe des Restwerts im oberen Container */
     #fullscreenBtn {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      font-size: 1.02rem;
+      z-index: 10;
     }
 
     .solo-log-panel,
@@ -964,7 +957,6 @@
 
     .players-panel.hidden { display: none; }
 
-    /* Punkt 2: Spalte für letzte Würfe zwischen Name und Rest */
     .players-header {
       display: grid;
       grid-template-columns: 1.25fr 1.15fr 0.62fr 0.62fr 0.82fr;
@@ -1329,13 +1321,24 @@
         font-size: clamp(0.84rem, 2.5vh, 1.08rem);
       }
 
+      .score-value-row {
+        width: 100%;
+        margin-top: clamp(8px, 2vh, 16px);
+        margin-bottom: 0;
+      }
+
       .main-score {
         width: 100%;
         text-align: center;
         font-size: clamp(3rem, 15.5vh, 4.9rem);
         line-height: 0.94;
-        margin-top: clamp(8px, 2vh, 16px);
-        margin-bottom: 0;
+      }
+
+      #fullscreenBtn {
+        right: 2px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.92rem;
       }
 
       .bottom-section.swipe-zone-below {
@@ -1416,13 +1419,6 @@
         margin-top: 0;
         padding: 0 2px 2px;
         flex-shrink: 0;
-      }
-
-      #fullscreenBtn {
-        position: fixed;
-        bottom: 12px;
-        left: 50%;
-        transform: translateX(-50%);
       }
 
       .circle-icon-btn {
@@ -1966,7 +1962,10 @@
               </div>
             </div>
           </div>
-          <div class="main-score" id="mainScore">301</div>
+          <div class="score-value-row">
+            <div class="main-score" id="mainScore">301</div>
+            <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
+          </div>
           <div id="badgeContainer"></div>
         </div>
       </section>
@@ -2003,8 +2002,6 @@
         </section>
       </div>
     </div>
-
-    <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
 
     <div class="board-markers-overlay" id="boardMarkersOverlay"></div>
 
