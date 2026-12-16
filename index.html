@@ -435,10 +435,15 @@
       will-change: transform, text-shadow;
     }
 
-    .undo-focus-ring {
-      outline: 2.5px solid #dc2626 !important;
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28), 0 0 18px rgba(220, 38, 38, 0.45) !important;
-      border-radius: 10px;
+    /* Rote Markierung auf dem korrigierten Wurf (Solo & Multiplayer) */
+    .undo-throw-mark {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 999px;
+      outline: 2px solid #dc2626;
+      background: rgba(220, 38, 38, 0.16);
+      color: #b91c1c !important;
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.45);
     }
 
     .score-details {
@@ -2320,8 +2325,8 @@
     let cursorJumpTimer = null;
     let flipClockActive = false;
     let flipClockTimer = null;
-    let undoFocusPlayerId = null;
-    let undoFocusTimer = null;
+    let undoMarkDepth = 0;
+    let undoMarkTimer = null;
     let spotlightTransitionLock = false;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -2363,14 +2368,22 @@
       }, 950);
     }
 
-    function triggerUndoFocusRing(playerId) {
-      undoFocusPlayerId = playerId;
-      if (undoFocusTimer) clearTimeout(undoFocusTimer);
-      undoFocusTimer = setTimeout(() => {
-        undoFocusTimer = null;
-        undoFocusPlayerId = null;
+    function advanceUndoMarkOnUndo() {
+      undoMarkDepth = undoMarkDepth === 0 ? 1 : undoMarkDepth + 1;
+      if (undoMarkTimer) clearTimeout(undoMarkTimer);
+      undoMarkTimer = setTimeout(() => {
+        undoMarkTimer = null;
+        undoMarkDepth = 0;
         renderAll();
-      }, 900);
+      }, 1500);
+    }
+
+    function clearUndoMark() {
+      if (undoMarkTimer) {
+        clearTimeout(undoMarkTimer);
+        undoMarkTimer = null;
+      }
+      undoMarkDepth = 0;
     }
 
     function formatDartsListSummary(dartsList) {
@@ -2411,17 +2424,52 @@
         }
       });
 
+      const markedIndex = undoMarkDepth > 0 && tokens.length > 0
+        ? Math.max(0, tokens.length - undoMarkDepth)
+        : -1;
+
       while (tokens.length < 3) {
         tokens.push({ text: '--', isValid: null });
       }
 
       return tokens.slice(0, 3).map((tok, idx) => {
-        const cls = tok.isValid === true
+        const baseCls = tok.isValid === true
           ? 'throw-val-pos'
           : (tok.isValid === false ? 'throw-val-neg' : '');
+        const markCls = idx === markedIndex ? ' undo-throw-mark' : '';
         const sep = idx < 2 ? `<span class="throw-sep-pipe">|</span>` : '';
-        return `<span class="${cls}">${escapeHtml(tok.text)}</span>${sep}`;
+        return `<span class="${baseCls}${markCls}">${escapeHtml(tok.text)}</span>${sep}`;
       }).join('');
+    }
+
+    function renderSoloLogEntriesHtml(active) {
+      const htmlLines = [];
+      const markedIndex = undoMarkDepth > 0 && turnDarts.length > 0
+        ? Math.max(0, turnDarts.length - undoMarkDepth)
+        : -1;
+
+      if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
+        const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active, markedIndex);
+        htmlLines.push(`<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`);
+      }
+
+      const reversedCompleted = [...soloCompletedRoundLogs].reverse();
+      reversedCompleted.forEach((entry, revIdx) => {
+        const hsHtml = entry.hsTag ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>` : '';
+        const isMarkedCompleted = undoMarkDepth > 0 && turnDarts.length === 0 && revIdx === (undoMarkDepth - 1);
+        const lineCls = isMarkedCompleted ? 'solo-log-line undo-throw-mark' : 'solo-log-line';
+        htmlLines.push(`<div class="${lineCls}">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
+      });
+
+      return htmlLines.join('');
+    }
+
+    function getWinnerPlayer() {
+      const rankedOne = players.find((p) => p.rank === 1);
+      if (rankedOne) return rankedOne;
+      const zeroScore = players.find((p) => p.score === 0);
+      if (zeroScore) return zeroScore;
+      return [...players].sort((a, b) => a.score - b.score)[0] || players[0];
     }
 
     function isGameFinished() {
@@ -2684,7 +2732,7 @@
       latestLoggedRoundNumber = completedRoundNum;
     }
 
-    function buildSoloLiveDraftHtml(currentRoundNum, player) {
+    function buildSoloLiveDraftHtml(currentRoundNum, player, markedIndex = -1) {
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       let ptsInTurn = 0;
       const tokens = [];
@@ -2704,7 +2752,12 @@
       const liveQuality = dartsAlreadyThrown > 0
         ? Math.round(getDartRelativeQuality(ptsInTurn / dartsAlreadyThrown))
         : 0;
-      const throwsPart = tokens.length > 0 ? tokens.join(' - ') : '00';
+      const throwsFormatted = tokens.length > 0
+        ? tokens.map((tok, idx) => {
+            const safeTok = escapeHtml(tok);
+            return idx === markedIndex ? `<span class="undo-throw-mark">${safeTok}</span>` : safeTok;
+          }).join(' - ')
+        : '00';
       const cumulativeDarts = player ? player.totalDarts : dartsAlreadyThrown;
       const hsTag = dartsAlreadyThrown > 0
         ? getHighscoreBadgeForRound(player, liveQuality)
@@ -2718,7 +2771,7 @@
 
       const dartsWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'darts') ? `${dartsStr}${cursorHtml}` : dartsStr;
       const quoteWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'quote') ? `${quoteStr}${cursorHtml}` : quoteStr;
-      const throwsWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'throw') ? `${throwsPart}${cursorHtml}` : throwsPart;
+      const throwsWithCursor = (hasCalculatedThrow && cursorJumpTarget === 'throw') ? `${throwsFormatted}${cursorHtml}` : throwsFormatted;
       const hsHtml = hsTag ? ` <span class="solo-hs-tag">${escapeHtml(hsTag)}</span>` : '';
 
       return `Runde ${escapeHtml(pad2(currentRoundNum))} | ${dartsWithCursor} | ${quoteWithCursor} | ${throwsWithCursor}${hsHtml}`;
@@ -3181,12 +3234,28 @@
       osc.stop(now + duration + 0.03);
     }
 
+    /* Dezentes, weiches tok-tok bzw. tok-tok-tok für Doppel & Triple */
     function playTokSequence(count) {
       try {
         const ctx = ensureAudioContext();
         if (!ctx) return;
         for (let i = 0; i < count; i++) {
-          playSynthVoice(ctx, 740 + i * 55, i * 0.085, 0.065, 'triangle', 0.22);
+          const now = ctx.currentTime + i * 0.08;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520 + i * 25, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.042);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.075, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.05);
         }
       } catch (e) {}
     }
@@ -3917,12 +3986,8 @@
         clearTimeout(flipClockTimer);
         flipClockTimer = null;
       }
-      if (undoFocusTimer) {
-        clearTimeout(undoFocusTimer);
-        undoFocusTimer = null;
-      }
+      clearUndoMark();
       flipClockActive = false;
-      undoFocusPlayerId = null;
       spotlightTransitionLock = false;
       cursorJumpTarget = 'end';
       clearSpotlightTimers();
@@ -4057,8 +4122,7 @@
       announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
       redemptionState = prev.redemptionState;
       gameOverState = !!prev.gameOverState;
-      const focusPlayer = players[currentPlayerIndex];
-      triggerUndoFocusRing(focusPlayer ? focusPlayer.id : null);
+      advanceUndoMarkOnUndo();
       renderAll();
     }
 
@@ -4070,6 +4134,7 @@
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
 
+      clearUndoMark();
       const player = players[currentPlayerIndex];
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
@@ -4582,6 +4647,7 @@
       const quality = getPlayerQualityPercent(active);
       const soloMode = isSoloGame();
       const finished = isGameFinished();
+      const winner = finished && !soloMode ? getWinnerPlayer() : null;
 
       const isLandscape = isLandscapeNow();
       const variantLabel = getVariantLabel(selectedVariant);
@@ -4606,12 +4672,15 @@
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
-      document.getElementById('activePlayerLabel').textContent =
-        redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+      if (finished && !soloMode && winner) {
+        document.getElementById('activePlayerLabel').textContent = `${winner.name} hat gewonnen`;
+      } else {
+        document.getElementById('activePlayerLabel').textContent =
+          redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+      }
 
       const mainScoreEl = document.getElementById('mainScore');
       mainScoreEl.textContent = active.score;
-      mainScoreEl.classList.toggle('undo-focus-ring', undoFocusPlayerId !== null && active.id === undoFocusPlayerId);
 
       const quoteFormatted = quality !== null ? `${quality}%` : '–';
       document.getElementById('scoreDetails').textContent = isLandscape
@@ -4737,21 +4806,7 @@
         playersPanel.classList.add('hidden');
         soloLogPanel.classList.remove('hidden');
         soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
-
-        const htmlLines = [];
-
-        if (active.score > 0 && !soloCompletedRoundLogs.some((item) => item.round === roundNumber)) {
-          const liveDraftHtml = buildSoloLiveDraftHtml(roundNumber, active);
-          htmlLines.push(`<div class="solo-log-line active-draft-line">${liveDraftHtml}</div>`);
-        }
-
-        const reversedCompleted = [...soloCompletedRoundLogs].reverse();
-        reversedCompleted.forEach((entry) => {
-          const hsHtml = entry.hsTag ? ` <span class="solo-hs-tag">${escapeHtml(entry.hsTag)}</span>` : '';
-          htmlLines.push(`<div class="solo-log-line">${escapeHtml(entry.baseText)}${hsHtml}</div>`);
-        });
-
-        soloLogEntries.innerHTML = htmlLines.join('');
+        soloLogEntries.innerHTML = renderSoloLogEntriesHtml(active);
       } else {
         soloLogPanel.classList.add('hidden');
         listTrack.innerHTML = '';
@@ -4786,14 +4841,13 @@
         if (showHighlightBar) {
           highlightBar.style.setProperty('--flip-delay', '0ms');
           const aAvatar = active.avatar || DEFAULT_AVATAR_URL;
-          const isUndoTargetActive = undoFocusPlayerId !== null && active.id === undoFocusPlayerId;
           highlightRow.innerHTML = `
             <span class="player-name-cell">
               <img class="player-row-avatar" src="${escapeHtml(aAvatar)}" alt="" />
               <span class="player-name-text">${escapeHtml(active.name)}</span>
             </span>
             <span class="active-throws-chain">${buildActiveThrowsChainHtml()}</span>
-            <span class="active-score-col ${isUndoTargetActive ? 'undo-focus-ring' : ''}">${active.score}</span>
+            <span class="active-score-col">${active.score}</span>
             <span class="active-darts-col">${active.totalDarts}</span>
           `;
         }
@@ -4811,10 +4865,9 @@
           const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
           const isLastRotatedPlayer = currentPosInPool > 0 && i === currentPosInPool - 1;
           const storedSummary = formatDartsListSummary(p.lastTurnDarts);
-          const isUndoTargetRow = undoFocusPlayerId !== null && p.id === undoFocusPlayerId;
 
           const row = document.createElement('div');
-          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''} ${flipClockActive ? 'flip-clock-cascade' : ''} ${isUndoTargetRow ? 'undo-focus-ring' : ''}`;
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''} ${flipClockActive ? 'flip-clock-cascade' : ''}`;
           if (flipClockActive) {
             row.style.setProperty('--flip-delay', `${(i + 1) * 75}ms`);
           }
