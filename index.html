@@ -2166,6 +2166,7 @@
   <script>
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     const TOP10_LIMIT = 10;
+    const MAX_UNDO_STEPS = 9;
     let pendingAvatarRow = null;
     let pendingFocusImage = null;
     let focusDragStart = null;
@@ -2337,11 +2338,12 @@
     let flipClockActive = false;
     let flipClockTimer = null;
 
-    // Zwei-Stufen-Rückgängig-Zustand (max. 9 Schritte)
-    let undoActive = false;
-    let undoMarkedThrowIndex = -1; // Index in turnDarts (0..2)
-    let undoZeroedIndices = []; // Zuvor markierte und auf 0 gesetzte Indizes
-    let undoStepsUsed = 0; // 1..9
+    // Zustand fuer Rueckgaengig-Markierung (max. 9 Schritte)
+    let undoChainActive = false;
+    let undoStepCount = 0;
+    let undoMarkedSlotIndex = -1;
+    let undoMarkedPointsSubtracted = 0;
+    let undoMarkedPlayerId = null;
 
     let spotlightTransitionLock = false;
     let activePoolIndices = [];
@@ -2384,11 +2386,12 @@
       }, 950);
     }
 
-    function resetUndoMarkState() {
-      undoActive = false;
-      undoMarkedThrowIndex = -1;
-      undoZeroedIndices = [];
-      undoStepsUsed = 0;
+    function resetUndoChainState() {
+      undoChainActive = false;
+      undoStepCount = 0;
+      undoMarkedSlotIndex = -1;
+      undoMarkedPointsSubtracted = 0;
+      undoMarkedPlayerId = null;
     }
 
     function formatDartsListSummary(dartsList) {
@@ -2411,36 +2414,35 @@
 
     function buildActiveThrowsChainHtml() {
       const tokens = [];
-      turnDarts.forEach((d, dIdx) => {
+      turnDarts.forEach((d) => {
         const used = Math.max(1, Number(d.dartsUsed) || 1);
         const pts = Number(d.points) || 0;
-        const isZeroed = undoZeroedIndices.includes(dIdx);
-        const isValidHit = !isZeroed && d.label !== 'Bust' && !!d.isHit && pts > 0;
-
-        if (isZeroed) {
-          for (let i = 0; i < used; i++) {
-            tokens.push({ text: '00', isValid: false, throwIdx: dIdx });
-          }
-        } else if (d.label === 'Bust') {
-          tokens.push({ text: 'Bust', isValid: false, throwIdx: dIdx });
+        const isValidHit = d.label !== 'Bust' && !!d.isHit && pts > 0;
+        if (d.label === 'Bust') {
+          tokens.push({ text: 'Bust', isValid: false });
         } else if (isValidHit) {
           const perDart = Math.round(pts / used);
           for (let i = 0; i < used; i++) {
-            tokens.push({ text: pad2(perDart), isValid: true, throwIdx: dIdx });
+            tokens.push({ text: pad2(perDart), isValid: true });
           }
         } else {
           for (let i = 0; i < used; i++) {
-            tokens.push({ text: '00', isValid: false, throwIdx: dIdx });
+            tokens.push({ text: '00', isValid: false });
           }
         }
       });
 
       while (tokens.length < 3) {
-        tokens.push({ text: '--', isValid: null, throwIdx: -1 });
+        tokens.push({ text: '--', isValid: null });
       }
 
+      const activePlayer = players[currentPlayerIndex];
+      const highlightIdx = (undoChainActive && activePlayer && activePlayer.id === undoMarkedPlayerId)
+        ? undoMarkedSlotIndex
+        : -1;
+
       return tokens.slice(0, 3).map((tok, idx) => {
-        const isMarked = undoActive && tok.throwIdx === undoMarkedThrowIndex && tok.text !== '--';
+        const isMarked = idx === highlightIdx && tok.text !== '--';
         const baseCls = tok.isValid === true
           ? 'throw-val-pos'
           : (tok.isValid === false ? 'throw-val-neg' : '');
@@ -2481,8 +2483,7 @@
 
     function syncActionButtonsState() {
       const lockAll = isSwitchingTurn;
-      const canUndoMore = (turnDarts.length > 0 && undoStepsUsed < 9) || historyStack.length > 0;
-      document.getElementById('undoBtn').disabled = !canUndoMore || lockAll;
+      document.getElementById('undoBtn').disabled = historyStack.length === 0 || lockAll;
       document.getElementById('fullscreenBtn').disabled = lockAll;
       document.getElementById('plusMenuBtn').disabled = lockAll;
     }
@@ -2741,31 +2742,29 @@
       let ptsInTurn = 0;
       const tokens = [];
 
-      turnDarts.forEach((d, dIdx) => {
+      turnDarts.forEach((d) => {
         const used = Math.max(1, Number(d.dartsUsed) || 1);
-        const isZeroed = undoZeroedIndices.includes(dIdx);
-        const pts = isZeroed ? 0 : (Number(d.points) || 0);
-        ptsInTurn += pts;
-
-        if (isZeroed) {
-          for (let i = 0; i < used; i++) tokens.push({ text: '00', throwIdx: dIdx });
-        } else if (d.label === 'Bust') {
-          tokens.push({ text: 'Bust', throwIdx: dIdx });
+        ptsInTurn += Number(d.points) || 0;
+        if (d.label === 'Bust') {
+          tokens.push('Bust');
         } else if (used > 1) {
-          for (let i = 0; i < used; i++) tokens.push({ text: formatSoloThrowToken(d.label), throwIdx: dIdx });
+          for (let i = 0; i < used; i++) tokens.push(formatSoloThrowToken(d.label));
         } else {
-          tokens.push({ text: formatSoloThrowToken(d.label), throwIdx: dIdx });
+          tokens.push(formatSoloThrowToken(d.label));
         }
       });
 
       const liveQuality = dartsAlreadyThrown > 0
         ? Math.round(getDartRelativeQuality(ptsInTurn / dartsAlreadyThrown))
         : 0;
+      const highlightIdx = (undoChainActive && player && player.id === undoMarkedPlayerId)
+        ? undoMarkedSlotIndex
+        : -1;
+
       const throwsFormatted = tokens.length > 0
-        ? tokens.map((tok) => {
-            const safeTok = escapeHtml(tok.text);
-            const isMarked = undoActive && tok.throwIdx === undoMarkedThrowIndex;
-            return isMarked ? `<span class="undo-throw-circle">${safeTok}</span>` : safeTok;
+        ? tokens.map((tok, idx) => {
+            const safeTok = escapeHtml(tok);
+            return idx === highlightIdx ? `<span class="undo-throw-circle">${safeTok}</span>` : safeTok;
           }).join(' - ')
         : '00';
       const cumulativeDarts = player ? player.totalDarts : dartsAlreadyThrown;
@@ -3455,4 +3454,1522 @@
         date: new Date().toLocaleDateString('de-DE')
       };
 
-      const prev
+      const prevList = getHighscores(selectedVariant);
+      const prevTop = prevList.length > 0 ? prevList[0] : null;
+      const wasBetterThanTop1 = !prevTop || isBetterScore(candidate, prevTop);
+
+      const merged = [...prevList, candidate];
+      merged.sort((a, b) => {
+        if (b.quality !== a.quality) return b.quality - a.quality;
+        if (a.darts !== b.darts) return a.darts - b.darts;
+        return b.mode - a.mode;
+      });
+      const top10List = merged.slice(0, TOP10_LIMIT);
+
+      localStorage.setItem(getHighscoreStorageKey(selectedVariant), JSON.stringify(top10List));
+
+      const boardPosition = top10List.findIndex(
+        (item) =>
+          item.name.trim().toLowerCase() === candidate.name.toLowerCase() &&
+          item.quality === candidate.quality &&
+          item.darts === candidate.darts
+      ) + 1;
+      const isNewHighscore = boardPosition > 0 && (wasBetterThanTop1 || boardPosition <= TOP10_LIMIT);
+
+      return {
+        isNewHighscore,
+        isNewTop1: wasBetterThanTop1,
+        boardPosition: boardPosition > 0 ? boardPosition : top10List.length,
+        totalEntries: top10List.length,
+        previousTop: prevTop,
+        list: top10List
+      };
+    }
+
+    function openHighscoreModal() {
+      const list = getHighscores(selectedVariant);
+      const container = document.getElementById('highscoreContent');
+      const modalTitle = document.getElementById('highscoreModalTitle');
+      const variantName = getVariantLabel(selectedVariant);
+      modalTitle.innerHTML = `&#127942; ${variantName} Top 10`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Top-10-Einträge gespeichert.</p>`;
+      } else {
+        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => `
+          <tr>
+            <td><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td>
+            <td><strong>${pad3(item.quality)}%</strong></td>
+            <td>${pad2(item.darts)}W</td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <table class="highscore-table">
+            <thead>
+              <tr>
+                <th>Platz / Spieler</th>
+                <th>Quote</th>
+                <th>Würfe</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('highscoreModal').classList.remove('hidden');
+    }
+
+    function closeHighscoreModal(event) {
+      if (event && event.target && event.target.id !== 'highscoreModal') return;
+      document.getElementById('highscoreModal').classList.add('hidden');
+    }
+
+    function resetHighscore() {
+      localStorage.removeItem(getHighscoreStorageKey(selectedVariant));
+      openHighscoreModal();
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getCheckoutCombinationsUnder20(target) {
+      const combos = [];
+      if (target < 1 || target >= 20) return combos;
+
+      combos.push({ label: `${target}`, points: target, dartsUsed: 1, sound: 'single20' });
+      if (target % 2 === 0) {
+        combos.push({ label: `Doppel-${target / 2}`, points: target, dartsUsed: 1, sound: 'double20' });
+      }
+      if (target % 3 === 0) {
+        combos.push({ label: `Triple-${target / 3}`, points: target, dartsUsed: 1, sound: 'triple20' });
+      }
+      return combos;
+    }
+
+    function getKnownPlayers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('big20_known_players') || '[]');
+        return Array.isArray(raw) ? raw.filter((item) => item && item.name) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function upsertKnownPlayers(profiles) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
+      const existing = getKnownPlayers();
+      const mapByKey = new Map();
+
+      existing.forEach((item) => {
+        const key = item.name.trim().toLowerCase();
+        if (key) mapByKey.set(key, { name: item.name.trim(), avatar: item.avatar || DEFAULT_AVATAR_URL });
+      });
+
+      profiles.forEach((prof) => {
+        const cleanName = (prof.name || '').trim();
+        if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
+        const key = cleanName.toLowerCase();
+        const prev = mapByKey.get(key);
+        const chosenAvatar = (prof.avatar && prof.avatar !== DEFAULT_AVATAR_URL)
+          ? prof.avatar
+          : (prev ? prev.avatar : DEFAULT_AVATAR_URL);
+        mapByKey.set(key, { name: cleanName, avatar: chosenAvatar });
+      });
+
+      try { localStorage.setItem('big20_known_players', JSON.stringify(Array.from(mapByKey.values()))); } catch (e) {}
+      renderKnownPlayersBar();
+    }
+
+    function renderKnownPlayersBar() {
+      const section = document.getElementById('knownPlayersSection');
+      const chipsEl = document.getElementById('knownPlayersChips');
+      if (!section || !chipsEl) return;
+
+      const known = getKnownPlayers();
+      if (known.length === 0) {
+        section.classList.add('hidden');
+        chipsEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      chipsEl.innerHTML = known.map((kp) => `
+        <button type="button" class="known-player-chip" onclick="selectKnownPlayerFromChip('${escapeHtml(encodeURIComponent(kp.name))}')">
+          <img src="${escapeHtml(kp.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(kp.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function applyKnownPlayerToRow(wrapperEl, knownPlayer) {
+      if (!wrapperEl || !knownPlayer) return;
+      const row = wrapperEl.querySelector('.player-input-row');
+      if (!row) return;
+      const inp = row.querySelector('input[type="text"]');
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      const avatar = knownPlayer.avatar || DEFAULT_AVATAR_URL;
+      if (inp) inp.value = knownPlayer.name;
+      row.dataset.avatar = avatar;
+      if (thumb) thumb.src = avatar;
+      hideAutocompleteForWrapper(wrapperEl);
+    }
+
+    function selectKnownPlayerFromChip(encodedName) {
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (!known) return;
+
+      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
+      const existingWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return inp && inp.value.trim().toLowerCase() === known.name.toLowerCase();
+      });
+      if (existingWrapper) {
+        applyKnownPlayerToRow(existingWrapper, known);
+        return;
+      }
+
+      const placeholderWrapper = wrappers.find((w) => {
+        const inp = w.querySelector('input[type="text"]');
+        return !inp || !inp.value.trim() || /^Spieler\s+\d+$/i.test(inp.value.trim());
+      });
+
+      if (placeholderWrapper) applyKnownPlayerToRow(placeholderWrapper, known);
+      else addPlayerInput(known.name, known.avatar || DEFAULT_AVATAR_URL);
+    }
+
+    function hideAutocompleteForWrapper(wrapperEl) {
+      if (!wrapperEl) return;
+      const dd = wrapperEl.querySelector('.autocomplete-dropdown');
+      if (dd) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+      }
+      if (activeAutocompleteRow === wrapperEl) activeAutocompleteRow = null;
+    }
+
+    function updateAutocompleteForInput(inputEl) {
+      const wrapper = inputEl.closest('.player-input-wrapper');
+      if (!wrapper) return;
+      const dd = wrapper.querySelector('.autocomplete-dropdown');
+      if (!dd) return;
+
+      const query = inputEl.value.trim().toLowerCase();
+      const known = getKnownPlayers();
+      const matches = query ? known.filter((k) => k.name.toLowerCase().includes(query)) : known;
+
+      if (matches.length === 0) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+        return;
+      }
+
+      activeAutocompleteRow = wrapper;
+      dd.innerHTML = matches.map((m) => `
+        <button type="button" class="autocomplete-item" onmousedown="event.preventDefault(); selectAutocompleteMatch(this, '${escapeHtml(encodeURIComponent(m.name))}')">
+          <img src="${escapeHtml(m.avatar || DEFAULT_AVATAR_URL)}" alt="" />
+          <span>${escapeHtml(m.name)}</span>
+        </button>
+      `).join('');
+      dd.classList.remove('hidden');
+    }
+
+    function selectAutocompleteMatch(btnEl, encodedName) {
+      const wrapper = btnEl.closest('.player-input-wrapper');
+      const targetName = decodeURIComponent(encodedName);
+      const known = getKnownPlayers().find((k) => k.name === targetName);
+      if (wrapper && known) applyKnownPlayerToRow(wrapper, known);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) {
+        hideAutocompleteForWrapper(activeAutocompleteRow);
+      }
+    });
+
+    function openAvatarFocusModal(dataUrl, targetRow) {
+      pendingFocusImage = { dataUrl, targetRow };
+      const imgEl = document.getElementById('avatarFocusPreviewImg');
+      const ox = document.getElementById('focusOffsetX');
+      const oy = document.getElementById('focusOffsetY');
+      const zoom = document.getElementById('focusZoom');
+      ox.value = 0;
+      oy.value = 0;
+      zoom.value = 100;
+      imgEl.src = dataUrl;
+      updateFocusPreview();
+      document.getElementById('avatarFocusModal').classList.remove('hidden');
+    }
+
+    function updateFocusPreview() {
+      const imgEl = document.getElementById('avatarFocusPreviewImg');
+      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
+      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
+      const z = (Number(document.getElementById('focusZoom').value) || 100) / 100;
+
+      const tx = -50 + ox * 0.35;
+      const ty = -50 + oy * 0.35;
+      imgEl.style.width = `${(210 * z).toFixed(1)}px`;
+      imgEl.style.height = `${(210 * z).toFixed(1)}px`;
+      imgEl.style.objectFit = 'cover';
+      imgEl.style.transform = `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+    }
+
+    function cancelAvatarFocusModal(event) {
+      if (event && event.target && event.target.id !== 'avatarFocusModal') return;
+      pendingFocusImage = null;
+      document.getElementById('avatarFocusModal').classList.add('hidden');
+    }
+
+    function saveAvatarFocusSelection() {
+      if (!pendingFocusImage) return;
+      const { dataUrl, targetRow } = pendingFocusImage;
+      const ox = Number(document.getElementById('focusOffsetX').value) || 0;
+      const oy = Number(document.getElementById('focusOffsetY').value) || 0;
+      const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
+
+      const img = new Image();
+      img.onload = () => {
+        const size = 240;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const baseScale = Math.max(size / natW, size / natH) * zoom;
+        const drawW = natW * baseScale;
+        const drawH = natH * baseScale;
+
+        const maxShiftX = Math.max(0, (drawW - size) / 2);
+        const maxShiftY = Math.max(0, (drawH - size) / 2);
+        const dx = (size - drawW) / 2 + (ox / 100) * maxShiftX;
+        const dy = (size - drawH) / 2 + (oy / 100) * maxShiftY;
+
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+        if (targetRow) {
+          targetRow.dataset.avatar = finalUrl;
+          const thumb = targetRow.querySelector('.avatar-pick-btn img');
+          if (thumb) thumb.src = finalUrl;
+          const inp = targetRow.querySelector('input[type="text"]');
+          const currentName = inp ? inp.value.trim() : '';
+          if (currentName) upsertKnownPlayers([{ name: currentName, avatar: finalUrl }]);
+        }
+
+        pendingFocusImage = null;
+        document.getElementById('avatarFocusModal').classList.add('hidden');
+      };
+      img.src = dataUrl;
+    }
+
+    (function bindFocusStageDrag() {
+      const stage = document.getElementById('avatarFocusStage');
+      if (!stage) return;
+      stage.addEventListener('pointerdown', (e) => {
+        focusDragStart = {
+          x: e.clientX,
+          y: e.clientY,
+          ox: Number(document.getElementById('focusOffsetX').value) || 0,
+          oy: Number(document.getElementById('focusOffsetY').value) || 0
+        };
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!focusDragStart) return;
+        const dx = e.clientX - focusDragStart.x;
+        const dy = e.clientY - focusDragStart.y;
+        document.getElementById('focusOffsetX').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.ox + dx * 1.1)));
+        document.getElementById('focusOffsetY').value = Math.max(-100, Math.min(100, Math.round(focusDragStart.oy + dy * 1.1)));
+        updateFocusPreview();
+      });
+      const stopDrag = () => { focusDragStart = null; };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+    })();
+
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const targetRow = pendingAvatarRow;
+      e.target.value = '';
+      pendingAvatarRow = null;
+      if (!file || !targetRow) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          openAvatarFocusModal(reader.result, targetRow);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function triggerAvatarPicker(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      pendingAvatarRow = row;
+      document.getElementById('avatarFileInput').click();
+    }
+
+    function resetRowAvatar(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      row.dataset.avatar = DEFAULT_AVATAR_URL;
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      if (thumb) thumb.src = DEFAULT_AVATAR_URL;
+    }
+
+    function savePlayerProfilesToStorage(profiles) {
+      upsertKnownPlayers(profiles);
+      try {
+        localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
+        localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+      } catch (e) {
+        try { localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name))); } catch (e2) {}
+      }
+    }
+
+    function getActiveProfilesFromInputsOrStorage() {
+      let savedProfiles = null;
+      try { savedProfiles = JSON.parse(localStorage.getItem('big20_player_profiles') || 'null'); } catch (e) {}
+      if (Array.isArray(savedProfiles) && savedProfiles.length > 0) {
+        return savedProfiles.map((p, idx) => ({
+          name: (p.name || '').trim() || `Spieler ${idx + 1}`,
+          avatar: p.avatar || DEFAULT_AVATAR_URL
+        }));
+      }
+
+      try {
+        const savedNames = JSON.parse(localStorage.getItem('big20_players') || '["Spieler 1", "Spieler 2"]');
+        if (Array.isArray(savedNames) && savedNames.length > 0) {
+          return savedNames.map((name, idx) => ({
+            name: (name || '').trim() || `Spieler ${idx + 1}`,
+            avatar: DEFAULT_AVATAR_URL
+          }));
+        }
+      } catch (e) {}
+
+      return [
+        { name: 'Spieler 1', avatar: DEFAULT_AVATAR_URL },
+        { name: 'Spieler 2', avatar: DEFAULT_AVATAR_URL }
+      ];
+    }
+
+    function collectProfilesFromInputs() {
+      const rows = Array.from(document.querySelectorAll('#playerInputs .player-input-row'));
+      return rows.map((row, idx) => {
+        const inp = row.querySelector('input[type="text"]');
+        const name = (inp ? inp.value.trim() : '') || `Spieler ${idx + 1}`;
+        const avatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
+        return { name, avatar };
+      });
+    }
+
+    function refreshStartSlotNumbers() {
+      const wrappers = Array.from(document.querySelectorAll('#playerInputs .player-input-wrapper'));
+      wrappers.forEach((w, idx) => {
+        const badge = w.querySelector('.start-slot-badge');
+        if (badge) badge.textContent = `#${idx + 1}`;
+      });
+    }
+
+    function bindRowDragAndDrop(wrapper) {
+      const handle = wrapper.querySelector('.drag-handle-btn');
+      if (!handle) return;
+
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        draggedWrapperEl = wrapper;
+        wrapper.classList.add('dragging-row');
+        handle.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          if (!draggedWrapperEl) return;
+          const container = document.getElementById('playerInputs');
+          const others = Array.from(container.querySelectorAll('.player-input-wrapper')).filter((el) => el !== draggedWrapperEl);
+          others.forEach((el) => el.classList.remove('drag-over'));
+
+          for (const target of others) {
+            const rect = target.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+              target.classList.add('drag-over');
+              if (ev.clientY < midY) {
+                container.insertBefore(draggedWrapperEl, target);
+              } else {
+                container.insertBefore(draggedWrapperEl, target.nextSibling);
+              }
+              refreshStartSlotNumbers();
+              break;
+            }
+          }
+        };
+
+        const onUp = () => {
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          document.removeEventListener('pointercancel', onUp);
+          if (draggedWrapperEl) {
+            draggedWrapperEl.classList.remove('dragging-row');
+            draggedWrapperEl = null;
+          }
+          document.querySelectorAll('#playerInputs .player-input-wrapper.drag-over').forEach((el) => el.classList.remove('drag-over'));
+          refreshStartSlotNumbers();
+        };
+
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    function initSetupInputs() {
+      const savedProfiles = getActiveProfilesFromInputsOrStorage();
+      upsertKnownPlayers(savedProfiles);
+      const container = document.getElementById('playerInputs');
+      container.innerHTML = '';
+      savedProfiles.forEach((prof) => addPlayerInput(prof.name || '', prof.avatar || DEFAULT_AVATAR_URL));
+      refreshStartSlotNumbers();
+      renderKnownPlayersBar();
+    }
+
+    function selectStartScore(score) {
+      selectedMode = score;
+      document.querySelectorAll('#modeSelector .mode-btn').forEach((btn) => {
+        btn.classList.toggle('selected', Number(btn.dataset.score) === score);
+      });
+    }
+
+    function addPlayerInput(defaultName = '', avatarSrc = DEFAULT_AVATAR_URL) {
+      const container = document.getElementById('playerInputs');
+      const index = container.children.length + 1;
+      const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'player-input-wrapper';
+      wrapper.innerHTML = `
+        <div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}">
+          <button type="button" class="drag-handle-btn" title="Startplatz per Drag &amp; Drop verschieben">&#8942;</button>
+          <span class="start-slot-badge">#${index}</span>
+          <button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen">
+            <img src="${escapeHtml(safeAvatar)}" alt="Avatar" />
+          </button>
+          <input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18"
+            onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" />
+          <button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button>
+          <button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button>
+        </div>
+        <div class="autocomplete-dropdown hidden"></div>
+      `;
+      container.appendChild(wrapper);
+      bindRowDragAndDrop(wrapper);
+      refreshStartSlotNumbers();
+    }
+
+    function removePlayerInput(btn) {
+      const container = document.getElementById('playerInputs');
+      const wrapper = btn.closest('.player-input-wrapper');
+      if (container.children.length > 1 && wrapper) {
+        wrapper.remove();
+        refreshStartSlotNumbers();
+      }
+    }
+
+    function initGameSession(profiles, { playSound = false } = {}) {
+      if (!Array.isArray(profiles) || profiles.length === 0) return;
+      savePlayerProfilesToStorage(profiles);
+
+      if (cursorJumpTimer) {
+        clearTimeout(cursorJumpTimer);
+        cursorJumpTimer = null;
+      }
+      if (flipClockTimer) {
+        clearTimeout(flipClockTimer);
+        flipClockTimer = null;
+      }
+      resetUndoChainState();
+      flipClockActive = false;
+      spotlightTransitionLock = false;
+      cursorJumpTarget = 'end';
+      clearSpotlightTimers();
+      cancelSpeechQueue();
+      tryLockPortrait();
+      initParallaxSensors();
+      if (playSound) feedbackForThrow('triple20', { isGameStart: true });
+
+      players = profiles.map((prof, idx) => ({
+        id: idx,
+        name: prof.name,
+        avatar: prof.avatar || DEFAULT_AVATAR_URL,
+        score: selectedMode,
+        totalDarts: 0,
+        totalHits: 0,
+        qualitySum: 0,
+        rank: null,
+        lastTurnDarts: []
+      }));
+
+      soloCompletedRoundLogs = [];
+      latestLoggedRoundNumber = null;
+      activePoolIndices = players.map((_, idx) => idx);
+      currentRankToAssign = 1;
+      currentPlayerIndex = activePoolIndices[0];
+      roundNumber = 1;
+      activeMultiplier = null;
+      turnDarts = [];
+      turnStartScore = selectedMode;
+      announcedFinishScoreInTurn = null;
+      historyStack = [];
+      isSwitchingTurn = false;
+      gameOverState = false;
+      isAnnouncingNextPlayer = false;
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
+      isShutterTransitioning = false;
+      redemptionState = null;
+      pendingNextRankDecision = null;
+
+      document.getElementById('winnerModal').classList.add('hidden');
+      document.getElementById('nextRankModal').classList.add('hidden');
+      document.getElementById('contextMenuModal').classList.add('hidden');
+      document.getElementById('playersModal').classList.add('hidden');
+      renderAll();
+    }
+
+    function startNewRoundWithCurrentProfiles() {
+      const currentProfiles = players.length > 0
+        ? players.map((p) => ({ name: p.name, avatar: p.avatar || DEFAULT_AVATAR_URL }))
+        : getActiveProfilesFromInputsOrStorage();
+      initGameSession(currentProfiles, { playSound: true });
+    }
+
+    function closeWinnerModal(event) {
+      if (event && event.target && event.target.id !== 'winnerModal') return;
+      document.getElementById('winnerModal').classList.add('hidden');
+    }
+
+    function toggleClassicMultiplier(mult, btnEl = null, isRedKey = false) {
+      if (isSwitchingTurn || isGameFinished()) return;
+      if (btnEl) pulseKeyFeedback(btnEl, { isRedKey });
+      triggerHaptic(mult === 'triple' ? 'triple20' : 'double20');
+      playTokSequence(mult === 'triple' ? 3 : 2);
+      activeMultiplier = activeMultiplier === mult ? null : mult;
+      renderAll();
+    }
+
+    function handleClassicNumberClick(num, btnEl = null, isRedKey = false) {
+      if (isSwitchingTurn || isGameFinished()) return;
+      pulseKeyFeedback(btnEl, { isRedKey });
+      let points = num;
+      let label = `${num}`;
+      let sound = 'single20';
+
+      if (activeMultiplier === 'double') {
+        points = num * 2;
+        label = `D${num}`;
+        sound = 'double20';
+      } else if (activeMultiplier === 'triple') {
+        points = num * 3;
+        label = `T${num}`;
+        sound = 'triple20';
+      }
+
+      activeMultiplier = null;
+      handleThrow(label, points, true, 1, sound);
+    }
+
+    function saveSnapshot() {
+      historyStack.push(JSON.stringify({
+        players,
+        soloCompletedRoundLogs,
+        latestLoggedRoundNumber,
+        activePoolIndices,
+        currentRankToAssign,
+        currentPlayerIndex,
+        roundNumber,
+        activeMultiplier,
+        turnDarts,
+        turnStartScore,
+        announcedFinishScoreInTurn,
+        redemptionState,
+        gameOverState
+      }));
+      if (historyStack.length > 70) historyStack.shift();
+    }
+
+    function subtractLastThrowFromScore() {
+      const p = players[currentPlayerIndex];
+      if (!p || turnDarts.length === 0) return;
+
+      const lastEntry = turnDarts[turnDarts.length - 1];
+      const pts = Number(lastEntry.points) || 0;
+      const used = Math.max(1, Number(lastEntry.dartsUsed) || 1);
+
+      if (lastEntry.label !== 'Bust' && pts > 0) {
+        p.score += pts;
+        p.totalHits = Math.max(0, p.totalHits - used);
+        const perDartPts = pts / used;
+        p.qualitySum = Math.max(0, (p.qualitySum || 0) - getDartRelativeQuality(perDartPts) * used);
+      }
+
+      const countNow = isSoloGame()
+        ? turnDarts.length
+        : turnDarts.reduce((s, d) => s + Math.max(1, Number(d.dartsUsed) || 1), 0);
+
+      undoChainActive = true;
+      undoMarkedSlotIndex = Math.max(0, countNow - 1);
+      undoMarkedPointsSubtracted = lastEntry.label !== 'Bust' ? pts : 0;
+      undoMarkedPlayerId = p.id;
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0 || isSwitchingTurn) return;
+      const undoBtnEl = document.getElementById('undoBtn');
+      pulseKeyFeedback(undoBtnEl, { isRedKey: false });
+      triggerHaptic('single20');
+      playUndoSound();
+      clearSpotlightTimers();
+      isSlidingSpotlightOut = false;
+      revealAvatarDuringExit = false;
+      spotlightTransitionLock = false;
+      cancelSpeechQueue();
+      isAnnouncingNextPlayer = false;
+
+      if (!undoChainActive) {
+        // Klick 1: Zuletzt geworfenen Wert markieren und vom Restwert subtrahieren
+        undoStepCount = 1;
+        subtractLastThrowFromScore();
+        renderAll();
+        return;
+      }
+
+      // Erneuter Klick auf Rueckgaengig: markierten Wert auf 0 belassen und einen Schritt weiter zurueck (max. 9 Schritte)
+      if (undoStepCount >= MAX_UNDO_STEPS || historyStack.length === 0) {
+        resetUndoChainState();
+        renderAll();
+        return;
+      }
+
+      const prev = JSON.parse(historyStack.pop());
+      players = prev.players;
+      soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
+      latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
+      activePoolIndices = prev.activePoolIndices;
+      currentRankToAssign = prev.currentRankToAssign;
+      currentPlayerIndex = prev.currentPlayerIndex;
+      roundNumber = prev.roundNumber;
+      activeMultiplier = prev.activeMultiplier || null;
+      turnDarts = prev.turnDarts;
+      turnStartScore = prev.turnStartScore;
+      announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
+      redemptionState = prev.redemptionState;
+      gameOverState = !!prev.gameOverState;
+
+      undoStepCount++;
+      subtractLastThrowFromScore();
+      renderAll();
+    }
+
+    function storeCompletedPlayerTurnDarts(player) {
+      if (!player) return;
+      player.lastTurnDarts = turnDarts.map((d) => ({ ...d }));
+    }
+
+    function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
+      if (isSwitchingTurn || isGameFinished()) return;
+
+      // Fall A: Wenn ein Wurf markiert war, wurde sein Wert bereits vom Score subtrahiert.
+      // Den markierten Wurf entfernen und regulär mit dem neuen Wert weiterrechnen.
+      if (undoChainActive) {
+        if (turnDarts.length > 0) {
+          turnDarts.pop();
+        }
+        resetUndoChainState();
+      }
+
+      const player = players[currentPlayerIndex];
+      const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
+
+      let maxAllowedInThisStep = dartsRemainingInTurn;
+      if (redemptionState) {
+        const neededToEqual = redemptionState.targetDartsCount - player.totalDarts;
+        maxAllowedInThisStep = Math.min(dartsRemainingInTurn, Math.max(0, neededToEqual));
+      }
+
+      if (dartsUsed > maxAllowedInThisStep || maxAllowedInThisStep <= 0) return;
+
+      saveSnapshot();
+      activeMultiplier = null;
+
+      const scoreBeforeThisDart = player.score;
+      const newScore = scoreBeforeThisDart - points;
+
+      if (newScore < 0) {
+        feedbackForThrow('bust', { points: 0, isBustOrZero: true });
+
+        if (selectedVariant === 'classic') {
+          player.score = scoreBeforeThisDart;
+          const dartsConsumed = 1;
+          addDartsToPlayerStats(player, 0, dartsConsumed);
+          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
+          showToast(`Überworfen! (${scoreBeforeThisDart} bleibt)`);
+        } else {
+          player.score = turnStartScore;
+          const priorDartsInTurn = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+          const priorHitsInTurn = turnDarts.reduce((sum, d) => sum + (d.isHit ? d.dartsUsed : 0), 0);
+          const priorQualitySumInTurn = turnDarts.reduce(
+            (sum, d) => sum + getDartRelativeQuality(d.dartsUsed > 0 ? d.points / d.dartsUsed : 0) * d.dartsUsed,
+            0
+          );
+          player.totalHits -= priorHitsInTurn;
+          player.qualitySum = Math.max(0, (player.qualitySum || 0) - priorQualitySumInTurn);
+
+          let dartsConsumed = 3 - priorDartsInTurn;
+          if (redemptionState) {
+            const cap = redemptionState.targetDartsCount - player.totalDarts;
+            dartsConsumed = Math.max(1, Math.min(dartsConsumed, cap));
+          }
+          addDartsToPlayerStats(player, 0, dartsConsumed);
+          turnDarts.push({ label: 'Bust', points: 0, isHit: false, dartsUsed: dartsConsumed });
+          showToast(`Überworfen! (${player.score} bleibt)`);
+        }
+
+        storeCompletedPlayerTurnDarts(player);
+        triggerSoloCursorJump('throw');
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+
+        const bustMsg = isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`;
+        speakGerman(bustMsg, () => finishTurnAfterAnnouncement());
+        return;
+      }
+
+      const perDartPoints = dartsUsed > 0 ? points / dartsUsed : 0;
+      const isZeroCheckout = newScore === 0 && points > 0;
+      const isZeroMiss = points === 0;
+      feedbackForThrow(soundType, {
+        points: perDartPoints,
+        isCheckout: isZeroCheckout,
+        isBustOrZero: isZeroMiss
+      });
+
+      player.score = newScore;
+      addDartsToPlayerStats(player, perDartPoints, dartsUsed);
+
+      turnDarts.push({ label, points, isHit, dartsUsed });
+      triggerSoloCursorJump('quote');
+
+      if (player.score === 0) {
+        storeCompletedPlayerTurnDarts(player);
+        finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+        const zeroMsg = isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`;
+        speakGerman(zeroMsg, () => handlePlayerZeroScore(player));
+        return;
+      }
+
+      const totalTurnDartsNow = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
+      const reachedRedemptionCap = redemptionState && player.totalDarts >= redemptionState.targetDartsCount;
+
+      if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
+        storeCompletedPlayerTurnDarts(player);
+        const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
+        isSwitchingTurn = true;
+        isAnnouncingNextPlayer = false;
+        renderAll();
+        const turnMsg = isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`;
+        speakGerman(turnMsg, () => finishTurnAfterAnnouncement());
+      } else {
+        const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+        if (midFinishSentence) speakGerman(midFinishSentence);
+        renderAll();
+      }
+    }
+
+    function isBetterRedemptionChallenger(challenger, currentBest) {
+      if (challenger.totalDarts !== currentBest.totalDarts) return challenger.totalDarts < currentBest.totalDarts;
+      const qChallenger = getPlayerQualityPercent(challenger) ?? 0;
+      const qBest = getPlayerQualityPercent(currentBest) ?? 0;
+      return qChallenger > qBest;
+    }
+
+    function handlePlayerZeroScore(player) {
+      if (redemptionState) {
+        const candidate = players[redemptionState.candidatePlayerIndex];
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
+        if (isBetterRedemptionChallenger(player, candidate)) {
+          redemptionState.candidatePlayerIndex = currentPlayerIndex;
+          redemptionState.targetDartsCount = player.totalDarts;
+        }
+        advanceRedemptionQueue();
+        return;
+      }
+
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const remainingInRound = activePoolIndices.slice(posInPool + 1);
+      const playersWhoCanEqualize = remainingInRound.filter(
+        (idx) => players[idx].totalDarts < player.totalDarts
+      );
+
+      if (playersWhoCanEqualize.length > 0) {
+        redemptionState = {
+          candidatePlayerIndex: currentPlayerIndex,
+          targetDartsCount: player.totalDarts,
+          remainingPoolIndices: playersWhoCanEqualize,
+          completedRedemptionIndices: [],
+          pendingRank: currentRankToAssign
+        };
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          players[currentPlayerIndex].lastTurnDarts = [];
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
+        });
+      } else {
+        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
+      }
+    }
+
+    function finishTurnAfterAnnouncement() {
+      finalizeSoloCompletedRoundIfApplicable(roundNumber, players[currentPlayerIndex]);
+
+      if (redemptionState) {
+        if (!redemptionState.completedRedemptionIndices.includes(currentPlayerIndex)) {
+          redemptionState.completedRedemptionIndices.push(currentPlayerIndex);
+        }
+        advanceRedemptionQueue();
+        return;
+      }
+
+      const posInPool = activePoolIndices.indexOf(currentPlayerIndex);
+      const isLastInRound = posInPool === activePoolIndices.length - 1;
+
+      animateTurnShutter(() => {
+        if (isLastInRound) {
+          roundNumber++;
+          currentPlayerIndex = activePoolIndices[0];
+        } else {
+          currentPlayerIndex = activePoolIndices[posInPool + 1];
+        }
+
+        players[currentPlayerIndex].lastTurnDarts = [];
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
+      }, () => {
+        announceNextPlayerWithSpotlight(players[currentPlayerIndex], false);
+      });
+    }
+
+    function advanceRedemptionQueue() {
+      if (redemptionState && redemptionState.remainingPoolIndices.length > 0) {
+        const nextIdx = redemptionState.remainingPoolIndices.shift();
+        animateTurnShutter(() => {
+          currentPlayerIndex = nextIdx;
+          players[currentPlayerIndex].lastTurnDarts = [];
+          turnDarts = [];
+          turnStartScore = players[currentPlayerIndex].score;
+          announcedFinishScoreInTurn = null;
+        }, () => {
+          announceNextPlayerWithSpotlight(players[nextIdx], true);
+        });
+      } else {
+        const winnerIdx = redemptionState.candidatePlayerIndex;
+        const rankAssigned = redemptionState.pendingRank;
+        const finishedRedemptionList = redemptionState.completedRedemptionIndices || [];
+        redemptionState = null;
+        finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
+      }
+    }
+
+    function buildStandingsHtml() {
+      return [...players]
+        .sort((a, b) => {
+          if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
+          if (a.rank !== null) return -1;
+          if (b.rank !== null) return 1;
+          const qa = getPlayerQualityPercent(a) ?? 0;
+          const qb = getPlayerQualityPercent(b) ?? 0;
+          if (a.score !== b.score) return a.score - b.score;
+          return qb - qa;
+        })
+        .map((p) => {
+          const q = getPlayerQualityPercent(p) ?? 0;
+          const rankLabel = p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`;
+          return `<div><strong>${rankLabel}:</strong> ${escapeHtml(p.name)} (${pad2(p.totalDarts)}W, ${pad3(q)}%)</div>`;
+        })
+        .join('');
+    }
+
+    function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
+      const list = hsInfo.list || getHighscores(selectedVariant);
+      const top5 = list.slice(0, 5);
+      const posText = `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}`;
+      const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
+      const diffLabel = hsInfo.boardPosition === 1
+        ? 'Neue Bestmarke!'
+        : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
+
+      const rowsHtml = top5.map((item, idx) => {
+        const isWinnerRow = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
+        return `
+          <div class="hs-compare-row ${isWinnerRow ? 'highlight-you' : ''}">
+            <span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span>
+            <span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="hs-compare-box">
+          <div class="hs-compare-title">&#127942; Highscore Top 10</div>
+          <div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
+      const winner = players[playerIdx];
+      winner.rank = rankAssigned;
+      const hsInfo = recordHighscore(winner, rankAssigned);
+
+      const quality = getPlayerQualityPercent(winner) ?? 0;
+      const solo = isSoloGame();
+      const announcementParts = [];
+      if (!solo) {
+        announcementParts.push(`${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`);
+      } else {
+        announcementParts.push(`Trefferquote ${quality} Prozent.`);
+      }
+      if (hsInfo.isNewHighscore) announcementParts.push('Glückwunsch, neuer Highscore!');
+
+      const remainingAfterFilter = activePoolIndices.filter(
+        (idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx)
+      );
+
+      let nextFreeRank = rankAssigned + 1;
+      const alreadyZeroIndices = remainingAfterFilter
+        .filter((idx) => players[idx].rank === null && players[idx].score === 0)
+        .sort((a, b) => {
+          const pa = players[a];
+          const pb = players[b];
+          if (pa.totalDarts !== pb.totalDarts) return pa.totalDarts - pb.totalDarts;
+          const qa = getPlayerQualityPercent(pa) ?? 0;
+          const qb = getPlayerQualityPercent(pb) ?? 0;
+          return qb - qa;
+        });
+
+      alreadyZeroIndices.forEach((zIdx) => {
+        players[zIdx].rank = nextFreeRank;
+        recordHighscore(players[zIdx], nextFreeRank);
+        announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`);
+        nextFreeRank++;
+      });
+
+      const remainingPlayers = remainingAfterFilter.filter(
+        (idx) => players[idx].rank === null && players[idx].score > 0
+      );
+      activePoolIndices = remainingPlayers;
+
+      const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
+      const announcement = announcementParts.join(' ');
+
+      if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
+        pendingNextRankDecision = { winner, quality, nextRank: nextFreeRank, remainingPlayers, hsInfo };
+        const askText = `${announcement} Möchtest Du Platz ${nextFreeRank} ausspielen?`;
+        speakGerman(askText, () => {
+          isSwitchingTurn = false;
+          isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          spotlightTransitionLock = false;
+          renderAll();
+          document.getElementById('nextRankTitle').textContent = `Siegertabelle – Platz ${rankAssigned} vergeben!`;
+          document.getElementById('nextRankStandings').innerHTML = buildStandingsHtml();
+          document.getElementById('nextRankText').innerHTML = `Möchtest Du <strong>Platz ${nextFreeRank}</strong> ausspielen?`;
+          document.getElementById('nextRankModal').classList.remove('hidden');
+        });
+      } else {
+        if (remainingPlayers.length === 1) {
+          const lastIdx = remainingPlayers[0];
+          if (players[lastIdx].rank === null) {
+            players[lastIdx].rank = nextFreeRank;
+            recordHighscore(players[lastIdx], nextFreeRank);
+          }
+        }
+        gameOverState = true;
+        if (hsInfo.isNewHighscore) playNewHighscoreSound();
+        speakGerman(announcement, () => {
+          isSwitchingTurn = false;
+          isAnnouncingNextPlayer = false;
+          isSlidingSpotlightOut = false;
+          revealAvatarDuringExit = false;
+          spotlightTransitionLock = false;
+          renderAll();
+          showFinalWinnerModal(winner, quality, hsInfo);
+        });
+      }
+    }
+
+    function confirmPlayNextRank(playNext) {
+      document.getElementById('nextRankModal').classList.add('hidden');
+      const decision = pendingNextRankDecision;
+      pendingNextRankDecision = null;
+      if (!decision) return;
+
+      if (playNext && Array.isArray(activePoolIndices) && activePoolIndices.length >= 2) {
+        currentRankToAssign = decision.nextRank;
+        currentPlayerIndex = activePoolIndices[0];
+        turnDarts = [];
+        turnStartScore = players[currentPlayerIndex].score;
+        announcedFinishScoreInTurn = null;
+        isSwitchingTurn = true;
+        isSlidingSpotlightOut = false;
+        revealAvatarDuringExit = false;
+        announceNextPlayerWithSpotlight(
+          players[currentPlayerIndex],
+          false,
+          `Ausspielen um Platz ${currentRankToAssign}.`
+        );
+      } else {
+        gameOverState = true;
+        renderAll();
+        if (decision.hsInfo && decision.hsInfo.isNewHighscore) playNewHighscoreSound();
+        showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
+      }
+    }
+
+    function showFinalWinnerModal(winner, quality, hsInfo = null) {
+      const bannerEl = document.getElementById('winnerRecordBanner');
+      if (hsInfo && hsInfo.isNewHighscore) {
+        bannerEl.innerHTML = `<div class="record-banner">&#127881; Glückwunsch – Neuer Top-10-Highscore! (#${pad2(hsInfo.boardPosition)})</div>`;
+      } else {
+        bannerEl.innerHTML = '';
+      }
+
+      const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
+      document.getElementById('winnerTitle').textContent = isSoloGame() ? 'Runde beendet!' : `${winner.name} gewinnt!`;
+      document.getElementById('winnerSummary').innerHTML = `
+        ${isSoloGame() ? '' : `<strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit `}<strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>
+        Trefferquote: <strong>${pad3(quality)}%</strong>
+        <hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;">
+        <div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>
+        ${compareHtml}
+      `;
+      document.getElementById('winnerModal').classList.remove('hidden');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function bindFastTap(btnEl, handlerFn) {
+      btnEl.onpointerdown = (e) => {
+        if (btnEl.disabled) return;
+        e.preventDefault();
+        handlerFn();
+      };
+      btnEl.onclick = (e) => e.preventDefault();
+    }
+
+    function renderClassicKeypad(keypad, badgeContainer) {
+      const activeScore = players[currentPlayerIndex].score;
+      const isUnder20 = activeScore < 20 && activeScore > 0;
+      const multFactor = activeMultiplier === 'double' ? 2 : activeMultiplier === 'triple' ? 3 : 1;
+      const lockedByEnd = isSwitchingTurn || isGameFinished();
+
+      keypad.className = 'keypad-grid classic-5x5';
+      const modText = activeMultiplier === 'double'
+        ? ' • DOPPEL aktiv'
+        : activeMultiplier === 'triple'
+          ? ' • TRIPLE aktiv'
+          : '';
+      const subHint = isUnder20 ? ` • Rest ${activeScore}` : '';
+      if (modText || subHint) {
+        badgeContainer.innerHTML = `<span class="status-badge">${(modText + subHint).replace(/^ • /, '')}</span>`;
+      } else {
+        badgeContainer.innerHTML = '';
+      }
+
+      for (let num = 1; num <= 20; num++) {
+        const resultingPoints = num * multFactor;
+        const wouldBust = resultingPoints > activeScore;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `dart-btn ${wouldBust ? 'bust-risk-btn' : ''}`;
+        btn.disabled = lockedByEnd;
+
+        if (activeMultiplier === 'double') btn.textContent = `D${num}`;
+        else if (activeMultiplier === 'triple') btn.textContent = `T${num}`;
+        else btn.textContent = `${num}`;
+
+        bindFastTap(btn, () => handleClassicNumberClick(num, btn, wouldBust));
+        keypad.appendChild(btn);
+      }
+
+      const isDoubleSelected = activeMultiplier === 'double';
+      const isTripleSelected = activeMultiplier === 'triple';
+      const anyMultSelected = activeMultiplier !== null;
+
+      const doubleAlwaysBust = activeScore < 2;
+      const tripleAlwaysBust = activeScore < 3;
+
+      const hasValidDouble = activeScore >= 2;
+      const hasBustingDouble = activeScore < 40;
+      const pulseDouble = !doubleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidDouble && hasBustingDouble;
+
+      const hasValidTriple = activeScore >= 3;
+      const hasBustingTriple = activeScore < 60;
+      const pulseTriple = !tripleAlwaysBust && !isDoubleSelected && !isTripleSelected && hasValidTriple && hasBustingTriple;
+
+      const bullseyeBustRisk = !anyMultSelected && activeScore < 50;
+      const bullseyeBtn = document.createElement('button');
+      bullseyeBtn.type = 'button';
+      bullseyeBtn.className = `dart-btn mod-btn ${bullseyeBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullseyeBtn.disabled = lockedByEnd || anyMultSelected;
+      bullseyeBtn.innerHTML = `<span class="mod-icon">&#128065;</span><span class="mod-label">Bulls Eye</span>`;
+      bindFastTap(bullseyeBtn, () => {
+        pulseKeyFeedback(bullseyeBtn, { isRedKey: bullseyeBustRisk });
+        handleThrow('Bulls Eye', 50, true, 1, 'bullseye');
+      });
+      keypad.appendChild(bullseyeBtn);
+
+      const bullBustRisk = !anyMultSelected && activeScore < 25;
+      const bullBtn = document.createElement('button');
+      bullBtn.type = 'button';
+      bullBtn.className = `dart-btn mod-btn ${bullBustRisk ? 'bust-risk-btn' : ''} ${anyMultSelected ? 'locked-by-score' : ''}`;
+      bullBtn.disabled = lockedByEnd || anyMultSelected;
+      bullBtn.innerHTML = `<span class="mod-icon">&#128002;</span><span class="mod-label">Bull</span>`;
+      bindFastTap(bullBtn, () => {
+        pulseKeyFeedback(bullBtn, { isRedKey: bullBustRisk });
+        handleThrow('Bull', 25, true, 1, 'bull');
+      });
+      keypad.appendChild(bullBtn);
+
+      const missLocked = anyMultSelected;
+      const missBtn = document.createElement('button');
+      missBtn.type = 'button';
+      missBtn.className = `dart-btn miss-btn ${missLocked ? 'locked-by-score' : ''}`;
+      missBtn.disabled = lockedByEnd || missLocked;
+      missBtn.innerHTML = `<span>0</span>`;
+      bindFastTap(missBtn, () => {
+        pulseKeyFeedback(missBtn, { isRedKey: true });
+        handleThrow('0', 0, false, 1, 'miss');
+      });
+      keypad.appendChild(missBtn);
+
+      const canUseDouble = !lockedByEnd && !isTripleSelected;
+      const doubleBtn = document.createElement('button');
+      doubleBtn.type = 'button';
+      doubleBtn.className = `dart-btn mod-btn ${doubleAlwaysBust ? 'bust-risk-btn' : ''} ${isDoubleSelected ? 'selected-mod' : ''} ${pulseDouble ? 'soft-bust-pulse' : ''} ${isTripleSelected ? 'locked-by-score' : ''}`;
+      doubleBtn.disabled = !canUseDouble;
+      doubleBtn.innerHTML = `<span class="mod-icon">&#9996;</span><span class="mod-label">Doppel</span>`;
+      bindFastTap(doubleBtn, () => toggleClassicMultiplier('double', doubleBtn, doubleAlwaysBust));
+      keypad.appendChild(doubleBtn);
+
+      const canUseTriple = !lockedByEnd && !isDoubleSelected;
+      const tripleBtn = document.createElement('button');
+      tripleBtn.type = 'button';
+      tripleBtn.className = `dart-btn mod-btn ${tripleAlwaysBust ? 'bust-risk-btn' : ''} ${isTripleSelected ? 'selected-mod' : ''} ${pulseTriple ? 'soft-bust-pulse' : ''} ${isDoubleSelected ? 'locked-by-score' : ''}`;
+      tripleBtn.disabled = !canUseTriple;
+      tripleBtn.innerHTML = `<span class="mod-icon">&#129311;</span><span class="mod-label">Triple</span>`;
+      bindFastTap(tripleBtn, () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust));
+      keypad.appendChild(tripleBtn);
+    }
+
+    function renderAll({ skipShutterReset = false } = {}) {
+      if (players.length === 0) return;
+
+      const active = players[currentPlayerIndex];
+      const quality = getPlayerQualityPercent(active);
+      const soloMode = isSoloGame();
+      const finished = isGameFinished();
+      const winner = finished && !soloMode ? getWinnerPlayer() : null;
+
+      const isLandscape = isLandscapeNow();
+      const variantLabel = getVariantLabel(selectedVariant);
+      const top1Summary = getTop1HeaderSummary(selectedVariant);
+
+      const portraitTopBar = document.getElementById('portraitTopHsBar');
+      if (portraitTopBar) {
+        portraitTopBar.textContent = `${variantLabel} • Highscore: ${top1Summary}`;
+      }
+
+      if (isLandscape) {
+        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
+        document.getElementById('cardMetaPill').textContent = '';
+        document.getElementById('cardHsDetailLine').textContent = getHighscoreDetailLine(selectedVariant);
+      } else {
+        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
+        document.getElementById('cardMetaPill').textContent = '';
+      }
+
+      const heroAvatarEl = document.getElementById('activePlayerAvatar');
+      heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
+      const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
+      heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
+
+      if (finished && !soloMode && winner) {
+        document.getElementById('activePlayerLabel').textContent = `${winner.name} hat gewonnen`;
+      } else {
+        document.getElementById('activePlayerLabel').textContent =
+          redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`;
+      }
+
+      const mainScoreEl = document.getElementById('mainScore');
+      mainScoreEl.textContent = active.score;
+
+      const quoteFormatted = quality !== null ? `${quality}%` : '–';
+      document.getElementById('scoreDetails').textContent = isLandscape
+        ? `Treffer: ${active.totalHits} von ${active.totalDarts} • Quote: ${quoteFormatted}`
+        : `Treffer: ${active.totalHits}/${active.totalDarts} • Quote: ${quoteFormatted}`;
+
+      const dotsContainer = document.getElementById('dartDots');
+      dotsContainer.innerHTML = '';
+      const expandedDarts = [];
+      turnDarts.forEach((d) => {
+        for (let i = 0; i < d.dartsUsed; i++) expandedDarts.push(d);
+      });
+
+      const maxDots = redemptionState
+        ? Math.max(1, Math.min(3, redemptionState.targetDartsCount - (active.totalDarts - turnDarts.reduce((s, x) => s + x.dartsUsed, 0))))
+        : 3;
+
+      for (let i = 0; i < maxDots; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dart-dot';
+        if (expandedDarts[i]) {
+          dot.classList.add(expandedDarts[i].isHit ? 'filled-hit' : 'filled-miss');
+          dot.textContent = expandedDarts[i].isHit ? '🎯' : '0';
+        } else {
+          dot.textContent = i + 1;
+        }
+        dotsContainer.appendChild(dot);
+      }
+
+      const wrapper = document.getElementById('keypadWrapper');
+      const keypad = document.getElementById('keypadGrid');
+      const badgeContainer = document.getElementById('badgeContainer');
+      const markersOverlay = document.getElementById('boardMarkersOverlay');
+
+      wrapper.classList.toggle('speaking-hidden', isSwitchingTurn);
+      wrapper.classList.toggle('game-ended-grayed', finished);
+      renderBoardMarkers(markersOverlay);
+      renderNextPlayerSpotlight(active, !!redemptionState);
+
+      keypad.innerHTML = '';
+
+      if (selectedVariant === 'classic') {
+        wrapper.classList.add('classic-mode');
+        renderClassicKeypad(keypad, badgeContainer);
+      } else {
+        wrapper.classList.remove('classic-mode');
+        const dartsLeft = getRemainingDartsInCurrentTurn();
+        const lockedByEnd = isSwitchingTurn || finished;
+
+        if (redemptionState) {
+          badgeContainer.innerHTML = `<span class="status-badge redemption">Nachwurf (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 19 && active.score > 0) {
+          badgeContainer.innerHTML = `<span class="status-badge">Checkout &le; 19 (${dartsLeft} Pfeil${dartsLeft === 1 ? '' : 'e'})</span>`;
+        } else if (active.score <= 59 && active.score >= 20) {
+          badgeContainer.innerHTML = `<span class="status-badge">Bereich &le; 59</span>`;
+        } else {
+          badgeContainer.innerHTML = '';
+        }
+
+        if (active.score <= 19 && active.score > 0) {
+          keypad.className = 'keypad-grid checkout-mode';
+          const combos = getCheckoutCombinationsUnder20(active.score);
+          combos.forEach((combo) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dart-btn checkout-btn';
+            btn.disabled = lockedByEnd;
+            btn.innerHTML = formatButtonLabelHtml(combo.label);
+            bindFastTap(btn, () => {
+              pulseKeyFeedback(btn, { isRedKey: false });
+              handleThrow(combo.label, combo.points, true, combo.dartsUsed, combo.sound);
+            });
+            keypad.appendChild(btn);
+          });
+
+          const missBtn = document.createElement('button');
+          missBtn.type = 'button';
+          missBtn.className = 'dart-btn miss-btn';
+          missBtn.disabled = lockedByEnd;
+          missBtn.innerHTML = formatButtonLabelHtml('0');
+          bindFastTap(missBtn, () => {
+            pulseKeyFeedback(missBtn, { isRedKey: true });
+            handleThrow('0', 0, false, 1, 'miss');
+          });
+          keypad.appendChild(missBtn);
+        } else {
+          keypad.className = 'keypad-grid';
+          const s = active.score;
+          const standardButtons = [
+            { label: 'Triple-20', points: 60, isHit: true, sound: 'triple20', locked: s <= 59 },
+            { label: 'Bulls Eye', points: 50, isHit: true, sound: 'bullseye', locked: s <= 49 },
+            { label: 'Doppel-20', points: 40, isHit: true, sound: 'double20', locked: s <= 39 },
+            { label: 'Bull', points: 25, isHit: true, sound: 'bull', locked: s <= 24 },
+            { label: 'Single-20', points: 20, isHit: true, sound: 'single20', locked: false },
+            { label: '0', points: 0, isHit: false, sound: 'miss', locked: false }
+          ];
+
+          standardButtons.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `dart-btn ${!item.isHit ? 'miss-btn' : ''} ${item.locked ? 'locked-by-score' : ''}`;
+            btn.disabled = lockedByEnd || item.locked;
+            btn.innerHTML = formatButtonLabelHtml(item.label);
+            bindFastTap(btn, () => {
+              pulseKeyFeedback(btn, { isRedKey: !item.isHit });
+              handleThrow(item.label, item.points, item.isHit, 1, item.sound);
+            });
+            keypad.appendChild(btn);
+          });
+        }
+      }
+
+      const highlightBar = document.getElementById('activeHighlightBar');
+      const highlightRow = document.getElementById('activeHighlightRow');
+      const soloLogPanel = document.getElementById('soloLogPanel');
+      const soloLogEntries = document.getElementById('soloLogEntries');
+      const soloLogCount = document.getElementById('soloLogCount');
+      const playersPanel = document.getElementById('playersPanel');
+      const listTrack = document.getElementById('playerListTrack');
+
+      if (soloMode) {
+        highlightBar.classList.add('hidden');
+        playersPanel.classList.add('hidden');
+        soloLogPanel.classList.remove('hidden');
+        soloLogCount.textContent = `Runde ${pad2(roundNumber)} • ${pad2(active.totalDarts)} Würfe`;
+        soloLogEntries.innerHTML = renderSoloLogEntriesHtml(active);
+      } else {
+        soloLogPanel.classList.add('hidden');
+        listTrack.innerHTML = '';
+
+        const pool = activePoolIndices.length > 0
+          ? activePoolIndices
+          : players.map((_, idx) => idx);
+        const currentPosInPool = pool.indexOf(currentPlayerIndex);
+        const orderedUpcoming = [];
+
+        if (currentPosInPool >= 0) {
+          for (let i = currentPosInPool + 1; i < pool.length; i++) {
+            orderedUpcoming.push(pool[i]);
+          }
+          for (let i = 0; i < currentPosInPool; i++) {
+            orderedUpcoming.push(pool[i]);
+          }
+        } else {
+          for (let offset = 1; offset < players.length; offset++) {
+            orderedUpcoming.push((currentPlayerIndex + offset) % players.length);
+          }
+        }
+
+        const finishedOtherIndices = players
+          .map((_, idx) => idx)
+          .filter((idx) => idx !== currentPlayerIndex && !orderedUpcoming.includes(idx));
+        const upcomingIndices = [...orderedUpcoming, ...finishedOtherIndices];
+
+        const showHighlightBar = players.length > 1;
+        highlightBar.classList.toggle('hidden', !showHighlightBar);
+        highlightBar.classList.toggle('flip-clock-cascade', showHighlightBar && flipClockActive);
+        if (showHighlightBar) {
+          highlightBar.style.setProperty('--flip-delay', '0ms');
+          const aAvatar = active.avatar || DEFAULT_AVATAR_URL;
+          highlightRow.innerHTML = `
+            <span class="player-name-cell">
+              <img class="player-row-avatar" src="${escapeHtml(aAvatar)}" alt="" />
+              <span class="player-name-text">${escapeHtml(active.name)}</span>
+            </span>
+            <span class="active-throws-chain">${buildActiveThrowsChainHtml()}</span>
+            <span class="active-score-col">${active.score}</span>
+            <span class="active-darts-col">${active.totalDarts}</span>
+          `;
+        }
+
+        const count = upcomingIndices.length;
+        playersPanel.classList.toggle('hidden', count === 0);
+        playersPanel.classList.toggle('very-few-players', count > 0 && count <= 2);
+        playersPanel.classList.toggle('few-players', count > 2 && count <= 4);
+        playersPanel.classList.toggle('many-players', count >= 6);
+
+        upcomingIndices.forEach((idx, i) => {
+          const p = players[idx];
+          const pQuality = getPlayerQualityPercent(p);
+          const qualityText = pQuality !== null ? pQuality + '%' : '0%';
+          const pAvatar = p.avatar || DEFAULT_AVATAR_URL;
+          const isLastRotatedPlayer = currentPosInPool > 0 && i === currentPosInPool - 1;
+          const storedSummary = formatDartsListSummary(p.lastTurnDarts);
+
+          const row = document.createElement('div');
+          row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''} ${flipClockActive ? 'flip-clock-cascade' : ''}`;
+          if (flipClockActive) {
+            row.style.setProperty('--flip-delay', `${(i + 1) * 75}ms`);
+          }
+          const statusTag = p.rank ? ` (P${p.rank})` : '';
+
+          row.innerHTML = `
+            <span class="player-name-cell">
+              <img class="player-row-avatar" src="${escapeHtml(pAvatar)}" alt="" />
+              <span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span>
+            </span>
+            <span class="passive-throws-col">${escapeHtml(storedSummary)}</span>
+            <span>${p.score}</span>
+            <span>${p.totalDarts}</span>
+            <span>${qualityText}</span>
+          `;
+          listTrack.appendChild(row);
+        });
+      }
+
+      if (!skipShutterReset && !isShutterTransitioning) {
+        const cardInner = document.getElementById('scoreCardInner');
+        if (cardInner) cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
+      }
+
+      syncActionButtonsState();
+    }
+
+    function handleOrientationChange() {
+      maybeEnterLandscapeFullscreen();
+      setTimeout(() => renderAll(), 60);
+    }
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('resize', () => {
+      maybeEnterLandscapeFullscreen();
+      renderAll();
+    }, { passive: true });
+
+    bindVariantSwipeZone(document.getElementById('swipeZoneLeft'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneRight'));
+    bindVariantSwipeZone(document.getElementById('swipeZoneBelow'));
+
+    initGameSession(getActiveProfilesFromInputsOrStorage(), { playSound: false });
+  </script>
+</body>
+</html>
