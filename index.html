@@ -4110,7 +4110,7 @@
         ? turnDarts.length
         : turnDarts.reduce((s, d) => s + Math.max(1, Number(d.dartsUsed) || 1), 0);
 
-      // 1. Klick: Letzten Wurf nur blinkend rot zum Überschreiben markieren, noch nicht löschen
+      // 1. Klick: Letzten Wurf NUR markieren, NICHTS löschen
       if (!undoPendingOverwrite && countBefore > 0) {
         undoPendingOverwrite = true;
         undoMarkedSlotIndex = countBefore - 1;
@@ -4118,7 +4118,7 @@
         return;
       }
 
-      // 2. Klick: Markierten Wurf löschen und auf den davor liegenden Wurf springen
+      // 2. Klick: Markierten Wurf tatsächlich entfernen (Snapshot davor laden)
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
       soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
@@ -4158,6 +4158,7 @@
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
 
+      // Falls ein Wurf rot zum Überschreiben markiert ist: genau diesen einen Schritt zurücksetzen
       if (undoPendingOverwrite && historyStack.length > 0) {
         const prev = JSON.parse(historyStack.pop());
         players = prev.players;
