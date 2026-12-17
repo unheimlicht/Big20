@@ -435,7 +435,6 @@
       will-change: transform, text-shadow;
     }
 
-    /* Blinkender roter Kreis über dem im Fokus stehenden Wurf */
     @keyframes undoCircleBlink {
       0%, 100% {
         border-color: rgba(220, 38, 38, 0.96);
@@ -2339,6 +2338,7 @@
     let flipClockTimer = null;
     let undoMarkedSlotIndex = -1;
     let undoPreviouslyMarkedSlots = [];
+    let undoPendingOverwrite = false;
     let spotlightTransitionLock = false;
     let activePoolIndices = [];
     let currentRankToAssign = 1;
@@ -2380,24 +2380,10 @@
       }, 950);
     }
 
-    function updateUndoCircleState(currentCount) {
-      if (currentCount <= 0) {
-        undoMarkedSlotIndex = -1;
-        return;
-      }
-      if (undoMarkedSlotIndex >= 0 && undoMarkedSlotIndex < currentCount) {
-        if (!undoPreviouslyMarkedSlots.includes(undoMarkedSlotIndex)) {
-          undoPreviouslyMarkedSlots.push(undoMarkedSlotIndex);
-        }
-        undoMarkedSlotIndex = Math.max(0, undoMarkedSlotIndex - 1);
-      } else {
-        undoMarkedSlotIndex = currentCount - 1;
-      }
-    }
-
     function clearUndoCircleState() {
       undoMarkedSlotIndex = -1;
       undoPreviouslyMarkedSlots = [];
+      undoPendingOverwrite = false;
     }
 
     function formatDartsListSummary(dartsList) {
@@ -4119,6 +4105,20 @@
       spotlightTransitionLock = false;
       cancelSpeechQueue();
       isAnnouncingNextPlayer = false;
+
+      const countBefore = isSoloGame()
+        ? turnDarts.length
+        : turnDarts.reduce((s, d) => s + Math.max(1, Number(d.dartsUsed) || 1), 0);
+
+      // 1. Klick: Letzten Wurf nur blinkend rot zum Überschreiben markieren, noch nicht löschen
+      if (!undoPendingOverwrite && countBefore > 0) {
+        undoPendingOverwrite = true;
+        undoMarkedSlotIndex = countBefore - 1;
+        renderAll();
+        return;
+      }
+
+      // 2. Klick: Markierten Wurf löschen und auf den davor liegenden Wurf springen
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
       soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
@@ -4137,7 +4137,16 @@
       const countNow = isSoloGame()
         ? turnDarts.length
         : turnDarts.reduce((s, d) => s + Math.max(1, Number(d.dartsUsed) || 1), 0);
-      updateUndoCircleState(countNow);
+
+      if (countNow > 0) {
+        if (undoMarkedSlotIndex >= 0 && !undoPreviouslyMarkedSlots.includes(undoMarkedSlotIndex)) {
+          undoPreviouslyMarkedSlots.push(undoMarkedSlotIndex);
+        }
+        undoPendingOverwrite = true;
+        undoMarkedSlotIndex = Math.min(countNow - 1, Math.max(0, undoMarkedSlotIndex >= 0 ? undoMarkedSlotIndex - 1 : countNow - 1));
+      } else {
+        clearUndoCircleState();
+      }
       renderAll();
     }
 
@@ -4149,7 +4158,24 @@
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
 
+      if (undoPendingOverwrite && historyStack.length > 0) {
+        const prev = JSON.parse(historyStack.pop());
+        players = prev.players;
+        soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
+        latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null;
+        activePoolIndices = prev.activePoolIndices;
+        currentRankToAssign = prev.currentRankToAssign;
+        currentPlayerIndex = prev.currentPlayerIndex;
+        roundNumber = prev.roundNumber;
+        activeMultiplier = prev.activeMultiplier || null;
+        turnDarts = prev.turnDarts;
+        turnStartScore = prev.turnStartScore;
+        announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
+        redemptionState = prev.redemptionState;
+        gameOverState = !!prev.gameOverState;
+      }
       clearUndoCircleState();
+
       const player = players[currentPlayerIndex];
       const dartsAlreadyThrown = turnDarts.reduce((sum, d) => sum + d.dartsUsed, 0);
       const dartsRemainingInTurn = 3 - dartsAlreadyThrown;
