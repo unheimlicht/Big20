@@ -2770,7 +2770,7 @@
         return;
       }
 
-      // Snapshot laden (springt bei leerem turnDarts automatisch zum vorherigen Spieler / vorheriger Runde)
+      // Snapshot des vorherigen Spielers / Zugs laden
       const prev = JSON.parse(historyStack.pop());
       players = prev.players;
       soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
@@ -2789,7 +2789,12 @@
       undoStepCount = Math.max(1, undoStepCount + 1);
 
       if (turnDarts.length > 0) {
-        subtractLastThrowFromScore();
+        // Auf den tatsaechlich letzten Wurf des vorherigen Spielers markieren (nicht ueberspringen)
+        const p = players[currentPlayerIndex];
+        const countNow = isSoloGame() ? turnDarts.length : turnDarts.reduce((s, d) => s + Math.max(1, Number(d.dartsUsed) || 1), 0);
+        undoChainActive = true;
+        undoMarkedSlotIndex = Math.max(0, countNow - 1);
+        undoMarkedPlayerId = p ? p.id : null;
       } else {
         resetUndoChainState();
       }
@@ -2804,8 +2809,18 @@
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
 
-      if (undoChainActive) {
-        if (turnDarts.length > 0) turnDarts.pop();
+      if (undoChainActive && turnDarts.length > 0) {
+        const lastEntry = turnDarts.pop();
+        const pts = Number(lastEntry.points) || 0;
+        const used = Math.max(1, Number(lastEntry.dartsUsed) || 1);
+        if (lastEntry.label !== 'Bust' && pts > 0) {
+          players[currentPlayerIndex].score += pts;
+          players[currentPlayerIndex].totalHits = Math.max(0, players[currentPlayerIndex].totalHits - used);
+          players[currentPlayerIndex].qualitySum = Math.max(
+            0,
+            (players[currentPlayerIndex].qualitySum || 0) - getDartRelativeQuality(pts / used) * used
+          );
+        }
         gameOverState = false;
         resetUndoChainState();
       }
