@@ -130,6 +130,7 @@
       height: var(--dartboard-overlay-size);
       z-index: 7;
       pointer-events: none;
+      overflow: visible;
       opacity: 0;
       transition: opacity 0.2s ease-out;
     }
@@ -160,9 +161,38 @@
       }
     }
 
-    @keyframes dartShadowLand {
-      0%, 62% { opacity: 0; transform: translate3d(10px, -6px, 0) scale(0.8); }
-      100% { opacity: 0.48; transform: translate3d(0, 0, 0) scale(1); }
+    @keyframes dartShadowApproach {
+      0% {
+        opacity: 0;
+        transform: translate3d(calc(var(--fly-x, 52px) * 0.48), calc(var(--fly-y, -74px) * 0.48 + 14px), 0) scale(1.3);
+      }
+      45% {
+        opacity: 0.24;
+      }
+      100% {
+        opacity: 0.46;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .dart-shadow-wrap {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+      animation: dartShadowApproach 0.42s cubic-bezier(0.18, 0.85, 0.35, 1) both;
+      animation-delay: var(--dart-delay, 0ms);
+    }
+
+    .dart-shadow-svg {
+      position: absolute;
+      left: -14px;
+      top: -4px;
+      width: 28px;
+      height: 54px;
+      overflow: visible;
+      filter: blur(1.4px);
     }
 
     .dart-arrow-wrap {
@@ -183,12 +213,6 @@
       height: 0;
       transform-origin: 0 0;
       transform: rotate(var(--dart-rot, 0deg));
-    }
-
-    .dart-shadow-group {
-      transform-origin: 6px 54px;
-      animation: dartShadowLand 0.54s ease-out both;
-      animation-delay: var(--dart-delay, 0ms);
     }
 
     .dart-arrow-svg {
@@ -1189,7 +1213,7 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Helle, scharfe SVG-Dartscheibe & individuell angewinkelte SVG-Pfeile ---- */
+    /* ---- Helle, an die Tapete angepasste SVG-Dartscheibe & Pfeile mit einheitlicher Lichtquelle ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
     let cachedDartboardSvg = null;
 
@@ -1213,7 +1237,7 @@
         const a0 = mid - segAngle / 2;
         const a1 = mid + segAngle / 2;
         const isEven = i % 2 === 0;
-        const singleColor = isEven ? '#e2e8f0' : '#ffffff';
+        const singleColor = isEven ? '#cbd6e0' : '#edf2f6';
         const ringColor = isEven ? '#dc2626' : '#15803d';
 
         paths += `<path d="${sectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#94a3b8" stroke-width="0.75" />`;
@@ -1228,7 +1252,7 @@
 
       cachedDartboardSvg = `
         <svg class="sharp-dartboard-svg" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="146" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="150" cy="150" r="146" fill="#dce4eb" stroke="#94a3b8" stroke-width="3" />
           <circle cx="150" cy="150" r="113" fill="none" stroke="#64748b" stroke-width="1.2" />
           ${paths}
           <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#94a3b8" stroke-width="0.9" />
@@ -1239,16 +1263,21 @@
       return cachedDartboardSvg;
     }
 
+    function buildDartShadowSvg() {
+      return `
+        <svg class="dart-shadow-svg" viewBox="0 0 28 54" aria-hidden="true">
+          <ellipse cx="14" cy="4" rx="2.8" ry="1.8" fill="#0f172a" />
+          <line x1="14" y1="4" x2="14" y2="34" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" />
+          <polygon points="14,30 7,44 14,50 21,44" fill="#0f172a" />
+        </svg>
+      `;
+    }
+
     function buildDartArrowSvg(isMiss) {
       const flightMain = isMiss ? '#ef4444' : '#2563eb';
       const flightDark = isMiss ? '#991b1b' : '#1e40af';
       return `
         <svg class="dart-arrow-svg" viewBox="0 0 60 60" aria-hidden="true">
-          <g class="dart-shadow-group" style="filter: blur(1.4px);">
-            <ellipse cx="6" cy="54" rx="2.6" ry="1.6" fill="#0f172a" />
-            <line x1="6" y1="54" x2="36" y2="57" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" />
-            <polygon points="32,57 47,50 51,58 38,60" fill="#0f172a" />
-          </g>
           <line x1="6" y1="54" x2="17" y2="41" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
           <line x1="17" y1="41" x2="29" y2="27" stroke="#64748b" stroke-width="4.2" stroke-linecap="round" />
           <line x1="20" y1="37" x2="26" y2="30" stroke="#1e293b" stroke-width="4.2" stroke-dasharray="1.8 1.8" />
@@ -1268,9 +1297,9 @@
       const dRad = offsetRadii[slotIndex % 3];
 
       if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') {
-        const missAngles = [2.35, 2.75, 3.15];
+        const missAngles = [2.15, 2.75, 0.42];
         const ang = missAngles[slotIndex % missAngles.length];
-        const r = 135;
+        const r = 186;
         return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: true };
       }
 
@@ -1338,6 +1367,19 @@
       const stepDelayMs = 620;
       const impactOffsetMs = 480;
 
+      const shadowsHtml = dartsToShow.map((d, idx) => {
+        const pos = getDartboardMarkerPosition(d, idx);
+        const delayMs = idx * stepDelayMs;
+        const flyDist = 96;
+        const flyX = (Math.cos(pos.angle) * flyDist).toFixed(1);
+        const flyY = (Math.sin(pos.angle) * flyDist).toFixed(1);
+        return `
+          <div class="dart-shadow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${delayMs}ms; --fly-x: ${flyX}px; --fly-y: ${flyY}px;">
+            ${buildDartShadowSvg()}
+          </div>
+        `;
+      }).join('');
+
       const arrowsHtml = dartsToShow.map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
         const delayMs = idx * stepDelayMs;
@@ -1361,7 +1403,7 @@
         `;
       }).join('');
 
-      overlayEl.innerHTML = buildSharpDartboardSvg() + arrowsHtml;
+      overlayEl.innerHTML = buildSharpDartboardSvg() + shadowsHtml + arrowsHtml;
     }
 
     function renderNextPlayerSpotlight(player, isRedemption) {
