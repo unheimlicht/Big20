@@ -120,7 +120,7 @@
     .status-badge { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(219, 234, 254, 0.36); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32); color: var(--accent-blue-deep); font-size: 0.74rem; text-shadow: var(--text-shadow-light); }
     .status-badge.redemption { background: rgba(245, 158, 11, 0.32); color: #78350f; }
 
-    /* Scharfe, ruhige SVG-Dartscheibe in Hintergrund-Scheibengroesse */
+    /* Scharfe, ruhige SVG-Dartscheibe mit tiefem Schatten auf der Tapete */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
@@ -131,7 +131,7 @@
       z-index: 7;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.18s ease-out;
+      transition: opacity 0.2s ease-out;
     }
 
     .board-markers-overlay.visible { opacity: 1; }
@@ -140,17 +140,19 @@
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.45));
+      filter:
+        drop-shadow(0 22px 28px rgba(15, 23, 42, 0.66))
+        drop-shadow(0 8px 12px rgba(15, 23, 42, 0.42));
     }
 
     @keyframes dartFlyIn {
       0% {
         opacity: 0;
-        transform: translate3d(52px, -74px, 0) scale(1.55);
+        transform: translate3d(var(--fly-x, 52px), var(--fly-y, -74px), 0) scale(1.62);
       }
-      78% {
+      80% {
         opacity: 1;
-        transform: translate3d(-1px, 2px, 0) scale(0.98);
+        transform: translate3d(0, 1px, 0) scale(0.98);
       }
       100% {
         opacity: 1;
@@ -159,7 +161,7 @@
     }
 
     @keyframes dartShadowLand {
-      0%, 60% { opacity: 0; transform: translate3d(10px, -6px, 0) scale(0.8); }
+      0%, 62% { opacity: 0; transform: translate3d(10px, -6px, 0) scale(0.8); }
       100% { opacity: 0.48; transform: translate3d(0, 0, 0) scale(1); }
     }
 
@@ -169,13 +171,23 @@
       height: 0;
       overflow: visible;
       pointer-events: none;
-      animation: dartFlyIn 0.38s cubic-bezier(0.18, 0.88, 0.32, 1) both;
+      animation: dartFlyIn 0.54s cubic-bezier(0.16, 0.88, 0.3, 1) both;
       animation-delay: var(--dart-delay, 0ms);
+    }
+
+    .dart-arrow-rotator {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      transform: rotate(var(--dart-rot, 0deg));
     }
 
     .dart-shadow-group {
       transform-origin: 6px 54px;
-      animation: dartShadowLand 0.38s ease-out both;
+      animation: dartShadowLand 0.54s ease-out both;
       animation-delay: var(--dart-delay, 0ms);
     }
 
@@ -800,6 +812,12 @@
       } catch (e) {}
     }
 
+    function runAfterMinBoardDisplay(startMs, minDurationMs, callback) {
+      const remaining = Math.max(0, minDurationMs - (Date.now() - startMs));
+      if (remaining > 0) setTimeout(callback, remaining);
+      else callback();
+    }
+
     function triggerFlipClockCascade() {
       flipClockActive = true;
       if (flipClockTimer) clearTimeout(flipClockTimer);
@@ -1171,7 +1189,7 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Helle, scharfe SVG-Dartscheibe & animierte SVG-Pfeile mit Schatten ---- */
+    /* ---- Helle, scharfe SVG-Dartscheibe & individuell angewinkelte SVG-Pfeile ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
     let cachedDartboardSvg = null;
 
@@ -1226,7 +1244,7 @@
       const flightDark = isMiss ? '#991b1b' : '#1e40af';
       return `
         <svg class="dart-arrow-svg" viewBox="0 0 60 60" aria-hidden="true">
-          <g class="dart-shadow-group" style="filter: blur(1.3px);">
+          <g class="dart-shadow-group" style="filter: blur(1.4px);">
             <ellipse cx="6" cy="54" rx="2.6" ry="1.6" fill="#0f172a" />
             <line x1="6" y1="54" x2="36" y2="57" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" />
             <polygon points="32,57 47,50 51,58 38,60" fill="#0f172a" />
@@ -1244,7 +1262,7 @@
 
     function getDartboardMarkerPosition(dart, slotIndex) {
       const cx = 150, cy = 150;
-      const offsetAngles = [-0.05, 0, 0.05];
+      const offsetAngles = [-0.055, 0, 0.055];
       const offsetRadii = [-2.5, 0, 2.5];
       const dAng = offsetAngles[slotIndex % 3];
       const dRad = offsetRadii[slotIndex % 3];
@@ -1253,19 +1271,19 @@
         const missAngles = [2.35, 2.75, 3.15];
         const ang = missAngles[slotIndex % missAngles.length];
         const r = 135;
-        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: true };
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: true };
       }
 
       if (dart.label === 'Bulls Eye') {
-        const ang = slotIndex * 2.1;
+        const ang = -Math.PI / 2 + slotIndex * 2.1;
         const r = slotIndex === 0 ? 0 : 3.2;
-        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: false };
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: false };
       }
 
       if (dart.label === 'Bull') {
         const ang = -Math.PI / 2 + slotIndex * 1.4;
         const r = 11.5;
-        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: false };
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: false };
       }
 
       let sectorNum = 20;
@@ -1288,6 +1306,7 @@
       return {
         x: ((cx + Math.cos(angle) * finalR) / 300) * 100,
         y: ((cy + Math.sin(angle) * finalR) / 300) * 100,
+        angle,
         isMiss: false
       };
     }
@@ -1316,20 +1335,28 @@
       clearDartImpactTimers();
 
       const dartsToShow = expanded.slice(0, 3);
-      const stepDelayMs = 420;
-      const flightDurationMs = 340;
+      const stepDelayMs = 620;
+      const impactOffsetMs = 480;
 
       const arrowsHtml = dartsToShow.map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
         const delayMs = idx * stepDelayMs;
+        const flyDist = 96;
+        const flyX = (Math.cos(pos.angle) * flyDist).toFixed(1);
+        const flyY = (Math.sin(pos.angle) * flyDist).toFixed(1);
+        const individualTilt = (idx - 1) * 9;
+        const rotDeg = ((pos.angle * 180) / Math.PI + 49 + individualTilt).toFixed(1);
+
         dartImpactTimers.push(setTimeout(() => {
           playDartThumpSound();
           if (navigator.vibrate) navigator.vibrate(28);
-        }, delayMs + flightDurationMs));
+        }, delayMs + impactOffsetMs));
 
         return `
-          <div class="dart-arrow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${delayMs}ms;">
-            ${buildDartArrowSvg(pos.isMiss)}
+          <div class="dart-arrow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${delayMs}ms; --fly-x: ${flyX}px; --fly-y: ${flyY}px;">
+            <div class="dart-arrow-rotator" style="--dart-rot: ${rotDeg}deg;">
+              ${buildDartArrowSvg(pos.isMiss)}
+            </div>
           </div>
         `;
       }).join('');
@@ -2163,8 +2190,11 @@
           showToast(`Überworfen! (${player.score} bleibt)`);
         }
         storeCompletedPlayerTurnDarts(player); triggerSoloCursorJump('throw');
+        const boardShowStart = Date.now();
         isSwitchingTurn = true; isAnnouncingNextPlayer = false; renderAll();
-        speakGerman(isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`, () => finishTurnAfterAnnouncement());
+        speakGerman(isSoloGame() ? 'Du hast überworfen' : `${player.name} hat überworfen`, () => {
+          runAfterMinBoardDisplay(boardShowStart, 2400, () => finishTurnAfterAnnouncement());
+        });
         return;
       }
 
@@ -2175,8 +2205,11 @@
 
       if (player.score === 0) {
         storeCompletedPlayerTurnDarts(player); finalizeSoloCompletedRoundIfApplicable(roundNumber, player);
+        const boardShowStart = Date.now();
         isSwitchingTurn = true; isAnnouncingNextPlayer = false; renderAll();
-        speakGerman(isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`, () => handlePlayerZeroScore(player));
+        speakGerman(isSoloGame() ? `Du hast ${points} Punkte` : `${player.name} hat ${points} Punkte`, () => {
+          runAfterMinBoardDisplay(boardShowStart, 2400, () => handlePlayerZeroScore(player));
+        });
         return;
       }
 
@@ -2186,8 +2219,11 @@
       if (totalTurnDartsNow >= 3 || reachedRedemptionCap) {
         storeCompletedPlayerTurnDarts(player);
         const turnPointsTotal = turnDarts.reduce((sum, d) => sum + d.points, 0);
+        const boardShowStart = Date.now();
         isSwitchingTurn = true; isAnnouncingNextPlayer = false; renderAll();
-        speakGerman(isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`, () => finishTurnAfterAnnouncement());
+        speakGerman(isSoloGame() ? `Du hast ${turnPointsTotal} Punkte` : `${player.name} hat ${turnPointsTotal} Punkte`, () => {
+          runAfterMinBoardDisplay(boardShowStart, 2400, () => finishTurnAfterAnnouncement());
+        });
       } else {
         const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
         if (midFinishSentence) speakGerman(midFinishSentence);
