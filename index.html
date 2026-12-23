@@ -282,6 +282,7 @@
     .modal-backdrop.hidden { display: none; }
     .modal-backdrop.closing { opacity: 0; pointer-events: none; }
     .modal-backdrop.winner-clear-backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    #avatarFocusModal { z-index: 120; }
 
     .modal-box { background: rgba(240, 246, 255, 0.34); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 18px; width: 100%; max-width: 410px; padding: 18px; box-shadow: var(--spotlight-strong-shadow); max-height: 90vh; overflow-y: auto; animation: modalSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; color: #0f172a; text-shadow: var(--text-shadow-light); }
 
@@ -449,25 +450,6 @@
     </section>
   </main>
 
-  <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
-    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
-      <h2>Avatar bearbeiten</h2>
-      <div class="avatar-focus-stage" id="avatarFocusStage">
-        <img id="avatarFocusPreviewImg" src="" alt="Fokusvorschau" />
-      </div>
-      <button type="button" class="pick-new-photo-btn" onclick="chooseNewPhotoForCurrentAvatar()">&#128247; Neues Bild auswählen</button>
-      <div class="avatar-focus-sliders">
-        <label><span>Horizontal</span><input type="range" id="focusOffsetX" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
-        <label><span>Vertikal</span><input type="range" id="focusOffsetY" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
-        <label><span>Zoom</span><input type="range" id="focusZoom" min="100" max="260" value="100" oninput="updateFocusPreview()" /></label>
-      </div>
-      <div class="choice-row">
-        <button type="button" class="start-btn" onclick="saveAvatarFocusSelection()">Speichern</button>
-        <button type="button" class="choice-no" onclick="cancelAvatarFocusModal()">Abbrechen</button>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop context-menu-backdrop hidden" id="contextMenuModal" onclick="closeContextMenu(event)">
     <div class="modal-box context-menu-box" id="contextMenuBox" onclick="event.stopPropagation()">
       <div class="context-menu-list">
@@ -500,6 +482,25 @@
         <div class="known-players-chips" id="knownPlayersChips"></div>
       </div>
       <button class="start-btn" onclick="applyPlayersAndRestart()">Übernehmen &amp; starten</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
+    <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
+      <h2>Avatar bearbeiten</h2>
+      <div class="avatar-focus-stage" id="avatarFocusStage">
+        <img id="avatarFocusPreviewImg" src="" alt="Fokusvorschau" />
+      </div>
+      <button type="button" class="pick-new-photo-btn" onclick="chooseNewPhotoForCurrentAvatar()">&#128247; Neues Bild auswählen</button>
+      <div class="avatar-focus-sliders">
+        <label><span>Horizontal</span><input type="range" id="focusOffsetX" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
+        <label><span>Vertikal</span><input type="range" id="focusOffsetY" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
+        <label><span>Zoom</span><input type="range" id="focusZoom" min="100" max="260" value="100" oninput="updateFocusPreview()" /></label>
+      </div>
+      <div class="choice-row">
+        <button type="button" class="start-btn" onclick="saveAvatarFocusSelection()">Speichern</button>
+        <button type="button" class="choice-no" onclick="cancelAvatarFocusModal()">Abbrechen</button>
+      </div>
     </div>
   </div>
 
@@ -553,7 +554,7 @@
     const AVATAR_STAGE_SIZE = 210;
     const AVATAR_EXPORT_SIZE = 144;
 
-    let pendingFocusState = null; // { dataUrl, targetRow, imgObj, natW, natH }
+    let pendingFocusState = null;
     let focusDragStart = null;
     let activeAutocompleteRow = null;
     let draggedWrapperEl = null;
@@ -1566,7 +1567,6 @@
 
     document.addEventListener('click', (e) => { if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) hideAutocompleteForWrapper(activeAutocompleteRow); });
 
-    // Einheitliche Avatar-Bearbeitung (aktuelles Bild skalieren ODER neues Bild laden)
     function computeAvatarCropMetrics(natW, natH, boxSize, ox, oy, zoom) {
       const safeW = Math.max(1, natW || 1);
       const safeH = Math.max(1, natH || 1);
