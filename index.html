@@ -118,8 +118,62 @@
     .status-badge { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(219, 234, 254, 0.36); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32); color: var(--accent-blue-deep); font-size: 0.74rem; text-shadow: var(--text-shadow-light); }
     .status-badge.redemption { background: rgba(245, 158, 11, 0.32); color: #78350f; }
 
-    .board-markers-overlay { position: fixed; top: 50%; left: 50%; transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0); width: 170px; height: 170px; z-index: 7; pointer-events: none; opacity: 0; transition: opacity 0.22s ease; }
+    /* Scharfe, ruhige SVG-Dartscheibe ohne Wackeleffekt */
+    .board-markers-overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      width: var(--classic-square-size);
+      height: var(--classic-square-size);
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+    }
+
     .board-markers-overlay.visible { opacity: 1; }
+
+    .sharp-dartboard-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.62));
+    }
+
+    @keyframes dartFlyIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(44px, -62px, 0) scale(1.45);
+      }
+      75% {
+        opacity: 1;
+        transform: translate3d(-1px, 2px, 0) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .dart-arrow-wrap {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+      animation: dartFlyIn 0.2s cubic-bezier(0.18, 0.9, 0.3, 1) both;
+      animation-delay: var(--dart-delay, 0ms);
+    }
+
+    .dart-arrow-svg {
+      position: absolute;
+      left: -6px;
+      top: -54px;
+      width: 60px;
+      height: 60px;
+      overflow: visible;
+    }
 
     .next-player-spotlight { position: fixed; top: 50%; left: 12px; right: 12px; transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0); z-index: 8; pointer-events: none; opacity: 0; transition: opacity 0.24s ease-out, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 1fr auto 1fr; align-items: center; justify-items: center; text-align: center; padding: 16px; min-height: clamp(234px, 36vh, 300px); border-radius: 18px; background: rgba(240, 246, 255, 0.14); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: var(--spotlight-strong-shadow); }
     .next-player-spotlight.visible { opacity: 1; }
@@ -128,11 +182,6 @@
     .spotlight-name { align-self: end; font-size: clamp(1.85rem, 6.8vw, 2.75rem); color: var(--wallpaper-blue); line-height: 1.05; margin-bottom: 10px; text-shadow: 0 4px 12px rgba(15, 23, 42, 0.42), 0 2px 4px rgba(255, 255, 255, 0.98), 0 0 12px rgba(255, 255, 255, 0.88); word-break: break-word; }
     .spotlight-avatar { align-self: center; width: min(198px, 55vw); height: min(198px, 55vw); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.96); box-shadow: var(--spotlight-strong-shadow); margin: 0 auto; display: block; background: rgba(255, 255, 255, 0.25); }
     .spotlight-sub { align-self: start; margin-top: 10px; font-size: clamp(1.12rem, 4.1vw, 1.6rem); line-height: 1.2; color: #0f172a; text-shadow: 0 4px 10px rgba(15, 23, 42, 0.36), var(--text-shadow-light); }
-
-    .dart-board-pin { position: absolute; transform: translate(-50%, -50%); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.72)); }
-    .dart-board-pin-arrow { font-size: 1.35rem; line-height: 1; }
-    .dart-board-pin-tag { font-size: 0.54rem; line-height: 1; padding: 1px 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.86); color: #0f172a; border: 1px solid rgba(15, 23, 42, 0.25); box-shadow: 0 5px 12px rgba(15, 23, 42, 0.45); margin-top: 1px; white-space: nowrap; }
-    .dart-board-pin.miss-pin .dart-board-pin-tag { background: rgba(254, 226, 226, 0.9); color: #991b1b; }
 
     .keypad-wrapper { position: fixed; top: 50%; left: 50%; transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0) perspective(700px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)); z-index: 6; width: var(--square-size); height: var(--square-size); display: flex; align-items: center; justify-content: center; transition: opacity 0.22s ease, transform 0.14s ease-out, filter 0.25s ease; will-change: transform, opacity; }
     .keypad-wrapper.classic-mode { width: var(--classic-square-size); height: var(--classic-square-size); }
@@ -245,7 +294,7 @@
       main { position: relative; display: block; width: 100%; height: 100%; padding: 10px 10px; }
       .keypad-wrapper, .keypad-wrapper.classic-mode { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0) perspective(700px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)); z-index: 6; }
       .mode-ribbon-strip { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0); }
-      .board-markers-overlay { position: fixed; top: 50%; left: 50%; transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0); }
+      .board-markers-overlay { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(-50%, -50%, 0); }
       .next-player-spotlight { top: 50%; left: 14px; right: 14px; min-height: clamp(228px, 64vh, 294px); transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0); }
       .spotlight-avatar { width: min(210px, 58vh); height: min(210px, 58vh); }
       .left-column { position: fixed; top: 10px; bottom: 10px; left: 10px; right: auto; width: calc(50% - var(--classic-square-size) / 2 - 18px); flex: none; height: auto; justify-content: stretch; z-index: 5; }
@@ -1075,36 +1124,124 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
+    /* ---- Scharfe SVG-Dartscheibe & animierte SVG-Pfeile mit Schatten ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+    let cachedDartboardSvg = null;
+
+    function buildSharpDartboardSvg() {
+      if (cachedDartboardSvg) return cachedDartboardSvg;
+      const cx = 150, cy = 150;
+      const segAngle = (Math.PI * 2) / 20;
+
+      const sectorPath = (rIn, rOut, a0, a1) => {
+        const x1 = cx + Math.cos(a0) * rOut, y1 = cy + Math.sin(a0) * rOut;
+        const x2 = cx + Math.cos(a1) * rOut, y2 = cy + Math.sin(a1) * rOut;
+        const x3 = cx + Math.cos(a1) * rIn,  y3 = cy + Math.sin(a1) * rIn;
+        const x4 = cx + Math.cos(a0) * rIn,  y4 = cy + Math.sin(a0) * rIn;
+        return `M${x1.toFixed(2)},${y1.toFixed(2)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`;
+      };
+
+      let paths = '';
+      let labels = '';
+      DARTBOARD_NUM_ORDER.forEach((num, i) => {
+        const mid = -Math.PI / 2 + i * segAngle;
+        const a0 = mid - segAngle / 2;
+        const a1 = mid + segAngle / 2;
+        const isEven = i % 2 === 0;
+        const singleColor = isEven ? '#111827' : '#f3ead8';
+        const ringColor = isEven ? '#dc2626' : '#15803d';
+
+        paths += `<path d="${sectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
+        paths += `<path d="${sectorPath(58, 68, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
+        paths += `<path d="${sectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
+        paths += `<path d="${sectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
+
+        const lx = cx + Math.cos(mid) * 128;
+        const ly = cy + Math.sin(mid) * 128;
+        labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#f8fafc" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, sans-serif">${num}</text>`;
+      });
+
+      cachedDartboardSvg = `
+        <svg class="sharp-dartboard-svg" viewBox="0 0 300 300" aria-hidden="true">
+          <circle cx="150" cy="150" r="146" fill="#0f172a" stroke="#475569" stroke-width="3" />
+          <circle cx="150" cy="150" r="113" fill="none" stroke="#94a3b8" stroke-width="1.2" />
+          ${paths}
+          <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#cbd5e1" stroke-width="0.9" />
+          <circle cx="150" cy="150" r="7" fill="#dc2626" stroke="#cbd5e1" stroke-width="0.9" />
+          ${labels}
+        </svg>
+      `;
+      return cachedDartboardSvg;
+    }
+
+    function buildDartArrowSvg(isMiss) {
+      const flightMain = isMiss ? '#ef4444' : '#3b82f6';
+      const flightDark = isMiss ? '#991b1b' : '#1d4ed8';
+      return `
+        <svg class="dart-arrow-svg" viewBox="0 0 60 60" aria-hidden="true">
+          <g opacity="0.42">
+            <line x1="6" y1="54" x2="36" y2="57" stroke="#020617" stroke-width="3.2" stroke-linecap="round" />
+            <polygon points="32,57 46,51 50,58 38,60" fill="#020617" />
+          </g>
+          <line x1="6" y1="54" x2="17" y2="41" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" />
+          <line x1="17" y1="41" x2="29" y2="27" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="20" y1="37" x2="26" y2="30" stroke="#334155" stroke-width="4.2" stroke-dasharray="1.8 1.8" />
+          <line x1="29" y1="27" x2="40" y2="14" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+          <polygon points="36,19 46,4 54,10 42,22" fill="${flightMain}" stroke="#ffffff" stroke-width="0.7" />
+          <polygon points="36,19 42,22 50,20 41,14" fill="${flightDark}" stroke="#ffffff" stroke-width="0.5" />
+          <circle cx="6" cy="54" r="1.8" fill="#0f172a" />
+        </svg>
+      `;
+    }
 
     function getDartboardMarkerPosition(dart, slotIndex) {
-      const spreadAngle = (slotIndex - 1) * 0.36;
-      const spreadRadius = (slotIndex - 1) * 4;
+      const cx = 150, cy = 150;
+      const offsetAngles = [-0.05, 0, 0.05];
+      const offsetRadii = [-2.5, 0, 2.5];
+      const dAng = offsetAngles[slotIndex % 3];
+      const dRad = offsetRadii[slotIndex % 3];
+
       if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') {
-        const missAngles = [2.4, 2.8, 3.1];
+        const missAngles = [2.35, 2.75, 3.15];
         const ang = missAngles[slotIndex % missAngles.length];
-        return { x: 50 + Math.cos(ang) * 54, y: 50 + Math.sin(ang) * 54, label: '0', isMiss: true };
+        const r = 135;
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: true };
       }
-      if (dart.label === 'Bulls Eye') return { x: 50 + Math.cos(spreadAngle) * (2 + spreadRadius * 0.3), y: 50 + Math.sin(spreadAngle) * (2 + spreadRadius * 0.3), label: 'BE', isMiss: false };
-      if (dart.label === 'Bull') return { x: 50 + Math.cos(spreadAngle) * (10 + spreadRadius * 0.5), y: 50 + Math.sin(spreadAngle) * (10 + spreadRadius * 0.5), label: 'Bull', isMiss: false };
+
+      if (dart.label === 'Bulls Eye') {
+        const ang = slotIndex * 2.1;
+        const r = slotIndex === 0 ? 0 : 3.2;
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: false };
+      }
+
+      if (dart.label === 'Bull') {
+        const ang = -Math.PI / 2 + slotIndex * 1.4;
+        const r = 11.5;
+        return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, isMiss: false };
+      }
 
       let sectorNum = 20;
-      let ringFactor = 0.56;
+      let r = 85;
       const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
       const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
       const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
       const plainNum = Number(dart.label);
 
-      if (tMatch) { sectorNum = Number(tMatch[1]); ringFactor = 0.44; }
-      else if (dMatch) { sectorNum = Number(dMatch[1]); ringFactor = 0.80; }
-      else if (sMatch) { sectorNum = Number(sMatch[1]); ringFactor = 0.62; }
-      else if (plainNum >= 1 && plainNum <= 20) { sectorNum = plainNum; ringFactor = 0.62; }
+      if (tMatch) { sectorNum = Number(tMatch[1]); r = 63; }
+      else if (dMatch) { sectorNum = Number(dMatch[1]); r = 107; }
+      else if (sMatch) { sectorNum = Number(sMatch[1]); r = 85; }
+      else if (plainNum >= 1 && plainNum <= 20) { sectorNum = plainNum; r = 85; }
 
       const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
       const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
-      const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + spreadAngle * 0.25;
-      const radiusPercent = ringFactor * 42 + spreadRadius * 0.4;
-      return { x: 50 + Math.cos(angle) * radiusPercent, y: 50 + Math.sin(angle) * radiusPercent, label: dart.label, isMiss: false };
+      const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + dAng;
+      const finalR = r + dRad;
+
+      return {
+        x: ((cx + Math.cos(angle) * finalR) / 300) * 100,
+        y: ((cy + Math.sin(angle) * finalR) / 300) * 100,
+        isMiss: false
+      };
     }
 
     function renderBoardMarkers(overlayEl) {
@@ -1113,10 +1250,17 @@
       const showMarkers = isSwitchingTurn && !isAnnouncingNextPlayer && expanded.length > 0;
       overlayEl.classList.toggle('visible', showMarkers);
       if (!showMarkers) { overlayEl.innerHTML = ''; return; }
-      overlayEl.innerHTML = expanded.slice(0, 3).map((d, idx) => {
+
+      const arrowsHtml = expanded.slice(0, 3).map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
-        return `<div class="dart-board-pin ${pos.isMiss ? 'miss-pin' : ''}" style="left: ${pos.x.toFixed(1)}%; top: ${pos.y.toFixed(1)}%;"><span class="dart-board-pin-arrow">&#127919;</span><span class="dart-board-pin-tag">${escapeHtml(pos.label)}</span></div>`;
+        return `
+          <div class="dart-arrow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${idx * 150}ms;">
+            ${buildDartArrowSvg(pos.isMiss)}
+          </div>
+        `;
       }).join('');
+
+      overlayEl.innerHTML = buildSharpDartboardSvg() + arrowsHtml;
     }
 
     function renderNextPlayerSpotlight(player, isRedemption) {
