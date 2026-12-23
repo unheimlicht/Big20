@@ -42,6 +42,7 @@
       --accent-red: #c92a2a;
       --square-size: min(258px, 72vw);
       --classic-square-size: min(258px, 72vw);
+      --dartboard-overlay-size: min(194px, 53vw);
       --parallax-x: 0px;
       --parallax-y: 0px;
       --tilt-rx: 0deg;
@@ -61,6 +62,7 @@
     body { position: relative; display: flex; flex-direction: column; }
 
     .parallax-bg { position: fixed; inset: -52px; z-index: 0; background-image: var(--bg-image); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.18); transition: transform 0.14s ease-out; pointer-events: none; will-change: transform; }
+    .parallax-bg.freeze-parallax { transform: translate3d(0, 0, 0) scale(1.18) !important; transition: transform 0.18s ease-out; }
     button, input { font-family: inherit; font-weight: 800; touch-action: manipulation; }
 
     .top-spacer-header { position: relative; z-index: 10; background: transparent; border: none; flex: 0 0 2px; height: 2px; min-height: 2px; width: 100%; pointer-events: none; }
@@ -118,14 +120,14 @@
     .status-badge { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(219, 234, 254, 0.36); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32); color: var(--accent-blue-deep); font-size: 0.74rem; text-shadow: var(--text-shadow-light); }
     .status-badge.redemption { background: rgba(245, 158, 11, 0.32); color: #78350f; }
 
-    /* Scharfe, ruhige SVG-Dartscheibe ohne Wackeleffekt */
+    /* Scharfe, ruhige SVG-Dartscheibe in Hintergrund-Scheibengroesse */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate3d(-50%, -50%, 0);
-      width: var(--classic-square-size);
-      height: var(--classic-square-size);
+      width: var(--dartboard-overlay-size);
+      height: var(--dartboard-overlay-size);
       z-index: 7;
       pointer-events: none;
       opacity: 0;
@@ -138,15 +140,15 @@
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.62));
+      filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.45));
     }
 
     @keyframes dartFlyIn {
       0% {
         opacity: 0;
-        transform: translate3d(44px, -62px, 0) scale(1.45);
+        transform: translate3d(52px, -74px, 0) scale(1.55);
       }
-      75% {
+      78% {
         opacity: 1;
         transform: translate3d(-1px, 2px, 0) scale(0.98);
       }
@@ -156,13 +158,24 @@
       }
     }
 
+    @keyframes dartShadowLand {
+      0%, 60% { opacity: 0; transform: translate3d(10px, -6px, 0) scale(0.8); }
+      100% { opacity: 0.48; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
     .dart-arrow-wrap {
       position: absolute;
       width: 0;
       height: 0;
       overflow: visible;
       pointer-events: none;
-      animation: dartFlyIn 0.2s cubic-bezier(0.18, 0.9, 0.3, 1) both;
+      animation: dartFlyIn 0.38s cubic-bezier(0.18, 0.88, 0.32, 1) both;
+      animation-delay: var(--dart-delay, 0ms);
+    }
+
+    .dart-shadow-group {
+      transform-origin: 6px 54px;
+      animation: dartShadowLand 0.38s ease-out both;
       animation-delay: var(--dart-delay, 0ms);
     }
 
@@ -170,8 +183,8 @@
       position: absolute;
       left: -6px;
       top: -54px;
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       overflow: visible;
     }
 
@@ -287,14 +300,18 @@
     .player-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     @media (orientation: landscape) {
-      :root { --square-size: min(278px, 74vh); --classic-square-size: min(292px, 78vh); }
+      :root {
+        --square-size: min(278px, 74vh);
+        --classic-square-size: min(292px, 78vh);
+        --dartboard-overlay-size: min(210px, 56vh);
+      }
       html, body { width: 100vw; height: 100vh; background-color: #c8d4df; }
       .parallax-bg { inset: -52px; background-image: var(--landscape-bg-image); background-size: cover; background-position: 50% 50%; transform: translate3d(var(--parallax-x), var(--parallax-y), 0) scale(1.18); }
       .portrait-top-hs-bar, .top-spacer-header, .swipe-zone-left, .swipe-zone-right { display: none; }
       main { position: relative; display: block; width: 100%; height: 100%; padding: 10px 10px; }
       .keypad-wrapper, .keypad-wrapper.classic-mode { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0) perspective(700px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)); z-index: 6; }
       .mode-ribbon-strip { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0); }
-      .board-markers-overlay { position: fixed; top: 50%; left: 50%; width: var(--classic-square-size); height: var(--classic-square-size); transform: translate3d(-50%, -50%, 0); }
+      .board-markers-overlay { position: fixed; top: 50%; left: 50%; width: var(--dartboard-overlay-size); height: var(--dartboard-overlay-size); transform: translate3d(-50%, -50%, 0); }
       .next-player-spotlight { top: 50%; left: 14px; right: 14px; min-height: clamp(228px, 64vh, 294px); transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-50% - var(--parallax-y) * 0.35), 0); }
       .spotlight-avatar { width: min(210px, 58vh); height: min(210px, 58vh); }
       .left-column { position: fixed; top: 10px; bottom: 10px; left: 10px; right: auto; width: calc(50% - var(--classic-square-size) / 2 - 18px); flex: none; height: auto; justify-content: stretch; z-index: 5; }
@@ -753,6 +770,36 @@
     let swipeCurrentDx = 0;
     let isDraggingVariantRibbon = false;
 
+    let dartImpactTimers = [];
+    let lastRenderedBoardKey = null;
+
+    function clearDartImpactTimers() {
+      dartImpactTimers.forEach((t) => clearTimeout(t));
+      dartImpactTimers = [];
+    }
+
+    function playDartThumpSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.085);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
     function triggerFlipClockCascade() {
       flipClockActive = true;
       if (flipClockTimer) clearTimeout(flipClockTimer);
@@ -1124,7 +1171,7 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Scharfe SVG-Dartscheibe & animierte SVG-Pfeile mit Schatten ---- */
+    /* ---- Helle, scharfe SVG-Dartscheibe & animierte SVG-Pfeile mit Schatten ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
     let cachedDartboardSvg = null;
 
@@ -1148,26 +1195,26 @@
         const a0 = mid - segAngle / 2;
         const a1 = mid + segAngle / 2;
         const isEven = i % 2 === 0;
-        const singleColor = isEven ? '#111827' : '#f3ead8';
+        const singleColor = isEven ? '#e2e8f0' : '#ffffff';
         const ringColor = isEven ? '#dc2626' : '#15803d';
 
-        paths += `<path d="${sectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
-        paths += `<path d="${sectorPath(58, 68, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
-        paths += `<path d="${sectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
-        paths += `<path d="${sectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.7" />`;
+        paths += `<path d="${sectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#94a3b8" stroke-width="0.75" />`;
+        paths += `<path d="${sectorPath(58, 68, a0, a1)}" fill="${ringColor}" stroke="#94a3b8" stroke-width="0.75" />`;
+        paths += `<path d="${sectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#94a3b8" stroke-width="0.75" />`;
+        paths += `<path d="${sectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#94a3b8" stroke-width="0.75" />`;
 
-        const lx = cx + Math.cos(mid) * 128;
-        const ly = cy + Math.sin(mid) * 128;
-        labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#f8fafc" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, sans-serif">${num}</text>`;
+        const lx = cx + Math.cos(mid) * 129;
+        const ly = cy + Math.sin(mid) * 129;
+        labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#0f172a" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, sans-serif">${num}</text>`;
       });
 
       cachedDartboardSvg = `
         <svg class="sharp-dartboard-svg" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="146" fill="#0f172a" stroke="#475569" stroke-width="3" />
-          <circle cx="150" cy="150" r="113" fill="none" stroke="#94a3b8" stroke-width="1.2" />
+          <circle cx="150" cy="150" r="146" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3" />
+          <circle cx="150" cy="150" r="113" fill="none" stroke="#64748b" stroke-width="1.2" />
           ${paths}
-          <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#cbd5e1" stroke-width="0.9" />
-          <circle cx="150" cy="150" r="7" fill="#dc2626" stroke="#cbd5e1" stroke-width="0.9" />
+          <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#94a3b8" stroke-width="0.9" />
+          <circle cx="150" cy="150" r="7" fill="#dc2626" stroke="#94a3b8" stroke-width="0.9" />
           ${labels}
         </svg>
       `;
@@ -1175,18 +1222,19 @@
     }
 
     function buildDartArrowSvg(isMiss) {
-      const flightMain = isMiss ? '#ef4444' : '#3b82f6';
-      const flightDark = isMiss ? '#991b1b' : '#1d4ed8';
+      const flightMain = isMiss ? '#ef4444' : '#2563eb';
+      const flightDark = isMiss ? '#991b1b' : '#1e40af';
       return `
         <svg class="dart-arrow-svg" viewBox="0 0 60 60" aria-hidden="true">
-          <g opacity="0.42">
-            <line x1="6" y1="54" x2="36" y2="57" stroke="#020617" stroke-width="3.2" stroke-linecap="round" />
-            <polygon points="32,57 46,51 50,58 38,60" fill="#020617" />
+          <g class="dart-shadow-group" style="filter: blur(1.3px);">
+            <ellipse cx="6" cy="54" rx="2.6" ry="1.6" fill="#0f172a" />
+            <line x1="6" y1="54" x2="36" y2="57" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round" />
+            <polygon points="32,57 47,50 51,58 38,60" fill="#0f172a" />
           </g>
-          <line x1="6" y1="54" x2="17" y2="41" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" />
-          <line x1="17" y1="41" x2="29" y2="27" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" />
-          <line x1="20" y1="37" x2="26" y2="30" stroke="#334155" stroke-width="4.2" stroke-dasharray="1.8 1.8" />
-          <line x1="29" y1="27" x2="40" y2="14" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="6" y1="54" x2="17" y2="41" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <line x1="17" y1="41" x2="29" y2="27" stroke="#64748b" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="20" y1="37" x2="26" y2="30" stroke="#1e293b" stroke-width="4.2" stroke-dasharray="1.8 1.8" />
+          <line x1="29" y1="27" x2="40" y2="14" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" />
           <polygon points="36,19 46,4 54,10 42,22" fill="${flightMain}" stroke="#ffffff" stroke-width="0.7" />
           <polygon points="36,19 42,22 50,20 41,14" fill="${flightDark}" stroke="#ffffff" stroke-width="0.5" />
           <circle cx="6" cy="54" r="1.8" fill="#0f172a" />
@@ -1249,12 +1297,38 @@
       turnDarts.forEach((d) => { for (let i = 0; i < d.dartsUsed; i++) expanded.push(d); });
       const showMarkers = isSwitchingTurn && !isAnnouncingNextPlayer && expanded.length > 0;
       overlayEl.classList.toggle('visible', showMarkers);
-      if (!showMarkers) { overlayEl.innerHTML = ''; return; }
 
-      const arrowsHtml = expanded.slice(0, 3).map((d, idx) => {
+      const parallaxBgEl = document.getElementById('parallaxBg');
+      if (parallaxBgEl) parallaxBgEl.classList.toggle('freeze-parallax', showMarkers);
+
+      if (!showMarkers) {
+        if (lastRenderedBoardKey !== null) {
+          lastRenderedBoardKey = null;
+          clearDartImpactTimers();
+          overlayEl.innerHTML = '';
+        }
+        return;
+      }
+
+      const key = `${roundNumber}-${currentPlayerIndex}-${expanded.map((d) => d.label).join(',')}`;
+      if (key === lastRenderedBoardKey) return;
+      lastRenderedBoardKey = key;
+      clearDartImpactTimers();
+
+      const dartsToShow = expanded.slice(0, 3);
+      const stepDelayMs = 420;
+      const flightDurationMs = 340;
+
+      const arrowsHtml = dartsToShow.map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
+        const delayMs = idx * stepDelayMs;
+        dartImpactTimers.push(setTimeout(() => {
+          playDartThumpSound();
+          if (navigator.vibrate) navigator.vibrate(28);
+        }, delayMs + flightDurationMs));
+
         return `
-          <div class="dart-arrow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${idx * 150}ms;">
+          <div class="dart-arrow-wrap" style="left: ${pos.x.toFixed(2)}%; top: ${pos.y.toFixed(2)}%; --dart-delay: ${delayMs}ms;">
             ${buildDartArrowSvg(pos.isMiss)}
           </div>
         `;
@@ -1945,6 +2019,8 @@
       savePlayerProfilesToStorage(profiles);
       if (cursorJumpTimer) { clearTimeout(cursorJumpTimer); cursorJumpTimer = null; }
       if (flipClockTimer) { clearTimeout(flipClockTimer); flipClockTimer = null; }
+      clearDartImpactTimers();
+      lastRenderedBoardKey = null;
       resetUndoChainState(); flipClockActive = false; spotlightTransitionLock = false; cursorJumpTarget = 'end';
       clearSpotlightTimers(); cancelSpeechQueue(); initParallaxSensors();
       if (playSound) feedbackForThrow('triple20', { isGameStart: true });
