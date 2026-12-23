@@ -16,7 +16,6 @@
     :root {
       --bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/refs/heads/main/20251118_125553-COLLAGE%7E4.jpg');
       --landscape-bg-image: url('https://raw.githubusercontent.com/unheimlicht/Big20/a5999a1676a5da32fd283d728eb207efd09757bb/Screenshot_20261211-062829.png');
-      --default-avatar: url('https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg');
       --font-display: 'Chakra Petch', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
       --glass-card: rgba(240, 246, 255, 0.16);
@@ -81,9 +80,7 @@
 
     .left-column { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; gap: 6px; width: 100%; }
     .score-card { position: relative; z-index: 5; background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 12px 15px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: var(--container-drop-shadow); flex-shrink: 0; overflow: hidden; }
-    .score-card-inner { display: flex; flex-direction: column; justify-content: center; transform: translateY(0); opacity: 1; transition: transform 0.36s ease-out; will-change: transform; }
-    .score-card-inner.shutter-out-up { transform: translateY(-4px); }
-    .score-card-inner.shutter-enter-from-bottom { transition: none !important; transform: translateY(4px); }
+    .score-card-inner { display: flex; flex-direction: column; justify-content: center; }
 
     .dart-dots-top-row { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 2px; min-height: 20px; }
     .card-meta-subrow, .card-hs-detail-line { display: none; }
@@ -235,26 +232,7 @@
     .players-panel.very-few-players .player-row-avatar { width: 24px; height: 24px; }
     .player-row.next-up-row { background: rgba(255, 255, 255, 0.26); border-left: 3px solid rgba(77, 107, 138, 0.65); }
     .player-row.finished-row { opacity: 0.72; background: rgba(255, 255, 255, 0.10); }
-
-    .passive-throws-col {
-      text-align: center;
-      font-size: 0.88em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-passive-dark-gray);
-      white-space: nowrap;
-      overflow: visible;
-    }
-
-    .passive-throws-col .undo-throw-circle {
-      position: relative;
-      z-index: 2;
-      padding: 1px 6px;
-      border-radius: 999px;
-      border: 2px solid #dc2626;
-      color: #b91c1c !important;
-      animation: undoCircleBlink 0.65s ease-in-out infinite;
-    }
-
+    .passive-throws-col { text-align: center; font-size: 0.88em; font-variant-numeric: tabular-nums; color: var(--text-passive-dark-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-row span:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-passive-dark-gray); }
     .player-name-cell { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding-right: 4px; }
     .player-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -359,11 +337,13 @@
     .add-player-btn { width: 100%; padding: 8px; background: rgba(255, 255, 255, 0.28); border: 1px dashed rgba(15, 23, 42, 0.35); border-radius: 8px; font-size: 0.86rem; color: #0f172a; cursor: pointer; margin-bottom: 10px; }
     .start-btn { width: 100%; padding: 11px; background: rgba(54, 79, 107, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 10px; font-size: 0.98rem; cursor: pointer; text-shadow: none; }
     .start-btn:active { background: var(--accent-blue-deep); }
+
     .avatar-focus-stage { position: relative; width: 210px; height: 210px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.9); box-shadow: var(--container-drop-shadow); background: rgba(15, 23, 42, 0.14); touch-action: none; cursor: grab; }
-    .avatar-focus-stage img { position: absolute; top: 50%; left: 50%; max-width: none; transform: translate(-50%, -50%); pointer-events: none; }
+    .avatar-focus-stage img { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; display: block; }
     .avatar-focus-sliders { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; font-size: 0.8rem; }
     .avatar-focus-sliders label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .avatar-focus-sliders input[type="range"] { flex: 1; }
+
     .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .choice-yes { padding: 10px; background: rgba(54, 79, 107, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 9px; font-size: 0.94rem; cursor: pointer; text-shadow: none; }
     .choice-no { padding: 10px; background: rgba(255, 255, 255, 0.38); color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 9px; font-size: 0.94rem; cursor: pointer; }
@@ -403,7 +383,6 @@
           </div>
           <div class="card-meta-subrow">
             <span class="card-variant-label" id="cardVariantLabel">Dart &bull; Highscore</span>
-            <span class="card-meta-pill" id="cardMetaPill"></span>
           </div>
           <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
           <div class="active-player-banner">
@@ -471,14 +450,14 @@
 
   <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
     <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
-      <h2>Bildfokus festlegen</h2>
+      <h2>Bildfokus &amp; Zoom</h2>
       <div class="avatar-focus-stage" id="avatarFocusStage">
         <img id="avatarFocusPreviewImg" src="" alt="Fokusvorschau" />
       </div>
       <div class="avatar-focus-sliders">
         <label><span>Horizontal</span><input type="range" id="focusOffsetX" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
         <label><span>Vertikal</span><input type="range" id="focusOffsetY" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
-        <label><span>Zoom</span><input type="range" id="focusZoom" min="100" max="220" value="100" oninput="updateFocusPreview()" /></label>
+        <label><span>Zoom</span><input type="range" id="focusZoom" min="100" max="260" value="100" oninput="updateFocusPreview()" /></label>
       </div>
       <div class="choice-row">
         <button type="button" class="start-btn" onclick="saveAvatarFocusSelection()">Speichern</button>
@@ -569,9 +548,11 @@
   <script>
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     const TOP10_LIMIT = 10;
-    const MAX_PASSIVE_UNDO_STEPS = 6;
+    const AVATAR_STAGE_SIZE = 210;
+    const AVATAR_EXPORT_SIZE = 200;
+
     let pendingAvatarRow = null;
-    let pendingFocusImage = null;
+    let pendingFocusState = null; // { dataUrl, targetRow, imgEl, natW, natH }
     let focusDragStart = null;
     let activeAutocompleteRow = null;
     let draggedWrapperEl = null;
@@ -589,7 +570,6 @@
       return str.padStart(2, '0');
     }
 
-    function tryLockPortrait() {}
     function isLandscapeNow() { return window.matchMedia && window.matchMedia('(orientation: landscape)').matches; }
 
     let pendingLandscapeFullscreen = false;
@@ -683,18 +663,15 @@
     let activeMultiplier = null;
     let players = [];
     let soloCompletedRoundLogs = [];
-    let latestLoggedRoundNumber = null;
     let cursorJumpTarget = 'end';
     let cursorJumpTimer = null;
     let flipClockActive = false;
     let flipClockTimer = null;
 
+    // Ebene 1 (aktiver Spieler)
     let undoChainActive = false;
     let undoMarkedSlotIndex = -1;
     let undoMarkedPlayerId = null;
-
-    let passiveUndoQueue = [];
-    let passiveUndoCursor = -1;
 
     let spotlightTransitionLock = false;
     let activePoolIndices = [];
@@ -712,7 +689,6 @@
     let revealAvatarDuringExit = false;
     let spotlightExitTimer = null;
     let avatarRevealTimer = null;
-    let isShutterTransitioning = false;
     let shutterTimer = null;
     let isClosingContextMenu = false;
     let contextMenuCloseTimer = null;
@@ -737,61 +713,20 @@
       undoChainActive = false;
       undoMarkedSlotIndex = -1;
       undoMarkedPlayerId = null;
-      passiveUndoQueue = [];
-      passiveUndoCursor = -1;
     }
 
-    function buildPassiveUndoQueue() {
-      const queue = [];
-      if (players.length <= 1) return queue;
-
-      const pool = activePoolIndices.length > 0 ? activePoolIndices : players.map((_, idx) => idx);
-      const curPos = pool.indexOf(currentPlayerIndex);
-      const orderedPrev = [];
-      if (curPos >= 0) {
-        for (let step = 1; step < pool.length; step++) {
-          orderedPrev.push(pool[(curPos - step + pool.length) % pool.length]);
-        }
-      } else {
-        for (let step = 1; step < players.length; step++) {
-          orderedPrev.push((currentPlayerIndex - step + players.length) % players.length);
-        }
-      }
-
-      for (const pIdx of orderedPrev) {
-        const p = players[pIdx];
-        if (!p || !Array.isArray(p.lastTurnDarts) || p.lastTurnDarts.length === 0) continue;
-        for (let tIdx = p.lastTurnDarts.length - 1; tIdx >= 0; tIdx--) {
-          queue.push({ playerId: p.id, playerIndex: pIdx, throwIndex: tIdx });
-          if (queue.length >= MAX_PASSIVE_UNDO_STEPS) return queue;
-        }
-      }
-      return queue;
-    }
-
-    function formatDartsListSummaryHtml(player) {
-      const dartsList = player ? player.lastTurnDarts : [];
+    function formatDartsListSummary(dartsList) {
       if (!Array.isArray(dartsList) || dartsList.length === 0) return '–';
-
-      const activePassiveMark = (passiveUndoCursor >= 0 && passiveUndoCursor < passiveUndoQueue.length)
-        ? passiveUndoQueue[passiveUndoCursor]
-        : null;
-
       const parts = [];
-      dartsList.forEach((d, tIdx) => {
+      dartsList.forEach((d) => {
         const used = Math.max(1, Number(d.dartsUsed) || 1);
         const pts = Number(d.points) || 0;
-        const isMarked = !!(activePassiveMark && activePassiveMark.playerId === player.id && activePassiveMark.throwIndex === tIdx);
-        let token = '00';
-        if (d.label === 'Bust') token = 'Bust';
-        else if (d.label !== 'Bust' && !!d.isHit && pts > 0) token = pad2(Math.round(pts / used));
-
-        for (let i = 0; i < used; i++) {
-          const isLastDartOfEntry = i === used - 1;
-          const htmlToken = (isMarked && isLastDartOfEntry)
-            ? `<span class="undo-throw-circle">${escapeHtml(token)}</span>`
-            : escapeHtml(token);
-          parts.push(htmlToken);
+        if (d.label === 'Bust') parts.push('Bust');
+        else if (d.label !== 'Bust' && !!d.isHit && pts > 0) {
+          const perDart = Math.round(pts / used);
+          for (let i = 0; i < used; i++) parts.push(pad2(perDart));
+        } else {
+          for (let i = 0; i < used; i++) parts.push('00');
         }
       });
       return parts.join(' | ');
@@ -853,8 +788,7 @@
 
     function syncActionButtonsState() {
       const lockAll = isSwitchingTurn;
-      const hasPassive = buildPassiveUndoQueue().length > 0;
-      document.getElementById('undoBtn').disabled = (historyStack.length === 0 && !hasPassive) || lockAll;
+      document.getElementById('undoBtn').disabled = (historyStack.length === 0 && !undoChainActive) || lockAll;
       document.getElementById('fullscreenBtn').disabled = lockAll;
       document.getElementById('plusMenuBtn').disabled = lockAll;
     }
@@ -1038,7 +972,6 @@
       if (!isSoloGame() || turnDarts.length === 0) return;
       if (soloCompletedRoundLogs.some((item) => item.round === completedRoundNum)) return;
       soloCompletedRoundLogs.push(buildSoloCompletedRoundEntry(completedRoundNum, player));
-      latestLoggedRoundNumber = completedRoundNum;
     }
 
     function buildSoloLiveDraftHtml(currentRoundNum, player) {
@@ -1087,10 +1020,8 @@
 
     function animateTurnShutter(mutatorFn, afterRenderFn) {
       if (shutterTimer) { clearTimeout(shutterTimer); shutterTimer = null; }
-      isShutterTransitioning = true;
       mutatorFn();
       triggerFlipClockCascade();
-      isShutterTransitioning = false;
       renderAll();
       shutterTimer = setTimeout(() => { shutterTimer = null; if (afterRenderFn) afterRenderFn(); }, 340);
     }
@@ -1211,15 +1142,15 @@
       revealAvatarDuringExit = false;
       isAnnouncingNextPlayer = true;
       if (spotlightEl) { spotlightEl.classList.remove('slide-out-up'); spotlightEl.classList.add('slide-in-ready'); }
-      renderAll({ skipShutterReset: true });
+      renderAll();
       requestAnimationFrame(() => {
         if (spotlightEl) { void spotlightEl.offsetHeight; spotlightEl.classList.remove('slide-in-ready'); spotlightEl.classList.add('visible'); }
       });
       const fullText = prefixText ? `${prefixText} ${formatTurnAnnouncement(player, isRedemption)}` : formatTurnAnnouncement(player, isRedemption);
       speakGerman(fullText, () => {
         isSlidingSpotlightOut = true;
-        renderAll({ skipShutterReset: true });
-        avatarRevealTimer = setTimeout(() => { avatarRevealTimer = null; revealAvatarDuringExit = true; renderAll({ skipShutterReset: true }); }, 120);
+        renderAll();
+        avatarRevealTimer = setTimeout(() => { avatarRevealTimer = null; revealAvatarDuringExit = true; renderAll(); }, 120);
         spotlightExitTimer = setTimeout(() => {
           spotlightExitTimer = null;
           isSlidingSpotlightOut = false;
@@ -1505,8 +1436,6 @@
       return `${top1.name} • Würfe: ${pad2(top1.darts)} • Quote: ${pad3(top1.quality)}%`;
     }
 
-    function getHighscoreDetailLine(variant = selectedVariant) { return getTop1HeaderSummary(variant); }
-
     function recordHighscore(player, rank) {
       const quality = getPlayerQualityPercent(player) ?? 0;
       const candidate = { name: player.name.trim(), quality, darts: player.totalDarts, hits: player.totalHits, mode: selectedMode, variant: selectedVariant, rank, date: new Date().toLocaleDateString('de-DE') };
@@ -1563,8 +1492,7 @@
         const cleanName = (prof.name || '').trim();
         if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
         const key = cleanName.toLowerCase();
-        const prev = mapByKey.get(key);
-        const chosenAvatar = (prof.avatar && prof.avatar !== DEFAULT_AVATAR_URL) ? prof.avatar : (prev ? prev.avatar : DEFAULT_AVATAR_URL);
+        const chosenAvatar = prof.avatar || DEFAULT_AVATAR_URL;
         mapByKey.set(key, { name: cleanName, avatar: chosenAvatar });
       });
       try { localStorage.setItem('big20_known_players', JSON.stringify(Array.from(mapByKey.values()))); } catch (e) {}
@@ -1635,61 +1563,85 @@
 
     document.addEventListener('click', (e) => { if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) hideAutocompleteForWrapper(activeAutocompleteRow); });
 
+    // Einheitliche Berechnung für Vorschau & Canvas-Export
+    function computeAvatarCropMetrics(natW, natH, boxSize, ox, oy, zoom) {
+      const safeW = Math.max(1, natW || 1);
+      const safeH = Math.max(1, natH || 1);
+      const baseScale = Math.max(boxSize / safeW, boxSize / safeH) * zoom;
+      const drawW = safeW * baseScale;
+      const drawH = safeH * baseScale;
+      const maxShiftX = Math.max(0, (drawW - boxSize) / 2);
+      const maxShiftY = Math.max(0, (drawH - boxSize) / 2);
+      const dx = (boxSize - drawW) / 2 + (ox / 100) * maxShiftX;
+      const dy = (boxSize - drawH) / 2 + (oy / 100) * maxShiftY;
+      return { drawW, drawH, dx, dy };
+    }
+
     function openAvatarFocusModal(dataUrl, targetRow) {
-      pendingFocusImage = { dataUrl, targetRow };
+      const imgEl = document.getElementById('avatarFocusPreviewImg');
       document.getElementById('focusOffsetX').value = 0;
       document.getElementById('focusOffsetY').value = 0;
       document.getElementById('focusZoom').value = 100;
-      document.getElementById('avatarFocusPreviewImg').src = dataUrl;
-      updateFocusPreview();
-      document.getElementById('avatarFocusModal').classList.remove('hidden');
+
+      const loader = new Image();
+      loader.onload = () => {
+        pendingFocusState = {
+          dataUrl,
+          targetRow,
+          imgObj: loader,
+          natW: loader.naturalWidth || loader.width,
+          natH: loader.naturalHeight || loader.height
+        };
+        imgEl.src = dataUrl;
+        updateFocusPreview();
+        document.getElementById('avatarFocusModal').classList.remove('hidden');
+      };
+      loader.src = dataUrl;
     }
 
     function updateFocusPreview() {
+      if (!pendingFocusState) return;
       const imgEl = document.getElementById('avatarFocusPreviewImg');
       const ox = Number(document.getElementById('focusOffsetX').value) || 0;
       const oy = Number(document.getElementById('focusOffsetY').value) || 0;
-      const z = (Number(document.getElementById('focusZoom').value) || 100) / 100;
-      imgEl.style.width = `${(210 * z).toFixed(1)}px`;
-      imgEl.style.height = `${(210 * z).toFixed(1)}px`;
-      imgEl.style.objectFit = 'cover';
-      imgEl.style.transform = `translate(${(-50 + ox * 0.35).toFixed(2)}%, ${(-50 + oy * 0.35).toFixed(2)}%)`;
+      const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
+      const m = computeAvatarCropMetrics(pendingFocusState.natW, pendingFocusState.natH, AVATAR_STAGE_SIZE, ox, oy, zoom);
+      imgEl.style.width = `${m.drawW.toFixed(1)}px`;
+      imgEl.style.height = `${m.drawH.toFixed(1)}px`;
+      imgEl.style.left = `${m.dx.toFixed(1)}px`;
+      imgEl.style.top = `${m.dy.toFixed(1)}px`;
     }
 
     function cancelAvatarFocusModal(event) {
       if (event && event.target && event.target.id !== 'avatarFocusModal') return;
-      pendingFocusImage = null;
+      pendingFocusState = null;
       document.getElementById('avatarFocusModal').classList.add('hidden');
     }
 
     function saveAvatarFocusSelection() {
-      if (!pendingFocusImage) return;
-      const { dataUrl, targetRow } = pendingFocusImage;
+      if (!pendingFocusState) return;
+      const { imgObj, natW, natH, targetRow } = pendingFocusState;
       const ox = Number(document.getElementById('focusOffsetX').value) || 0;
       const oy = Number(document.getElementById('focusOffsetY').value) || 0;
       const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
-      const img = new Image();
-      img.onload = () => {
-        const size = 240;
-        const canvas = document.createElement('canvas');
-        canvas.width = size; canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const natW = img.naturalWidth || img.width; const natH = img.naturalHeight || img.height;
-        const baseScale = Math.max(size / natW, size / natH) * zoom;
-        const drawW = natW * baseScale; const drawH = natH * baseScale;
-        ctx.drawImage(img, (size - drawW) / 2 + (ox / 100) * Math.max(0, (drawW - size) / 2), (size - drawH) / 2 + (oy / 100) * Math.max(0, (drawH - size) / 2), drawW, drawH);
-        const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
-        if (targetRow) {
-          targetRow.dataset.avatar = finalUrl;
-          const thumb = targetRow.querySelector('.avatar-pick-btn img');
-          if (thumb) thumb.src = finalUrl;
-          const inp = targetRow.querySelector('input[type="text"]');
-          if (inp && inp.value.trim()) upsertKnownPlayers([{ name: inp.value.trim(), avatar: finalUrl }]);
-        }
-        pendingFocusImage = null;
-        document.getElementById('avatarFocusModal').classList.add('hidden');
-      };
-      img.src = dataUrl;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = AVATAR_EXPORT_SIZE;
+      canvas.height = AVATAR_EXPORT_SIZE;
+      const ctx = canvas.getContext('2d');
+      const m = computeAvatarCropMetrics(natW, natH, AVATAR_EXPORT_SIZE, ox, oy, zoom);
+      ctx.drawImage(imgObj, m.dx, m.dy, m.drawW, m.drawH);
+      const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+      if (targetRow) {
+        targetRow.dataset.avatar = finalUrl;
+        const thumb = targetRow.querySelector('.avatar-pick-btn img');
+        if (thumb) thumb.src = finalUrl;
+        const inp = targetRow.querySelector('input[type="text"]');
+        if (inp && inp.value.trim()) upsertKnownPlayers([{ name: inp.value.trim(), avatar: finalUrl }]);
+      }
+      pendingFocusState = null;
+      document.getElementById('avatarFocusModal').classList.add('hidden');
     }
 
     (function bindFocusStageDrag() {
@@ -1713,7 +1665,8 @@
     document.getElementById('avatarFileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       const targetRow = pendingAvatarRow;
-      e.target.value = ''; pendingAvatarRow = null;
+      e.target.value = '';
+      pendingAvatarRow = null;
       if (!file || !targetRow) return;
       const reader = new FileReader();
       reader.onload = () => { if (typeof reader.result === 'string') openAvatarFocusModal(reader.result, targetRow); };
@@ -1721,7 +1674,15 @@
     });
 
     function triggerAvatarPicker(btn) { const row = btn.closest('.player-input-row'); if (!row) return; pendingAvatarRow = row; document.getElementById('avatarFileInput').click(); }
-    function resetRowAvatar(btn) { const row = btn.closest('.player-input-row'); if (!row) return; row.dataset.avatar = DEFAULT_AVATAR_URL; const thumb = row.querySelector('.avatar-pick-btn img'); if (thumb) thumb.src = DEFAULT_AVATAR_URL; }
+    function resetRowAvatar(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      row.dataset.avatar = DEFAULT_AVATAR_URL;
+      const thumb = row.querySelector('.avatar-pick-btn img');
+      if (thumb) thumb.src = DEFAULT_AVATAR_URL;
+      const inp = row.querySelector('input[type="text"]');
+      if (inp && inp.value.trim()) upsertKnownPlayers([{ name: inp.value.trim(), avatar: DEFAULT_AVATAR_URL }]);
+    }
 
     function savePlayerProfilesToStorage(profiles) {
       upsertKnownPlayers(profiles);
@@ -1812,15 +1773,15 @@
       if (cursorJumpTimer) { clearTimeout(cursorJumpTimer); cursorJumpTimer = null; }
       if (flipClockTimer) { clearTimeout(flipClockTimer); flipClockTimer = null; }
       resetUndoChainState(); flipClockActive = false; spotlightTransitionLock = false; cursorJumpTarget = 'end';
-      clearSpotlightTimers(); cancelSpeechQueue(); tryLockPortrait(); initParallaxSensors();
+      clearSpotlightTimers(); cancelSpeechQueue(); initParallaxSensors();
       if (playSound) feedbackForThrow('triple20', { isGameStart: true });
 
       players = profiles.map((prof, idx) => ({ id: idx, name: prof.name, avatar: prof.avatar || DEFAULT_AVATAR_URL, score: selectedMode, totalDarts: 0, totalHits: 0, qualitySum: 0, rank: null, lastTurnDarts: [] }));
-      soloCompletedRoundLogs = []; latestLoggedRoundNumber = null; activePoolIndices = players.map((_, idx) => idx);
+      soloCompletedRoundLogs = []; activePoolIndices = players.map((_, idx) => idx);
       currentRankToAssign = 1; currentPlayerIndex = activePoolIndices[0]; roundNumber = 1; activeMultiplier = null;
       turnDarts = []; turnStartScore = selectedMode; announcedFinishScoreInTurn = null; historyStack = [];
       isSwitchingTurn = false; gameOverState = false; isAnnouncingNextPlayer = false; isSlidingSpotlightOut = false;
-      revealAvatarDuringExit = false; isShutterTransitioning = false; redemptionState = null; pendingNextRankDecision = null;
+      revealAvatarDuringExit = false; redemptionState = null; pendingNextRankDecision = null;
 
       document.getElementById('winnerModal').classList.add('hidden');
       document.getElementById('nextRankModal').classList.add('hidden');
@@ -1850,7 +1811,7 @@
 
     function saveSnapshot() {
       historyStack.push(JSON.stringify({
-        players, soloCompletedRoundLogs, latestLoggedRoundNumber, activePoolIndices, currentRankToAssign,
+        players, soloCompletedRoundLogs, activePoolIndices, currentRankToAssign,
         currentPlayerIndex, roundNumber, activeMultiplier, turnDarts, turnStartScore, announcedFinishScoreInTurn,
         redemptionState, gameOverState
       }));
@@ -1886,24 +1847,8 @@
       isSlidingSpotlightOut = false; revealAvatarDuringExit = false; spotlightTransitionLock = false;
       cancelSpeechQueue(); isAnnouncingNextPlayer = false;
 
-      if (!undoChainActive && passiveUndoCursor === -1 && turnDarts.length > 0 && historyStack.length > 0) {
+      if (!undoChainActive && turnDarts.length > 0 && historyStack.length > 0) {
         subtractLastThrowFromScore();
-        renderAll();
-        return;
-      }
-
-      if (passiveUndoCursor === -1) {
-        passiveUndoQueue = buildPassiveUndoQueue();
-        if (passiveUndoQueue.length > 0) {
-          undoChainActive = false;
-          undoMarkedSlotIndex = -1;
-          undoMarkedPlayerId = null;
-          passiveUndoCursor = 0;
-          renderAll();
-          return;
-        }
-      } else if (passiveUndoCursor + 1 < passiveUndoQueue.length) {
-        passiveUndoCursor++;
         renderAll();
         return;
       }
@@ -1911,11 +1856,10 @@
       if (historyStack.length === 0) { resetUndoChainState(); renderAll(); return; }
       const prev = JSON.parse(historyStack.pop());
       players = prev.players; soloCompletedRoundLogs = prev.soloCompletedRoundLogs || [];
-      latestLoggedRoundNumber = prev.latestLoggedRoundNumber ?? null; activePoolIndices = prev.activePoolIndices;
-      currentRankToAssign = prev.currentRankToAssign; currentPlayerIndex = prev.currentPlayerIndex;
-      roundNumber = prev.roundNumber; activeMultiplier = prev.activeMultiplier || null;
-      turnDarts = prev.turnDarts; turnStartScore = prev.turnStartScore;
-      announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
+      activePoolIndices = prev.activePoolIndices; currentRankToAssign = prev.currentRankToAssign;
+      currentPlayerIndex = prev.currentPlayerIndex; roundNumber = prev.roundNumber;
+      activeMultiplier = prev.activeMultiplier || null; turnDarts = prev.turnDarts;
+      turnStartScore = prev.turnStartScore; announcedFinishScoreInTurn = prev.announcedFinishScoreInTurn ?? null;
       redemptionState = prev.redemptionState; gameOverState = !!prev.gameOverState;
       resetUndoChainState();
       renderAll();
@@ -1925,34 +1869,6 @@
 
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
-
-      if (passiveUndoCursor >= 0 && passiveUndoCursor < passiveUndoQueue.length) {
-        const target = passiveUndoQueue[passiveUndoCursor];
-        const tp = players[target.playerIndex];
-        if (tp && Array.isArray(tp.lastTurnDarts) && tp.lastTurnDarts[target.throwIndex]) {
-          const oldEntry = tp.lastTurnDarts[target.throwIndex];
-          const oldPts = Number(oldEntry.points) || 0;
-          const oldUsed = Math.max(1, Number(oldEntry.dartsUsed) || 1);
-          if (oldEntry.label !== 'Bust' && oldPts > 0) {
-            tp.score += oldPts;
-            tp.totalHits = Math.max(0, tp.totalHits - oldUsed);
-            tp.qualitySum = Math.max(0, (tp.qualitySum || 0) - getDartRelativeQuality(oldPts / oldUsed) * oldUsed);
-          }
-          const newScore = tp.score - points;
-          if (newScore >= 0) {
-            tp.score = newScore;
-            addDartsToPlayerStats(tp, dartsUsed > 0 ? points / dartsUsed : 0, dartsUsed);
-            tp.lastTurnDarts[target.throwIndex] = { label, points, isHit, dartsUsed };
-            feedbackForThrow(soundType, { points: dartsUsed > 0 ? points / dartsUsed : 0, isCheckout: newScore === 0 && points > 0, isBustOrZero: points === 0 });
-            showToast(`${tp.name}: Wurf korrigiert auf ${label}`);
-          } else {
-            showToast(`Überworfen bei ${tp.name}!`);
-          }
-        }
-        resetUndoChainState();
-        renderAll();
-        return;
-      }
 
       if (undoChainActive && turnDarts.length > 0) {
         const lastEntry = turnDarts.pop();
@@ -2212,7 +2128,7 @@
       bindFastTap(tripleBtn, () => toggleClassicMultiplier('triple', tripleBtn, tripleAlwaysBust)); keypad.appendChild(tripleBtn);
     }
 
-    function renderAll({ skipShutterReset = false } = {}) {
+    function renderAll() {
       if (players.length === 0) return;
 
       const active = players[currentPlayerIndex]; const quality = getPlayerQualityPercent(active);
@@ -2222,12 +2138,8 @@
       const portraitTopBar = document.getElementById('portraitTopHsBar');
       if (portraitTopBar) portraitTopBar.textContent = `${variantLabel} • Highscore: ${top1Summary}`;
 
-      if (isLandscape) {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
-        document.getElementById('cardMetaPill').textContent = ''; document.getElementById('cardHsDetailLine').textContent = getHighscoreDetailLine(selectedVariant);
-      } else {
-        document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`; document.getElementById('cardMetaPill').textContent = '';
-      }
+      document.getElementById('cardVariantLabel').textContent = `${variantLabel} • Highscore`;
+      if (isLandscape) document.getElementById('cardHsDetailLine').textContent = top1Summary;
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
       heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
@@ -2342,14 +2254,9 @@
           row.className = `player-row ${i === 0 ? 'next-up-row' : ''} ${isLastRotatedPlayer ? 'rotated-tail-row' : ''} ${p.rank ? 'finished-row' : ''} ${flipClockActive ? 'flip-clock-cascade' : ''}`;
           if (flipClockActive) row.style.setProperty('--flip-delay', `${(i + 1) * 75}ms`);
           const statusTag = p.rank ? ` (P${p.rank})` : '';
-          row.innerHTML = `<span class="player-name-cell"><img class="player-row-avatar" src="${escapeHtml(p.avatar || DEFAULT_AVATAR_URL)}" alt="" /><span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span></span><span class="passive-throws-col">${formatDartsListSummaryHtml(p)}</span><span>${p.score}</span><span>${p.totalDarts}</span><span>${pQuality !== null ? pQuality + '%' : '0%'}</span>`;
+          row.innerHTML = `<span class="player-name-cell"><img class="player-row-avatar" src="${escapeHtml(p.avatar || DEFAULT_AVATAR_URL)}" alt="" /><span class="player-name-text">${escapeHtml(p.name)}${statusTag}</span></span><span class="passive-throws-col">${escapeHtml(formatDartsListSummary(p.lastTurnDarts))}</span><span>${p.score}</span><span>${p.totalDarts}</span><span>${pQuality !== null ? pQuality + '%' : '0%'}</span>`;
           listTrack.appendChild(row);
         });
-      }
-
-      if (!skipShutterReset && !isShutterTransitioning) {
-        const cardInner = document.getElementById('scoreCardInner');
-        if (cardInner) cardInner.classList.remove('shutter-out-up', 'shutter-enter-from-bottom');
       }
 
       syncActionButtonsState();
