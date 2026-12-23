@@ -338,13 +338,14 @@
     .start-btn { width: 100%; padding: 11px; background: rgba(54, 79, 107, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 10px; font-size: 0.98rem; cursor: pointer; text-shadow: none; }
     .start-btn:active { background: var(--accent-blue-deep); }
 
-    .avatar-focus-stage { position: relative; width: 210px; height: 210px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.9); box-shadow: var(--container-drop-shadow); background: rgba(15, 23, 42, 0.14); touch-action: none; cursor: grab; }
+    .avatar-focus-stage { position: relative; width: 210px; height: 210px; margin: 0 auto 10px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255, 255, 255, 0.9); box-shadow: var(--container-drop-shadow); background: rgba(15, 23, 42, 0.14); touch-action: none; cursor: grab; }
     .avatar-focus-stage img { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; display: block; }
-    .avatar-focus-sliders { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; font-size: 0.8rem; }
+    .avatar-focus-sliders { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; font-size: 0.8rem; }
     .avatar-focus-sliders label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .avatar-focus-sliders input[type="range"] { flex: 1; }
+    .pick-new-photo-btn { width: 100%; padding: 9px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.48); color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.82); border-radius: 9px; font-size: 0.9rem; cursor: pointer; }
 
-    .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .choice-yes { padding: 10px; background: rgba(54, 79, 107, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 9px; font-size: 0.94rem; cursor: pointer; text-shadow: none; }
     .choice-no { padding: 10px; background: rgba(255, 255, 255, 0.38); color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 9px; font-size: 0.94rem; cursor: pointer; }
     .highscore-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 12px; }
@@ -450,10 +451,11 @@
 
   <div class="modal-backdrop hidden" id="avatarFocusModal" onclick="cancelAvatarFocusModal(event)">
     <div class="modal-box" style="text-align:center;" onclick="event.stopPropagation()">
-      <h2>Bildfokus &amp; Zoom</h2>
+      <h2>Avatar bearbeiten</h2>
       <div class="avatar-focus-stage" id="avatarFocusStage">
         <img id="avatarFocusPreviewImg" src="" alt="Fokusvorschau" />
       </div>
+      <button type="button" class="pick-new-photo-btn" onclick="chooseNewPhotoForCurrentAvatar()">&#128247; Neues Bild auswählen</button>
       <div class="avatar-focus-sliders">
         <label><span>Horizontal</span><input type="range" id="focusOffsetX" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
         <label><span>Vertikal</span><input type="range" id="focusOffsetY" min="-100" max="100" value="0" oninput="updateFocusPreview()" /></label>
@@ -549,10 +551,9 @@
     const DEFAULT_AVATAR_URL = 'https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg';
     const TOP10_LIMIT = 10;
     const AVATAR_STAGE_SIZE = 210;
-    const AVATAR_EXPORT_SIZE = 200;
+    const AVATAR_EXPORT_SIZE = 144;
 
-    let pendingAvatarRow = null;
-    let pendingFocusState = null; // { dataUrl, targetRow, imgEl, natW, natH }
+    let pendingFocusState = null; // { dataUrl, targetRow, imgObj, natW, natH }
     let focusDragStart = null;
     let activeAutocompleteRow = null;
     let draggedWrapperEl = null;
@@ -668,7 +669,6 @@
     let flipClockActive = false;
     let flipClockTimer = null;
 
-    // Ebene 1 (aktiver Spieler)
     let undoChainActive = false;
     let undoMarkedSlotIndex = -1;
     let undoMarkedPlayerId = null;
@@ -1492,10 +1492,13 @@
         const cleanName = (prof.name || '').trim();
         if (!cleanName || /^Spieler\s+\d+$/i.test(cleanName)) return;
         const key = cleanName.toLowerCase();
-        const chosenAvatar = prof.avatar || DEFAULT_AVATAR_URL;
-        mapByKey.set(key, { name: cleanName, avatar: chosenAvatar });
+        mapByKey.set(key, { name: cleanName, avatar: prof.avatar || DEFAULT_AVATAR_URL });
       });
-      try { localStorage.setItem('big20_known_players', JSON.stringify(Array.from(mapByKey.values()))); } catch (e) {}
+      try {
+        localStorage.setItem('big20_known_players', JSON.stringify(Array.from(mapByKey.values())));
+      } catch (e) {
+        showToast('Speicher voll – Bild konnte nicht dauerhaft gesichert werden.');
+      }
       renderKnownPlayersBar();
     }
 
@@ -1563,7 +1566,7 @@
 
     document.addEventListener('click', (e) => { if (activeAutocompleteRow && !activeAutocompleteRow.contains(e.target)) hideAutocompleteForWrapper(activeAutocompleteRow); });
 
-    // Einheitliche Berechnung für Vorschau & Canvas-Export
+    // Einheitliche Avatar-Bearbeitung (aktuelles Bild skalieren ODER neues Bild laden)
     function computeAvatarCropMetrics(natW, natH, boxSize, ox, oy, zoom) {
       const safeW = Math.max(1, natW || 1);
       const safeH = Math.max(1, natH || 1);
@@ -1577,26 +1580,35 @@
       return { drawW, drawH, dx, dy };
     }
 
-    function openAvatarFocusModal(dataUrl, targetRow) {
+    function openAvatarFocusModal(imageSrc, targetRow) {
       const imgEl = document.getElementById('avatarFocusPreviewImg');
       document.getElementById('focusOffsetX').value = 0;
       document.getElementById('focusOffsetY').value = 0;
       document.getElementById('focusZoom').value = 100;
 
+      const safeSrc = imageSrc || DEFAULT_AVATAR_URL;
       const loader = new Image();
+      if (/^https?:\/\//i.test(safeSrc)) loader.crossOrigin = 'anonymous';
       loader.onload = () => {
         pendingFocusState = {
-          dataUrl,
+          dataUrl: safeSrc,
           targetRow,
           imgObj: loader,
           natW: loader.naturalWidth || loader.width,
           natH: loader.naturalHeight || loader.height
         };
-        imgEl.src = dataUrl;
+        imgEl.src = safeSrc;
         updateFocusPreview();
         document.getElementById('avatarFocusModal').classList.remove('hidden');
       };
-      loader.src = dataUrl;
+      loader.onerror = () => {
+        showToast('Bild konnte nicht geladen werden.');
+      };
+      loader.src = safeSrc;
+    }
+
+    function chooseNewPhotoForCurrentAvatar() {
+      document.getElementById('avatarFileInput').click();
     }
 
     function updateFocusPreview() {
@@ -1620,25 +1632,32 @@
 
     function saveAvatarFocusSelection() {
       if (!pendingFocusState) return;
-      const { imgObj, natW, natH, targetRow } = pendingFocusState;
+      const { imgObj, natW, natH, targetRow, dataUrl } = pendingFocusState;
       const ox = Number(document.getElementById('focusOffsetX').value) || 0;
       const oy = Number(document.getElementById('focusOffsetY').value) || 0;
       const zoom = (Number(document.getElementById('focusZoom').value) || 100) / 100;
 
-      const canvas = document.createElement('canvas');
-      canvas.width = AVATAR_EXPORT_SIZE;
-      canvas.height = AVATAR_EXPORT_SIZE;
-      const ctx = canvas.getContext('2d');
-      const m = computeAvatarCropMetrics(natW, natH, AVATAR_EXPORT_SIZE, ox, oy, zoom);
-      ctx.drawImage(imgObj, m.dx, m.dy, m.drawW, m.drawH);
-      const finalUrl = canvas.toDataURL('image/jpeg', 0.8);
+      let finalUrl = dataUrl;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = AVATAR_EXPORT_SIZE;
+        canvas.height = AVATAR_EXPORT_SIZE;
+        const ctx = canvas.getContext('2d');
+        const m = computeAvatarCropMetrics(natW, natH, AVATAR_EXPORT_SIZE, ox, oy, zoom);
+        ctx.drawImage(imgObj, m.dx, m.dy, m.drawW, m.drawH);
+        finalUrl = canvas.toDataURL('image/jpeg', 0.72);
+      } catch (e) {
+        finalUrl = dataUrl;
+      }
 
       if (targetRow) {
         targetRow.dataset.avatar = finalUrl;
         const thumb = targetRow.querySelector('.avatar-pick-btn img');
         if (thumb) thumb.src = finalUrl;
         const inp = targetRow.querySelector('input[type="text"]');
-        if (inp && inp.value.trim()) upsertKnownPlayers([{ name: inp.value.trim(), avatar: finalUrl }]);
+        if (inp && inp.value.trim()) {
+          upsertKnownPlayers([{ name: inp.value.trim(), avatar: finalUrl }]);
+        }
       }
       pendingFocusState = null;
       document.getElementById('avatarFocusModal').classList.add('hidden');
@@ -1664,16 +1683,21 @@
 
     document.getElementById('avatarFileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
-      const targetRow = pendingAvatarRow;
       e.target.value = '';
-      pendingAvatarRow = null;
-      if (!file || !targetRow) return;
+      if (!file || !pendingFocusState || !pendingFocusState.targetRow) return;
+      const targetRow = pendingFocusState.targetRow;
       const reader = new FileReader();
       reader.onload = () => { if (typeof reader.result === 'string') openAvatarFocusModal(reader.result, targetRow); };
       reader.readAsDataURL(file);
     });
 
-    function triggerAvatarPicker(btn) { const row = btn.closest('.player-input-row'); if (!row) return; pendingAvatarRow = row; document.getElementById('avatarFileInput').click(); }
+    function triggerAvatarPicker(btn) {
+      const row = btn.closest('.player-input-row');
+      if (!row) return;
+      const currentAvatar = row.dataset.avatar || DEFAULT_AVATAR_URL;
+      openAvatarFocusModal(currentAvatar, row);
+    }
+
     function resetRowAvatar(btn) {
       const row = btn.closest('.player-input-row');
       if (!row) return;
@@ -1686,7 +1710,12 @@
 
     function savePlayerProfilesToStorage(profiles) {
       upsertKnownPlayers(profiles);
-      try { localStorage.setItem('big20_player_profiles', JSON.stringify(profiles)); localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name))); } catch (e) {}
+      try {
+        localStorage.setItem('big20_player_profiles', JSON.stringify(profiles));
+        localStorage.setItem('big20_players', JSON.stringify(profiles.map((p) => p.name)));
+      } catch (e) {
+        showToast('Speicher voll – Spielerprofile konnten nicht komplett gesichert werden.');
+      }
     }
 
     function getActiveProfilesFromInputsOrStorage() {
@@ -1761,7 +1790,7 @@
       const safeAvatar = avatarSrc || DEFAULT_AVATAR_URL;
       const wrapper = document.createElement('div');
       wrapper.className = 'player-input-wrapper';
-      wrapper.innerHTML = `<div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}"><button type="button" class="drag-handle-btn" title="Startplatz per Drag &amp; Drop verschieben">&#8942;</button><span class="start-slot-badge">#${index}</span><button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Foto aus Speicher wählen"><img src="${escapeHtml(safeAvatar)}" alt="Avatar" /></button><input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18" onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" /><button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button><button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button></div><div class="autocomplete-dropdown hidden"></div>`;
+      wrapper.innerHTML = `<div class="player-input-row" data-avatar="${escapeHtml(safeAvatar)}"><button type="button" class="drag-handle-btn" title="Startplatz per Drag &amp; Drop verschieben">&#8942;</button><span class="start-slot-badge">#${index}</span><button type="button" class="avatar-pick-btn" onclick="triggerAvatarPicker(this)" title="Avatar bearbeiten oder neu wählen"><img src="${escapeHtml(safeAvatar)}" alt="Avatar" /></button><input type="text" placeholder="Spieler ${index}" value="${escapeHtml(defaultName || `Spieler ${index}`)}" maxlength="18" onfocus="updateAutocompleteForInput(this)" oninput="updateAutocompleteForInput(this)" /><button type="button" class="reset-avatar-btn" onclick="resetRowAvatar(this)" title="Standardbild verwenden">Std</button><button type="button" class="remove-player-btn" onclick="removePlayerInput(this)" title="Entfernen">&times;</button></div><div class="autocomplete-dropdown hidden"></div>`;
       container.appendChild(wrapper); bindRowDragAndDrop(wrapper); refreshStartSlotNumbers();
     }
 
