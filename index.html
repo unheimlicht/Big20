@@ -120,7 +120,7 @@
     .status-badge { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(219, 234, 254, 0.36); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32); color: var(--accent-blue-deep); font-size: 0.74rem; text-shadow: var(--text-shadow-light); }
     .status-badge.redemption { background: rgba(245, 158, 11, 0.32); color: #78350f; }
 
-    /* Scharfe, ruhige SVG-Dartscheibe mit tiefem Schatten auf der Tapete */
+    /* Scharfe, ruhige SVG-Dartscheibe mit Porzellan-Muster & tiefem Schatten auf der Tapete */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
@@ -144,6 +144,23 @@
       filter:
         drop-shadow(0 22px 28px rgba(15, 23, 42, 0.66))
         drop-shadow(0 8px 12px rgba(15, 23, 42, 0.42));
+    }
+
+    @keyframes segmentStrobe {
+      0%, 100% {
+        opacity: 0.92;
+        filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.98));
+      }
+      50% {
+        opacity: 0.1;
+        filter: none;
+      }
+    }
+
+    .hit-segment-strobe {
+      opacity: 0;
+      animation: segmentStrobe 0.22s steps(2, end) var(--strobe-delay, 0ms) infinite;
+      pointer-events: none;
     }
 
     @keyframes dartFlyIn {
@@ -1272,25 +1289,68 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Blaue, an die Tapete angepasste SVG-Dartscheibe & Pfeile mit einheitlicher Lichtquelle ---- */
+    /* ---- Porzellan-SVG-Dartscheibe & stroboskopische Trefferfelder ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
-    let cachedDartboardSvg = null;
 
-    function buildSharpDartboardSvg() {
-      if (cachedDartboardSvg) return cachedDartboardSvg;
+    function dartSectorPath(rIn, rOut, a0, a1) {
+      const cx = 150, cy = 150;
+      const x1 = cx + Math.cos(a0) * rOut, y1 = cy + Math.sin(a0) * rOut;
+      const x2 = cx + Math.cos(a1) * rOut, y2 = cy + Math.sin(a1) * rOut;
+      const x3 = cx + Math.cos(a1) * rIn,  y3 = cy + Math.sin(a1) * rIn;
+      const x4 = cx + Math.cos(a0) * rIn,  y4 = cy + Math.sin(a0) * rIn;
+      return `M${x1.toFixed(2)},${y1.toFixed(2)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`;
+    }
+
+    function buildHitStrobeMarkup(dart, strobeDelayMs) {
+      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') return '';
+      const styleAttr = `style="--strobe-delay: ${strobeDelayMs}ms;"`;
+
+      if (dart.label === 'Bulls Eye') {
+        return `<circle cx="150" cy="150" r="7" fill="#fef08a" stroke="#ffffff" stroke-width="1.5" class="hit-segment-strobe" ${styleAttr} />`;
+      }
+      if (dart.label === 'Bull') {
+        return `<path d="M150,134 A16,16 0 1,1 149.99,134 Z M150,143 A7,7 0 1,0 150.01,143 Z" fill="#fef08a" fill-rule="evenodd" stroke="#ffffff" stroke-width="1.2" class="hit-segment-strobe" ${styleAttr} />`;
+      }
+
+      let sectorNum = 20;
+      let kind = 'single';
+      const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
+      const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
+      const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
+      const plainNum = Number(dart.label);
+
+      if (tMatch) { sectorNum = Number(tMatch[1]); kind = 'triple'; }
+      else if (dMatch) { sectorNum = Number(dMatch[1]); kind = 'double'; }
+      else if (sMatch) { sectorNum = Number(sMatch[1]); kind = 'single'; }
+      else if (plainNum >= 1 && plainNum <= 20) { sectorNum = plainNum; kind = 'single'; }
+
+      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
+      const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
+      const segAngle = (Math.PI * 2) / 20;
+      const mid = -Math.PI / 2 + sectorIdx * segAngle;
+      const a0 = mid - segAngle / 2;
+      const a1 = mid + segAngle / 2;
+
+      if (kind === 'triple') {
+        return `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="#fef08a" stroke="#ffffff" stroke-width="1.4" class="hit-segment-strobe" ${styleAttr} />`;
+      }
+      if (kind === 'double') {
+        return `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="#fef08a" stroke="#ffffff" stroke-width="1.4" class="hit-segment-strobe" ${styleAttr} />`;
+      }
+      return `
+        <path d="${dartSectorPath(16, 58, a0, a1)}" fill="#fef08a" stroke="#ffffff" stroke-width="1.2" class="hit-segment-strobe" ${styleAttr} />
+        <path d="${dartSectorPath(68, 102, a0, a1)}" fill="#fef08a" stroke="#ffffff" stroke-width="1.2" class="hit-segment-strobe" ${styleAttr} />
+      `;
+    }
+
+    function buildSharpDartboardSvg(highlightsMarkup = '') {
       const cx = 150, cy = 150;
       const segAngle = (Math.PI * 2) / 20;
 
-      const sectorPath = (rIn, rOut, a0, a1) => {
-        const x1 = cx + Math.cos(a0) * rOut, y1 = cy + Math.sin(a0) * rOut;
-        const x2 = cx + Math.cos(a1) * rOut, y2 = cy + Math.sin(a1) * rOut;
-        const x3 = cx + Math.cos(a1) * rIn,  y3 = cy + Math.sin(a1) * rIn;
-        const x4 = cx + Math.cos(a0) * rIn,  y4 = cy + Math.sin(a0) * rIn;
-        return `M${x1.toFixed(2)},${y1.toFixed(2)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`;
-      };
-
       let paths = '';
       let labels = '';
+      let porcelainMotifs = '';
+
       DARTBOARD_NUM_ORDER.forEach((num, i) => {
         const mid = -Math.PI / 2 + i * segAngle;
         const a0 = mid - segAngle / 2;
@@ -1299,27 +1359,52 @@
         const singleColor = isEven ? '#4d6b8a' : '#edf2f6';
         const ringColor = isEven ? '#dc2626' : '#15803d';
 
-        paths += `<path d="${sectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
-        paths += `<path d="${sectorPath(58, 68, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
-        paths += `<path d="${sectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
-        paths += `<path d="${sectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
+        paths += `<path d="${dartSectorPath(16, 58, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
+        paths += `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
+        paths += `<path d="${dartSectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
+        paths += `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
+
+        // Blau-weisses Porzellan-Blueten- & Rankenmuster zwischen den Zahlen
+        const rotDeg = ((a1 * 180) / Math.PI + 90).toFixed(2);
+        porcelainMotifs += `
+          <g transform="rotate(${rotDeg} 150 150)" opacity="0.46">
+            <circle cx="150" cy="21" r="2.1" fill="#4d6b8a" />
+            <ellipse cx="150" cy="15.5" rx="1.6" ry="3.2" fill="#4d6b8a" />
+            <ellipse cx="150" cy="26.5" rx="1.6" ry="3.2" fill="#4d6b8a" />
+            <ellipse cx="145.5" cy="21" rx="2.8" ry="1.4" fill="#6482a1" />
+            <ellipse cx="154.5" cy="21" rx="2.8" ry="1.4" fill="#6482a1" />
+            <path d="M145,12 Q150,8.5 155,12" fill="none" stroke="#4d6b8a" stroke-width="1.1" stroke-linecap="round" />
+            <circle cx="143" cy="28" r="1.1" fill="#4d6b8a" />
+            <circle cx="157" cy="28" r="1.1" fill="#4d6b8a" />
+          </g>
+        `;
 
         const lx = cx + Math.cos(mid) * 129;
         const ly = cy + Math.sin(mid) * 129;
         labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#0f172a" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Chakra Petch, sans-serif">${num}</text>`;
       });
 
-      cachedDartboardSvg = `
+      return `
         <svg class="sharp-dartboard-svg" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="146" fill="#edf2f6" stroke="#4d6b8a" stroke-width="3" />
+          <defs>
+            <radialGradient id="porcelainRimGrad" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="72%" stop-color="#e8eff5" />
+              <stop offset="100%" stop-color="#cfdbe6" />
+            </radialGradient>
+          </defs>
+          <circle cx="150" cy="150" r="146" fill="url(#porcelainRimGrad)" stroke="#4d6b8a" stroke-width="3" />
+          <circle cx="150" cy="150" r="142.5" fill="none" stroke="#4d6b8a" stroke-width="0.9" stroke-dasharray="2.5 3" opacity="0.65" />
+          <circle cx="150" cy="150" r="115.5" fill="none" stroke="#4d6b8a" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.55" />
+          ${porcelainMotifs}
           <circle cx="150" cy="150" r="113" fill="none" stroke="#4d6b8a" stroke-width="1.2" />
           ${paths}
           <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#cbd5e1" stroke-width="0.9" />
           <circle cx="150" cy="150" r="7" fill="#dc2626" stroke="#cbd5e1" stroke-width="0.9" />
+          ${highlightsMarkup}
           ${labels}
         </svg>
       `;
-      return cachedDartboardSvg;
     }
 
     function buildDartShadowSvg() {
@@ -1426,6 +1511,8 @@
       const stepDelayMs = 620;
       const impactOffsetMs = 480;
 
+      const highlightsMarkup = dartsToShow.map((d, idx) => buildHitStrobeMarkup(d, idx * stepDelayMs + impactOffsetMs)).join('');
+
       const shadowsHtml = dartsToShow.map((d, idx) => {
         const pos = getDartboardMarkerPosition(d, idx);
         const delayMs = idx * stepDelayMs;
@@ -1462,7 +1549,7 @@
         `;
       }).join('');
 
-      overlayEl.innerHTML = buildSharpDartboardSvg() + shadowsHtml + arrowsHtml;
+      overlayEl.innerHTML = buildSharpDartboardSvg(highlightsMarkup) + shadowsHtml + arrowsHtml;
     }
 
     function renderNextPlayerSpotlight(player, isRedemption) {
