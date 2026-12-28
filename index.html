@@ -93,11 +93,6 @@
     .active-player-avatar-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; }
 
-    @keyframes finishHint3dWobble {
-      0%, 100% { transform: perspective(360px) rotateX(calc(var(--tilt-rx) * 1.4 + 4deg)) rotateY(calc(var(--tilt-ry) * 1.4 - 6deg)) translateZ(6px); }
-      50% { transform: perspective(360px) rotateX(calc(var(--tilt-rx) * 1.4 - 4deg)) rotateY(calc(var(--tilt-ry) * 1.4 + 6deg)) translateZ(6px); }
-    }
-
     .finish-hint-box {
       position: absolute;
       left: 2px;
@@ -134,11 +129,10 @@
       text-overflow: ellipsis;
       text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55);
       transform-style: preserve-3d;
-      animation: finishHint3dWobble 3s ease-in-out infinite;
+      transform: perspective(360px) rotateX(calc(var(--tilt-rx) * 1.4)) rotateY(calc(var(--tilt-ry) * 1.4)) translateZ(6px);
+      transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
       will-change: transform, box-shadow;
     }
-    .finish-hint-row:nth-child(2) { animation-delay: -0.6s; }
-    .finish-hint-row:nth-child(3) { animation-delay: -1.2s; }
 
     .player-avatar-hero { width: clamp(66px, 9.2vh, 92px); height: clamp(66px, 9.2vh, 92px); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 2.5px solid rgba(255, 255, 255, 0.96); box-shadow: var(--avatar-shadow-dx) var(--avatar-shadow-dy) 28px rgba(15, 23, 42, 0.74), 0 8px 18px rgba(15, 23, 42, 0.52), inset 0 2px 5px rgba(255, 255, 255, 0.72); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); opacity: 1; transform-style: preserve-3d; transform: perspective(380px) rotateX(calc(var(--tilt-rx) * 1.85)) rotateY(calc(var(--tilt-ry) * 1.85)) translate3d(calc(var(--parallax-x) * -0.28), calc(var(--parallax-y) * -0.28), 10px); transition: opacity 0.14s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out; will-change: transform, box-shadow, opacity; }
     .player-avatar-hero.hidden-during-overlay { opacity: 0; pointer-events: none; }
@@ -1390,7 +1384,7 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Schattierte Porzellan-SVG-Dartscheibe & gelb leuchtendes Trefferfeld ---- */
+    /* ---- Schattierte Porzellan-SVG-Dartscheibe & gelb leuchtendes Trefferfeld mit schwarzer Kontur ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     function dartSectorPath(rIn, rOut, a0, a1) {
@@ -1402,43 +1396,49 @@
       return `M${x1.toFixed(2)},${y1.toFixed(2)} A${rOut},${rOut} 0 0,1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${rIn},${rIn} 0 0,0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`;
     }
 
-    function buildHitGlowMarkup(dart, glowDelayMs) {
-      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') return '';
-      const styleAttr = `style="--glow-delay: ${glowDelayMs}ms;"`;
-
-      if (dart.label === 'Bulls Eye') {
-        return `<circle cx="150" cy="150" r="7" fill="#fef08a" stroke="#fde047" stroke-width="1.6" class="hit-segment-glow" ${styleAttr} />`;
-      }
-      if (dart.label === 'Bull') {
-        return `<path d="M150,134 A16,16 0 1,1 149.99,134 Z M150,143 A7,7 0 1,0 150.01,143 Z" fill="#fef08a" fill-rule="evenodd" stroke="#fde047" stroke-width="1.3" class="hit-segment-glow" ${styleAttr} />`;
-      }
-
-      let sectorNum = 20;
-      let kind = 'single';
+    function parseDartTargetInfo(dart) {
+      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') return { kind: 'miss', sectorNum: null };
+      if (dart.label === 'Bulls Eye') return { kind: 'bullseye', sectorNum: null };
+      if (dart.label === 'Bull') return { kind: 'bull', sectorNum: null };
       const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
       const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
       const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
       const plainNum = Number(dart.label);
+      if (tMatch) return { kind: 'triple', sectorNum: Number(tMatch[1]) };
+      if (dMatch) return { kind: 'double', sectorNum: Number(dMatch[1]) };
+      if (sMatch) return { kind: 'single', sectorNum: Number(sMatch[1]) };
+      if (plainNum >= 1 && plainNum <= 20) return { kind: 'single', sectorNum: plainNum };
+      return { kind: 'single', sectorNum: 20 };
+    }
 
-      if (tMatch) { sectorNum = Number(tMatch[1]); kind = 'triple'; }
-      else if (dMatch) { sectorNum = Number(dMatch[1]); kind = 'double'; }
-      else if (sMatch) { sectorNum = Number(sMatch[1]); kind = 'single'; }
-      else if (plainNum >= 1 && plainNum <= 20) { sectorNum = plainNum; kind = 'single'; }
+    function buildHitGlowMarkup(dart, glowDelayMs, singleZone = 'outer') {
+      const info = parseDartTargetInfo(dart);
+      if (info.kind === 'miss') return '';
+      const styleAttr = `style="--glow-delay: ${glowDelayMs}ms;"`;
 
-      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
+      if (info.kind === 'bullseye') {
+        return `<circle cx="150" cy="150" r="7" fill="#fef08a" stroke="#0f172a" stroke-width="1.1" class="hit-segment-glow" ${styleAttr} />`;
+      }
+      if (info.kind === 'bull') {
+        return `<path d="M150,134 A16,16 0 1,1 149.99,134 Z M150,143 A7,7 0 1,0 150.01,143 Z" fill="#fef08a" fill-rule="evenodd" stroke="#0f172a" stroke-width="1.1" class="hit-segment-glow" ${styleAttr} />`;
+      }
+
+      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(info.sectorNum);
       const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
       const segAngle = (Math.PI * 2) / 20;
       const mid = -Math.PI / 2 + sectorIdx * segAngle;
       const a0 = mid - segAngle / 2;
       const a1 = mid + segAngle / 2;
 
-      if (kind === 'triple') {
-        return `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.5" class="hit-segment-glow" ${styleAttr} />`;
+      if (info.kind === 'triple') {
+        return `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="#fef08a" stroke="#0f172a" stroke-width="1.1" class="hit-segment-glow" ${styleAttr} />`;
       }
-      if (kind === 'double') {
-        return `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.5" class="hit-segment-glow" ${styleAttr} />`;
+      if (info.kind === 'double') {
+        return `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="#fef08a" stroke="#0f172a" stroke-width="1.1" class="hit-segment-glow" ${styleAttr} />`;
       }
-      return `<path d="${dartSectorPath(68, 102, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.3" class="hit-segment-glow" ${styleAttr} />`;
+      const rIn = singleZone === 'inner' ? 16 : 68;
+      const rOut = singleZone === 'inner' ? 58 : 102;
+      return `<path d="${dartSectorPath(rIn, rOut, a0, a1)}" fill="#fef08a" stroke="#0f172a" stroke-width="1.1" class="hit-segment-glow" ${styleAttr} />`;
     }
 
     function buildSharpDartboardSvg(highlightsMarkup = '') {
@@ -1535,45 +1535,39 @@
       `;
     }
 
-    function getDartboardMarkerPosition(dart, slotIndex) {
+    function getDartboardMarkerPosition(dart, slotIndex, singleZone = 'outer') {
       const cx = 150, cy = 150;
       const offsetAngles = [-0.055, 0, 0.055];
       const offsetRadii = [-2.5, 0, 2.5];
       const dAng = offsetAngles[slotIndex % 3];
       const dRad = offsetRadii[slotIndex % 3];
 
-      if (!dart || !dart.isHit || dart.label === '0' || dart.label === 'Bust') {
+      const info = parseDartTargetInfo(dart);
+
+      if (info.kind === 'miss') {
         const missAngles = [2.15, 2.75, 0.42];
         const ang = missAngles[slotIndex % missAngles.length];
         const r = 186;
         return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: true };
       }
 
-      if (dart.label === 'Bulls Eye') {
+      if (info.kind === 'bullseye') {
         const ang = -Math.PI / 2 + slotIndex * 2.1;
         const r = slotIndex === 0 ? 0 : 3.2;
         return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: false };
       }
 
-      if (dart.label === 'Bull') {
+      if (info.kind === 'bull') {
         const ang = -Math.PI / 2 + slotIndex * 1.4;
         const r = 11.5;
         return { x: ((cx + Math.cos(ang) * r) / 300) * 100, y: ((cy + Math.sin(ang) * r) / 300) * 100, angle: ang, isMiss: false };
       }
 
-      let sectorNum = 20;
-      let r = 85;
-      const tMatch = dart.label.match(/^T(?:riple)?-?(\d+)$/i);
-      const dMatch = dart.label.match(/^D(?:oppel)?-?(\d+)$/i);
-      const sMatch = dart.label.match(/^S(?:ingle)?-?(\d+)$/i);
-      const plainNum = Number(dart.label);
+      let r = singleZone === 'inner' ? 37 : 85;
+      if (info.kind === 'triple') r = 63;
+      else if (info.kind === 'double') r = 107;
 
-      if (tMatch) { sectorNum = Number(tMatch[1]); r = 63; }
-      else if (dMatch) { sectorNum = Number(dMatch[1]); r = 107; }
-      else if (sMatch) { sectorNum = Number(sMatch[1]); r = 85; }
-      else if (plainNum >= 1 && plainNum <= 20) { sectorNum = plainNum; r = 85; }
-
-      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(sectorNum);
+      const idxInBoard = DARTBOARD_NUM_ORDER.indexOf(info.sectorNum);
       const sectorIdx = idxInBoard >= 0 ? idxInBoard : 0;
       const angle = -Math.PI / 2 + sectorIdx * (Math.PI / 10) + dAng;
       const finalR = r + dRad;
@@ -1613,10 +1607,22 @@
       const stepDelayMs = 620;
       const impactOffsetMs = 480;
 
-      const highlightsMarkup = dartsToShow.map((d, idx) => buildHitGlowMarkup(d, idx * stepDelayMs + impactOffsetMs)).join('');
+      // Bei zwei Treffern auf derselben Single-Zahl: 1. aussen, 2. innen
+      const singleCounts = new Map();
+      const singleZones = dartsToShow.map((d) => {
+        const info = parseDartTargetInfo(d);
+        if (info.kind !== 'single' || !info.sectorNum) return 'outer';
+        const prevCount = singleCounts.get(info.sectorNum) || 0;
+        singleCounts.set(info.sectorNum, prevCount + 1);
+        return prevCount % 2 === 1 ? 'inner' : 'outer';
+      });
+
+      const highlightsMarkup = dartsToShow
+        .map((d, idx) => buildHitGlowMarkup(d, idx * stepDelayMs + impactOffsetMs, singleZones[idx]))
+        .join('');
 
       const shadowsHtml = dartsToShow.map((d, idx) => {
-        const pos = getDartboardMarkerPosition(d, idx);
+        const pos = getDartboardMarkerPosition(d, idx, singleZones[idx]);
         const delayMs = idx * stepDelayMs;
         const flyDist = 96;
         const flyX = (Math.cos(pos.angle) * flyDist).toFixed(1);
@@ -1629,7 +1635,7 @@
       }).join('');
 
       const arrowsHtml = dartsToShow.map((d, idx) => {
-        const pos = getDartboardMarkerPosition(d, idx);
+        const pos = getDartboardMarkerPosition(d, idx, singleZones[idx]);
         const delayMs = idx * stepDelayMs;
         const flyDist = 96;
         const flyX = (Math.cos(pos.angle) * flyDist).toFixed(1);
@@ -1839,9 +1845,10 @@
     }
 
     function getSmartFinishTipSentence(score, variant, markAsAnnounced = false) {
+      if (score <= 20 || score > 180) return null;
       const dartsLeft = getRemainingDartsInCurrentTurn();
       const key = `${score}-${dartsLeft}-${variant}`;
-      if (score <= 0 || score > 180 || announcedFinishScoreInTurn === key) return null;
+      if (announcedFinishScoreInTurn === key) return null;
       const bestPath = getBestFinishPath(score, variant, dartsLeft);
       if (!bestPath) return null;
       if (markAsAnnounced) announcedFinishScoreInTurn = key;
