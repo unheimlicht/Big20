@@ -81,16 +81,44 @@
     .mode-ribbon-keypad-frame { width: var(--classic-square-size); height: var(--classic-square-size); display: flex; align-items: center; justify-content: center; }
 
     .left-column { display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-height: 0; gap: 6px; width: 100%; }
-    .score-card { position: relative; z-index: 5; background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 12px 15px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: var(--container-drop-shadow); flex-shrink: 0; overflow: hidden; }
+    .score-card { position: relative; z-index: 5; background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: 14px; padding: 10px 12px 13px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-shadow: var(--container-drop-shadow); flex-shrink: 0; overflow: hidden; }
     .score-card-inner { display: flex; flex-direction: column; justify-content: center; }
 
     .dart-dots-top-row { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 2px; min-height: 20px; }
     .card-meta-subrow, .card-hs-detail-line { display: none; }
     .card-variant-label { font-size: 0.72rem; line-height: 1.15; color: var(--accent-blue-deep); text-shadow: var(--text-shadow-light); white-space: nowrap; flex-shrink: 0; }
 
-    .active-player-banner { display: flex; justify-content: flex-start; align-items: center; gap: 10px; perspective: 600px; }
-    .active-player-left { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding-left: 2px; }
-    .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; }
+    .active-player-banner { display: flex; justify-content: flex-start; align-items: flex-start; gap: 10px; perspective: 600px; }
+    .active-player-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; width: 100%; padding-left: 2px; }
+    .active-player-avatar-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; padding-top: 4px; }
+
+    .finish-hint-box {
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+      max-width: 96px;
+    }
+    .finish-hint-box.hidden { display: none; }
+    .finish-hint-row {
+      width: 100%;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(254, 240, 138, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+      font-size: 0.68rem;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
 
     .player-avatar-hero { width: clamp(66px, 9.2vh, 92px); height: clamp(66px, 9.2vh, 92px); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 2.5px solid rgba(255, 255, 255, 0.96); box-shadow: var(--avatar-shadow-dx) var(--avatar-shadow-dy) 28px rgba(15, 23, 42, 0.74), 0 8px 18px rgba(15, 23, 42, 0.52), inset 0 2px 5px rgba(255, 255, 255, 0.72); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); opacity: 1; transform-style: preserve-3d; transform: perspective(380px) rotateX(calc(var(--tilt-rx) * 1.85)) rotateY(calc(var(--tilt-ry) * 1.85)) translate3d(calc(var(--parallax-x) * -0.28), calc(var(--parallax-y) * -0.28), 10px); transition: opacity 0.14s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out; will-change: transform, box-shadow, opacity; }
     .player-avatar-hero.hidden-during-overlay { opacity: 0; pointer-events: none; }
@@ -394,6 +422,8 @@
       .card-hs-detail-line { display: block; width: 100%; text-align: center; font-size: clamp(0.72rem, 2.1vh, 0.88rem); line-height: 1.2; color: var(--accent-blue-deep); text-shadow: var(--text-shadow-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .active-player-banner { width: 100%; justify-content: center; margin-top: clamp(8px, 2.2vh, 18px); }
       .active-player-left { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding-left: 0; }
+      .active-player-avatar-col { width: 100%; }
+      .finish-hint-box { max-width: 150px; }
       .player-avatar-hero { width: min(clamp(96px, 26vh, 148px), 52vw); height: min(clamp(96px, 26vh, 148px), 52vw); border-width: 3px; }
       .active-player-text-col { display: contents; }
       #activePlayerLabel { order: 1; text-align: center; margin-top: clamp(4px, 1.2vh, 10px); font-size: clamp(1.05rem, 3.3vh, 1.45rem); line-height: 1.08; }
@@ -545,7 +575,10 @@
           <div class="card-hs-detail-line" id="cardHsDetailLine">– &bull; Würfe: 00 &bull; Quote: 000%</div>
           <div class="active-player-banner">
             <div class="active-player-left">
-              <img class="player-avatar-hero" id="activePlayerAvatar" src="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" alt="" />
+              <div class="active-player-avatar-col">
+                <img class="player-avatar-hero" id="activePlayerAvatar" src="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" alt="" />
+                <div class="finish-hint-box hidden" id="finishHintBox"></div>
+              </div>
               <div class="active-player-text-col">
                 <span id="activePlayerLabel">Spieler 1 ist dran</span>
                 <div class="score-details" id="scoreDetails">Treffer: 0 von 0 &bull; Quote: –</div>
@@ -841,6 +874,8 @@
     let turnDarts = [];
     let turnStartScore = 301;
     let announcedFinishScoreInTurn = null;
+    let finishHintDelayTimer = null;
+    let finishHintPending = false;
     let historyStack = [];
     let isSwitchingTurn = false;
     let gameOverState = false;
@@ -866,6 +901,14 @@
 
     let dartImpactTimers = [];
     let lastRenderedBoardKey = null;
+
+    function clearFinishHintTimer() {
+      if (finishHintDelayTimer) {
+        clearTimeout(finishHintDelayTimer);
+        finishHintDelayTimer = null;
+      }
+      finishHintPending = false;
+    }
 
     function clearDartImpactTimers() {
       dartImpactTimers.forEach((t) => clearTimeout(t));
@@ -1047,6 +1090,7 @@
     function switchVariantKeepState(targetVariant) {
       selectedVariant = targetVariant;
       activeMultiplier = null;
+      clearFinishHintTimer();
       renderAll();
       showToast(`Modus: ${getVariantLabel(targetVariant)}`);
     }
@@ -1133,7 +1177,7 @@
       track.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
       track.style.transform = `translate3d(${(-stripWidth + targetDx).toFixed(1)}px, 0, 0)`;
       setTimeout(() => {
-        if (shouldSwitch) { selectedVariant = getOtherVariant(selectedVariant); activeMultiplier = null; }
+        if (shouldSwitch) { selectedVariant = getOtherVariant(selectedVariant); activeMultiplier = null; clearFinishHintTimer(); }
         strip.classList.remove('visible');
         track.style.transition = 'none';
         track.style.transform = `translate3d(${(-stripWidth).toFixed(1)}px, 0, 0)`;
@@ -1269,6 +1313,7 @@
 
     function animateTurnShutter(mutatorFn, afterRenderFn) {
       if (shutterTimer) { clearTimeout(shutterTimer); shutterTimer = null; }
+      clearFinishHintTimer();
       mutatorFn();
       triggerFlipClockCascade();
       renderAll();
@@ -1637,49 +1682,153 @@
       });
     }
 
-    function getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft) {
-      if (score <= 0) return [];
-      const darts = Math.max(1, dartsLeft);
-      if (score > darts * 60) return [];
-      if (variant === 'classic' && darts >= 2) {
-        if (score === 120) return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
-        if (score === 110) return [{ spoken: 'Triple 20 und Bulls Eye', isPlainSingle: false }];
-        if (score === 100) return [{ spoken: 'zwei Mal Bulls Eye', isPlainSingle: false }, { spoken: 'Triple 20 und Doppel 20', isPlainSingle: false }];
+    /* ---- Einfachster Finish-Rechner (ab 180 abwaerts, bevorzugt grosse Single-Felder) ---- */
+    let cachedClassicBestByPoints = null;
+
+    function getClassicBestThrowByPoints() {
+      if (cachedClassicBestByPoints) return cachedClassicBestByPoints;
+      const map = new Map();
+      const register = (points, label, spoken, cost) => {
+        const prev = map.get(points);
+        if (!prev || cost < prev.cost) map.set(points, { points, label, spoken, cost });
+      };
+      for (let n = 1; n <= 20; n++) {
+        register(n, `${n}`, `${n}`, 10 + (20 - n) * 0.25);
+        register(n * 2, `D${n}`, `Doppel ${n}`, 42 + (20 - n) * 0.2);
+        register(n * 3, `T${n}`, `Triple ${n}`, 52 + (20 - n) * 0.2);
       }
-      const options = [];
+      register(25, 'Bull', 'Bull', 38);
+      register(50, 'Bulls Eye', 'Bulls Eye', 56);
+      cachedClassicBestByPoints = map;
+      return map;
+    }
+
+    function getBestFinishPath(score, variant, dartsLeft) {
+      const darts = Math.max(1, Math.min(3, Math.floor(dartsLeft || 1)));
+      if (score <= 0 || score > 180 || score > darts * 60) return null;
+
+      let bestPath = null;
+      let bestCost = Infinity;
+
+      const consider = (combo) => {
+        const totalCost = combo.reduce((sum, item) => sum + item.cost, 0);
+        if (totalCost < bestCost) {
+          bestCost = totalCost;
+          bestPath = combo;
+        }
+      };
+
       if (variant === 'classic') {
-        for (let n = 20; n >= 1; n--) { if (n * 3 === score) options.push({ spoken: `Triple ${n}`, isPlainSingle: false }); }
-        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
-        for (let n = 20; n >= 1; n--) { if (n * 2 === score) options.push({ spoken: `Doppel ${n}`, isPlainSingle: false }); }
-        if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
-        if (score >= 1 && score <= 20) options.push({ spoken: `${score}`, isPlainSingle: true });
+        const byPts = getClassicBestThrowByPoints();
+        const allThrows = Array.from(byPts.values());
+
+        if (byPts.has(score)) consider([byPts.get(score)]);
+
+        if (darts >= 2) {
+          for (let i = 0; i < allThrows.length; i++) {
+            const a = allThrows[i];
+            const rem = score - a.points;
+            if (rem > 0 && byPts.has(rem)) consider([a, byPts.get(rem)]);
+          }
+        }
+
+        if (darts >= 3) {
+          for (let i = 0; i < allThrows.length; i++) {
+            const a = allThrows[i];
+            if (a.points >= score) continue;
+            for (let j = i; j < allThrows.length; j++) {
+              const b = allThrows[j];
+              const rem = score - a.points - b.points;
+              if (rem > 0 && byPts.has(rem)) consider([a, b, byPts.get(rem)]);
+            }
+          }
+        }
       } else {
-        if (darts >= 2 && score === 120) return [{ spoken: 'zwei Mal Triple 20', isPlainSingle: false }];
-        if (score === 60) options.push({ spoken: 'Triple 20', isPlainSingle: false });
-        if (score === 50) options.push({ spoken: 'Bulls Eye', isPlainSingle: false });
-        if (score === 40) options.push({ spoken: 'Doppel 20', isPlainSingle: false });
-        if (score === 25) options.push({ spoken: 'Bull', isPlainSingle: false });
-        if (score === 20) options.push({ spoken: 'Single 20', isPlainSingle: true });
-        if (score < 20) {
-          const hasDouble = score % 2 === 0 && score / 2 <= 10;
-          const hasTriple = score % 3 === 0 && score / 3 <= 6;
-          if (hasDouble) options.push({ spoken: `Doppel ${score / 2}`, isPlainSingle: false });
-          if (hasTriple) options.push({ spoken: `Triple ${score / 3}`, isPlainSingle: false });
-          options.push({ spoken: `${score}`, isPlainSingle: !hasDouble && !hasTriple });
+        const mainThrows = [
+          { points: 20, label: '20', spoken: 'Single 20', cost: 10 },
+          { points: 25, label: 'Bull', spoken: 'Bull', cost: 38 },
+          { points: 40, label: 'D20', spoken: 'Doppel 20', cost: 42 },
+          { points: 50, label: 'Bulls Eye', spoken: 'Bulls Eye', cost: 56 },
+          { points: 60, label: 'T20', spoken: 'Triple 20', cost: 52 }
+        ];
+        const lastMap = new Map();
+        mainThrows.forEach((t) => lastMap.set(t.points, t));
+        for (let n = 1; n <= 19; n++) {
+          lastMap.set(n, { points: n, label: `${n}`, spoken: `${n}`, cost: 10 + (20 - n) * 0.25 });
+        }
+
+        if (lastMap.has(score)) consider([lastMap.get(score)]);
+
+        if (darts >= 2) {
+          for (const a of mainThrows) {
+            const rem = score - a.points;
+            if (rem > 0 && lastMap.has(rem)) consider([a, lastMap.get(rem)]);
+          }
+        }
+
+        if (darts >= 3) {
+          for (let i = 0; i < mainThrows.length; i++) {
+            const a = mainThrows[i];
+            for (let j = i; j < mainThrows.length; j++) {
+              const b = mainThrows[j];
+              const rem = score - a.points - b.points;
+              if (rem > 0 && lastMap.has(rem)) consider([a, b, lastMap.get(rem)]);
+            }
+          }
         }
       }
-      return options;
+
+      if (!bestPath) return null;
+      return [...bestPath].sort((a, b) => b.points - a.points);
+    }
+
+    function formatSpokenFinishPath(path) {
+      if (!Array.isArray(path) || path.length === 0) return null;
+      const groups = [];
+      path.forEach((item) => {
+        const last = groups[groups.length - 1];
+        if (last && last.spoken === item.spoken) last.count++;
+        else groups.push({ spoken: item.spoken, count: 1 });
+      });
+
+      const parts = groups.map((g) => {
+        if (g.count === 3) return `drei Mal ${g.spoken}`;
+        if (g.count === 2) return `zwei Mal ${g.spoken}`;
+        return g.spoken;
+      });
+
+      if (parts.length === 1) return `Finish möglich mit ${parts[0]}.`;
+      if (parts.length === 2) return `Finish möglich mit ${parts[0]} und ${parts[1]}.`;
+      return `Finish möglich mit ${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}.`;
     }
 
     function getSmartFinishTipSentence(score, variant, markAsAnnounced = false) {
       const dartsLeft = getRemainingDartsInCurrentTurn();
-      if (score <= 0 || score > dartsLeft * 60 || announcedFinishScoreInTurn === score) return null;
-      const options = getFinishOptionsWithinRemainingDarts(score, variant, dartsLeft);
-      if (options.length !== 1 && options.length !== 2) return null;
-      if (options.length === 1 && options[0].isPlainSingle) return null;
-      if (markAsAnnounced) announcedFinishScoreInTurn = score;
-      if (options.length === 1) return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken}?`;
-      return `Dein Restwert ist ${score}. Schaffst Du zu finishen mit ${options[0].spoken} oder ${options[1].spoken}?`;
+      const key = `${score}-${dartsLeft}-${variant}`;
+      if (score <= 0 || score > 180 || announcedFinishScoreInTurn === key) return null;
+      const bestPath = getBestFinishPath(score, variant, dartsLeft);
+      if (!bestPath) return null;
+      if (markAsAnnounced) announcedFinishScoreInTurn = key;
+      return formatSpokenFinishPath(bestPath);
+    }
+
+    function renderFinishHintBox(active, finished) {
+      const box = document.getElementById('finishHintBox');
+      if (!box) return;
+      if (!active || finished || isSwitchingTurn || finishHintPending || active.score <= 0 || active.score > 180) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const dartsLeft = getRemainingDartsInCurrentTurn();
+      const path = getBestFinishPath(active.score, selectedVariant, dartsLeft);
+      if (!path || path.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = path.slice(0, 3).map((item) => `<div class="finish-hint-row">${escapeHtml(item.label)}</div>`).join('');
+      box.classList.remove('hidden');
     }
 
     function openRulesModal() {
@@ -1717,6 +1866,8 @@
       if (isSoloGame()) {
         parts.push(`Runde ${roundNumber}.`);
         parts.push(`Restliche Punkte ${player.score}.`);
+        const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
+        if (finishSentence) parts.push(finishSentence);
       } else {
         if (players.length > 1) parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
         const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
@@ -2277,6 +2428,7 @@
       savePlayerProfilesToStorage(profiles);
       if (cursorJumpTimer) { clearTimeout(cursorJumpTimer); cursorJumpTimer = null; }
       if (flipClockTimer) { clearTimeout(flipClockTimer); flipClockTimer = null; }
+      clearFinishHintTimer();
       clearDartImpactTimers();
       lastRenderedBoardKey = null;
       resetUndoChainState(); flipClockActive = false; spotlightTransitionLock = false; cursorJumpTarget = 'end';
@@ -2350,7 +2502,7 @@
     function undoLastAction() {
       if (isSwitchingTurn) return;
       pulseKeyFeedback(document.getElementById('undoBtn'), { isRedKey: false });
-      triggerHaptic('single20'); playUndoSound(); clearSpotlightTimers();
+      triggerHaptic('single20'); playUndoSound(); clearSpotlightTimers(); clearFinishHintTimer();
       isSlidingSpotlightOut = false; revealAvatarDuringExit = false; spotlightTransitionLock = false;
       cancelSpeechQueue(); isAnnouncingNextPlayer = false;
 
@@ -2376,6 +2528,8 @@
 
     function handleThrow(label, points, isHit, dartsUsed = 1, soundType = 'single20') {
       if (isSwitchingTurn || isGameFinished()) return;
+
+      clearFinishHintTimer();
 
       if (undoChainActive && turnDarts.length > 0) {
         const lastEntry = turnDarts.pop();
@@ -2456,9 +2610,19 @@
           runAfterMinBoardDisplay(boardShowStart, 2400, () => finishTurnAfterAnnouncement());
         });
       } else {
-        const midFinishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-        if (midFinishSentence) speakGerman(midFinishSentence);
+        // 1 Sekunde abwarten, dann Finish-Vorschlag fuer die verbleibenden Pfeile anzeigen & ansagen
+        finishHintPending = true;
         renderAll();
+        finishHintDelayTimer = setTimeout(() => {
+          finishHintDelayTimer = null;
+          finishHintPending = false;
+          if (isSwitchingTurn || isGameFinished()) return;
+          const activeNow = players[currentPlayerIndex];
+          if (!activeNow) return;
+          renderFinishHintBox(activeNow, false);
+          const midFinishSentence = getSmartFinishTipSentence(activeNow.score, selectedVariant, true);
+          if (midFinishSentence) speakGerman(midFinishSentence);
+        }, 1000);
       }
     }
 
@@ -2566,7 +2730,6 @@
       else announcementParts.push(`Trefferquote ${quality} Prozent.`);
       if (hsInfo.isNewHighscore) announcementParts.push('Glückwunsch, neuer Highscore!');
 
-      // Alle uebrigen Spieler im Pool (inkl. Nachwurf-Teilnehmer) sauber auswerten
       const otherPoolIndices = activePoolIndices.filter((idx) => idx !== playerIdx);
       let nextFreeRank = rankAssigned + 1;
       otherPoolIndices
@@ -2614,6 +2777,7 @@
       const decision = pendingNextRankDecision; pendingNextRankDecision = null; if (!decision) return;
       if (playNext && Array.isArray(activePoolIndices) && activePoolIndices.length >= 2) {
         currentRankToAssign = decision.nextRank; currentPlayerIndex = activePoolIndices[0]; turnDarts = []; turnStartScore = players[currentPlayerIndex].score; announcedFinishScoreInTurn = null;
+        clearFinishHintTimer();
         isSwitchingTurn = true; isSlidingSpotlightOut = false; revealAvatarDuringExit = false;
         announceNextPlayerWithSpotlight(players[currentPlayerIndex], false, `Ausspielen um Platz ${currentRankToAssign}.`);
       } else {
@@ -2709,6 +2873,8 @@
       heroAvatarEl.src = (finished && !soloMode && winner) ? (winner.avatar || DEFAULT_AVATAR_URL) : (active.avatar || DEFAULT_AVATAR_URL);
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
+
+      renderFinishHintBox(active, finished);
 
       document.getElementById('activePlayerLabel').textContent =
         (finished && !soloMode && winner) ? `${winner.name} hat gewonnen` : (redemptionState ? `Nachwurf: ${active.name} ist dran` : `${active.name} ist dran`);
