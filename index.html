@@ -93,6 +93,11 @@
     .active-player-avatar-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; }
 
+    @keyframes finishHint3dWobble {
+      0%, 100% { transform: perspective(360px) rotateX(calc(var(--tilt-rx) * 1.4 + 4deg)) rotateY(calc(var(--tilt-ry) * 1.4 - 6deg)) translateZ(6px); }
+      50% { transform: perspective(360px) rotateX(calc(var(--tilt-rx) * 1.4 - 4deg)) rotateY(calc(var(--tilt-ry) * 1.4 + 6deg)) translateZ(6px); }
+    }
+
     .finish-hint-box {
       position: absolute;
       left: 2px;
@@ -101,19 +106,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       width: clamp(66px, 9.2vh, 92px);
       z-index: 10;
       pointer-events: none;
+      perspective: 420px;
+      transform-style: preserve-3d;
     }
     .finish-hint-box.hidden { display: none; }
     .finish-hint-row {
       width: 100%;
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 999px;
-      background: rgba(77, 107, 138, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.28);
+      background: rgba(77, 107, 138, 0.46);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        calc(var(--shadow-dx) * 0.45) calc(var(--shadow-dy) * 0.45) 14px rgba(15, 23, 42, 0.48),
+        0 5px 10px rgba(15, 23, 42, 0.34);
       color: #ffffff;
       font-size: 0.68rem;
       line-height: 1.22;
@@ -121,8 +132,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55);
+      transform-style: preserve-3d;
+      animation: finishHint3dWobble 3s ease-in-out infinite;
+      will-change: transform, box-shadow;
     }
+    .finish-hint-row:nth-child(2) { animation-delay: -0.6s; }
+    .finish-hint-row:nth-child(3) { animation-delay: -1.2s; }
 
     .player-avatar-hero { width: clamp(66px, 9.2vh, 92px); height: clamp(66px, 9.2vh, 92px); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 2.5px solid rgba(255, 255, 255, 0.96); box-shadow: var(--avatar-shadow-dx) var(--avatar-shadow-dy) 28px rgba(15, 23, 42, 0.74), 0 8px 18px rgba(15, 23, 42, 0.52), inset 0 2px 5px rgba(255, 255, 255, 0.72); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); opacity: 1; transform-style: preserve-3d; transform: perspective(380px) rotateX(calc(var(--tilt-rx) * 1.85)) rotateY(calc(var(--tilt-ry) * 1.85)) translate3d(calc(var(--parallax-x) * -0.28), calc(var(--parallax-y) * -0.28), 10px); transition: opacity 0.14s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out; will-change: transform, box-shadow, opacity; }
     .player-avatar-hero.hidden-during-overlay { opacity: 0; pointer-events: none; }
@@ -880,6 +896,7 @@
     let announcedFinishScoreInTurn = null;
     let finishHintDelayTimer = null;
     let finishHintPending = false;
+    let finishSpeechPauseTimer = null;
     let historyStack = [];
     let isSwitchingTurn = false;
     let gameOverState = false;
@@ -1312,6 +1329,7 @@
     function clearSpotlightTimers() {
       if (spotlightExitTimer) { clearTimeout(spotlightExitTimer); spotlightExitTimer = null; }
       if (avatarRevealTimer) { clearTimeout(avatarRevealTimer); avatarRevealTimer = null; }
+      if (finishSpeechPauseTimer) { clearTimeout(finishSpeechPauseTimer); finishSpeechPauseTimer = null; }
       removeFlyingAvatar();
     }
 
@@ -1664,8 +1682,11 @@
       requestAnimationFrame(() => {
         if (spotlightEl) { void spotlightEl.offsetHeight; spotlightEl.classList.remove('slide-in-ready'); spotlightEl.classList.add('visible'); }
       });
-      const fullText = prefixText ? `${prefixText} ${formatTurnAnnouncement(player, isRedemption)}` : formatTurnAnnouncement(player, isRedemption);
-      speakGerman(fullText, () => {
+
+      const { baseText, finishText } = buildTurnAnnouncementParts(player, isRedemption);
+      const firstSpoken = prefixText ? `${prefixText} ${baseText}`.trim() : baseText;
+
+      const finishSpotlightExit = () => {
         const startedFlight = launchSpotlightAvatarFlight(player);
         isSlidingSpotlightOut = true;
         renderAll();
@@ -1683,6 +1704,17 @@
           spotlightTransitionLock = false;
           renderAll();
         }, exitDuration);
+      };
+
+      speakGerman(firstSpoken, () => {
+        if (finishText) {
+          finishSpeechPauseTimer = setTimeout(() => {
+            finishSpeechPauseTimer = null;
+            speakGerman(finishText, finishSpotlightExit);
+          }, 1000);
+        } else {
+          finishSpotlightExit();
+        }
       });
     }
 
@@ -1865,23 +1897,18 @@
       return `<span>${escapeHtml(label)}</span>`;
     }
 
-    function formatTurnAnnouncement(player, isRedemption) {
-      const parts = [];
+    function buildTurnAnnouncementParts(player, isRedemption) {
+      const baseParts = [];
+      const finishText = getSmartFinishTipSentence(player.score, selectedVariant, true);
       if (isSoloGame()) {
-        parts.push(`Runde ${roundNumber}.`);
-        parts.push(`Restliche Punkte ${player.score}.`);
-        const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-        if (finishSentence) parts.push(finishSentence);
+        baseParts.push(`Runde ${roundNumber}.`);
+        baseParts.push(`Restliche Punkte ${player.score}.`);
       } else {
-        if (players.length > 1) parts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
-        const finishSentence = getSmartFinishTipSentence(player.score, selectedVariant, true);
-        if (finishSentence) parts.push(finishSentence);
-        else {
-          const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
-          if (!isFreshStartInFirstRound) parts.push(`Restliche Punkte ${player.score}.`);
-        }
+        if (players.length > 1) baseParts.push(isRedemption ? `Nachwurf für ${player.name}.` : `${player.name} ist dran.`);
+        const isFreshStartInFirstRound = roundNumber === 1 && player.score === selectedMode && player.totalDarts === 0;
+        if (!isFreshStartInFirstRound || finishText) baseParts.push(`Restliche Punkte ${player.score}.`);
       }
-      return parts.join(' ').trim();
+      return { baseText: baseParts.join(' ').trim(), finishText };
     }
 
     function getDartRelativeQuality(points) { return (Math.max(0, Number(points) || 0) / QUALITY_BASELINE_POINTS) * 100; }
@@ -2015,6 +2042,7 @@
 
     function cancelSpeechQueue() {
       speechSequenceId++;
+      if (finishSpeechPauseTimer) { clearTimeout(finishSpeechPauseTimer); finishSpeechPauseTimer = null; }
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     }
 
