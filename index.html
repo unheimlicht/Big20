@@ -88,36 +88,40 @@
     .card-meta-subrow, .card-hs-detail-line { display: none; }
     .card-variant-label { font-size: 0.72rem; line-height: 1.15; color: var(--accent-blue-deep); text-shadow: var(--text-shadow-light); white-space: nowrap; flex-shrink: 0; }
 
-    .active-player-banner { display: flex; justify-content: flex-start; align-items: flex-start; gap: 10px; perspective: 600px; }
-    .active-player-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; width: 100%; padding-left: 2px; }
+    .active-player-banner { display: flex; justify-content: flex-start; align-items: center; gap: 10px; perspective: 600px; }
+    .active-player-left { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding-left: 2px; }
     .active-player-avatar-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-    .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; padding-top: 4px; }
+    .active-player-text-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; padding-left: 4px; }
 
     .finish-hint-box {
-      margin-top: 5px;
+      position: absolute;
+      left: 2px;
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      width: 100%;
-      max-width: 96px;
+      width: clamp(66px, 9.2vh, 92px);
+      z-index: 10;
+      pointer-events: none;
     }
     .finish-hint-box.hidden { display: none; }
     .finish-hint-row {
       width: 100%;
       padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(254, 240, 138, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22);
-      color: #0f172a;
+      background: rgba(77, 107, 138, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.28);
+      color: #ffffff;
       font-size: 0.68rem;
-      line-height: 1.2;
+      line-height: 1.22;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
     }
 
     .player-avatar-hero { width: clamp(66px, 9.2vh, 92px); height: clamp(66px, 9.2vh, 92px); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 2.5px solid rgba(255, 255, 255, 0.96); box-shadow: var(--avatar-shadow-dx) var(--avatar-shadow-dy) 28px rgba(15, 23, 42, 0.74), 0 8px 18px rgba(15, 23, 42, 0.52), inset 0 2px 5px rgba(255, 255, 255, 0.72); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); opacity: 1; transform-style: preserve-3d; transform: perspective(380px) rotateX(calc(var(--tilt-rx) * 1.85)) rotateY(calc(var(--tilt-ry) * 1.85)) translate3d(calc(var(--parallax-x) * -0.28), calc(var(--parallax-y) * -0.28), 10px); transition: opacity 0.14s ease-out, transform 0.14s ease-out, box-shadow 0.14s ease-out; will-change: transform, box-shadow, opacity; }
@@ -135,7 +139,7 @@
       50% { transform: perspective(440px) rotateX(calc(var(--tilt-rx) * 1.45 - 2.4deg)) rotateY(calc(var(--tilt-ry) * 1.45 + 3.2deg)) translateZ(8px); }
     }
 
-    .score-value-row { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin: 5px auto 3px; }
+    .score-value-row { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; margin: 5px auto 3px; min-height: 54px; }
     .main-score { font-size: 3.3rem; color: var(--wallpaper-blue); line-height: 1.0; margin: 0 auto; padding: 2px 14px; border-radius: 14px; text-align: center; transform-style: preserve-3d; text-shadow: var(--score-glow-dx) var(--score-glow-dy) 18px rgba(255, 255, 255, 0.98), 0 0 28px rgba(147, 197, 253, 0.85), 0 0 12px rgba(255, 255, 255, 0.95), 0 2px 5px rgba(15, 23, 42, 0.36); animation: score3dTilt 3.2s ease-in-out infinite; will-change: transform, text-shadow; }
 
     @keyframes undoCircleBlink {
@@ -423,7 +427,7 @@
       .active-player-banner { width: 100%; justify-content: center; margin-top: clamp(8px, 2.2vh, 18px); }
       .active-player-left { flex-direction: column; align-items: center; justify-content: center; gap: 0; padding-left: 0; }
       .active-player-avatar-col { width: 100%; }
-      .finish-hint-box { max-width: 150px; }
+      .finish-hint-box { width: 64px; left: 2px; }
       .player-avatar-hero { width: min(clamp(96px, 26vh, 148px), 52vw); height: min(clamp(96px, 26vh, 148px), 52vw); border-width: 3px; }
       .active-player-text-col { display: contents; }
       #activePlayerLabel { order: 1; text-align: center; margin-top: clamp(4px, 1.2vh, 10px); font-size: clamp(1.05rem, 3.3vh, 1.45rem); line-height: 1.08; }
@@ -577,7 +581,6 @@
             <div class="active-player-left">
               <div class="active-player-avatar-col">
                 <img class="player-avatar-hero" id="activePlayerAvatar" src="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" alt="" />
-                <div class="finish-hint-box hidden" id="finishHintBox"></div>
               </div>
               <div class="active-player-text-col">
                 <span id="activePlayerLabel">Spieler 1 ist dran</span>
@@ -586,6 +589,7 @@
             </div>
           </div>
           <div class="score-value-row">
+            <div class="finish-hint-box hidden" id="finishHintBox"></div>
             <div class="main-score" id="mainScore">301</div>
             <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
           </div>
@@ -2610,7 +2614,6 @@
           runAfterMinBoardDisplay(boardShowStart, 2400, () => finishTurnAfterAnnouncement());
         });
       } else {
-        // 1 Sekunde abwarten, dann Finish-Vorschlag fuer die verbleibenden Pfeile anzeigen & ansagen
         finishHintPending = true;
         renderAll();
         finishHintDelayTimer = setTimeout(() => {
