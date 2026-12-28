@@ -120,7 +120,7 @@
     .status-badge { display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: rgba(219, 234, 254, 0.36); border: 1px solid rgba(255, 255, 255, 0.65); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32); color: var(--accent-blue-deep); font-size: 0.74rem; text-shadow: var(--text-shadow-light); }
     .status-badge.redemption { background: rgba(245, 158, 11, 0.32); color: #78350f; }
 
-    /* Scharfe, ruhige SVG-Dartscheibe mit schwarzem Porzellan-Aussenring & tiefem Schatten */
+    /* Scharfe, schattierte SVG-Dartscheibe mit leuchtendem Trefferfeld */
     .board-markers-overlay {
       position: fixed;
       top: 50%;
@@ -152,8 +152,10 @@
         filter: none;
       }
       100% {
-        opacity: 0.82;
-        filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+        opacity: 0.94;
+        filter:
+          drop-shadow(0 0 5px rgba(254, 240, 138, 0.98))
+          drop-shadow(0 0 11px rgba(250, 204, 21, 0.85));
       }
     }
 
@@ -435,13 +437,31 @@
     .rules-dart-red { color: var(--accent-red); font-size: 1.1rem; line-height: 1; }
     .rules-list { text-align: left; font-size: 0.84rem; line-height: 1.5; color: #0f172a; margin: 0 0 14px; padding-left: 16px; }
     .rules-list li { margin-bottom: 6px; }
-    .modal-box h2 { margin: 0 0 12px; font-size: 1.22rem; line-height: 1.3; text-align: center; color: #0f172a; text-shadow: var(--text-shadow-light); }
+    .modal-box h2 { margin: 0 0 10px; font-size: 1.24rem; line-height: 1.25; text-align: center; color: #0f172a; text-shadow: var(--text-shadow-light); }
+
+    .winner-hero-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 6px; position: relative; }
+    .winner-hero-avatar { width: 92px; height: 92px; aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.96); box-shadow: 0 14px 28px rgba(15, 23, 42, 0.45); background: rgba(255, 255, 255, 0.4); }
+    .winner-trophy-badge { position: absolute; bottom: -4px; right: calc(50% - 48px); font-size: 1.55rem; filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.45)); }
+
+    .standings-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 210px; overflow-y: auto; padding-right: 2px; }
+    .standings-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.36); border: 1px solid rgba(255, 255, 255, 0.72); font-size: 0.86rem; line-height: 1.25; }
+    .standings-row.is-first { background: rgba(219, 234, 254, 0.56); border-color: rgba(77, 107, 138, 0.65); }
+    .standings-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .standings-avatar { width: 26px; height: 26px; aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.92); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); }
+    .standings-rank { font-size: 0.78rem; color: var(--accent-blue-deep); white-space: nowrap; }
+    .standings-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .standings-stats { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 0.82rem; color: #334155; }
+
     .record-banner { background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(2, 132, 199, 0.25)); border: 1px solid rgba(255, 255, 255, 0.72); color: var(--accent-blue-deep); border-radius: 10px; padding: 7px 10px; font-size: 0.86rem; margin-bottom: 10px; text-align: center; }
     .hs-compare-box { background: rgba(255, 255, 255, 0.34); border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 10px; padding: 9px 10px; margin-top: 10px; text-align: left; font-size: 0.8rem; line-height: 1.45; color: #0f172a; }
     .hs-compare-title { font-size: 0.78rem; color: var(--accent-blue-deep); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .hs-compare-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed rgba(15, 23, 42, 0.16); }
+    .hs-compare-scroll { max-height: 175px; overflow-y: auto; padding-right: 3px; }
+    .hs-compare-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 3px; border-bottom: 1px dashed rgba(15, 23, 42, 0.16); }
     .hs-compare-row:last-child { border-bottom: none; }
-    .hs-compare-row.highlight-you { background: rgba(37, 99, 235, 0.18); border-radius: 5px; padding: 2px 5px; color: var(--accent-blue-deep); }
+    .hs-compare-row.highlight-you { background: rgba(37, 99, 235, 0.18); border-radius: 6px; padding: 4px 6px; color: var(--accent-blue-deep); }
+    .hs-player-cell { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .hs-avatar { width: 22px; height: 22px; aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255, 255, 255, 0.9); flex-shrink: 0; background: rgba(255, 255, 255, 0.4); }
+
     .mode-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .mode-btn { padding: 8px 0; border: 2px solid rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.34); border-radius: 9px; font-size: 0.9rem; cursor: pointer; color: #0f172a; }
     .mode-btn.selected { border-color: var(--accent-blue-deep); background: rgba(77, 107, 138, 0.34); color: #0f172a; }
@@ -484,8 +504,9 @@
     .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .choice-yes { padding: 10px; background: rgba(54, 79, 107, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 9px; font-size: 0.94rem; cursor: pointer; text-shadow: none; }
     .choice-no { padding: 10px; background: rgba(255, 255, 255, 0.38); color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 9px; font-size: 0.94rem; cursor: pointer; }
-    .highscore-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 12px; }
-    .highscore-table th, .highscore-table td { padding: 7px 4px; border-bottom: 1px solid rgba(15, 23, 42, 0.14); text-align: left; line-height: 1.3; }
+    .highscore-scroll-wrap { max-height: 52vh; overflow-y: auto; margin-bottom: 10px; padding-right: 2px; }
+    .highscore-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .highscore-table th, .highscore-table td { padding: 7px 4px; border-bottom: 1px solid rgba(15, 23, 42, 0.14); text-align: left; line-height: 1.3; vertical-align: middle; }
     .highscore-table th:not(:first-child), .highscore-table td:not(:first-child) { text-align: right; }
     .toast { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; line-height: 1.3; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.56); z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.24s ease; max-width: 90%; text-align: center; }
     .toast.show { opacity: 1; }
@@ -650,8 +671,8 @@
   <div class="modal-backdrop hidden" id="nextRankModal">
     <div class="modal-box" style="text-align: center;">
       <h2 id="nextRankTitle">Platz 1 vergeben!</h2>
-      <div id="nextRankStandings" style="text-align:left; font-size:0.84rem; line-height:1.55; color:#0f172a; background:rgba(255,255,255,0.34); border:1px solid rgba(255,255,255,0.65); border-radius:10px; padding:10px; margin-bottom:10px;"></div>
-      <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 0 0 8px; line-height: 1.45;"></p>
+      <div id="nextRankStandings"></div>
+      <p id="nextRankText" style="font-size: 0.9rem; color: #0f172a; margin: 4px 0 8px; line-height: 1.45;"></p>
       <div class="choice-row">
         <button class="choice-yes" onclick="confirmPlayNextRank(true)">Ja</button>
         <button class="choice-no" onclick="confirmPlayNextRank(false)">Nein</button>
@@ -661,10 +682,13 @@
 
   <div class="modal-backdrop winner-clear-backdrop hidden" id="winnerModal" onclick="closeWinnerModal(event)">
     <div class="modal-box" style="text-align: center;" onclick="event.stopPropagation()">
-      <div style="font-size: 2.6rem; margin-bottom: 6px;">&#127942;</div>
+      <div class="winner-hero-wrap">
+        <img class="winner-hero-avatar" id="winnerHeroAvatar" src="https://raw.githubusercontent.com/unheimlicht/Big20/3357284386a78b191cd249711d2dd617b718942b/PXL_20241105_175115947~2.jpg" alt="" />
+        <span class="winner-trophy-badge">&#127942;</span>
+      </div>
       <h2 id="winnerTitle">Spieler 1 gewinnt!</h2>
       <div id="winnerRecordBanner"></div>
-      <div id="winnerSummary" style="font-size: 0.9rem; color: #0f172a; margin-bottom: 14px; line-height: 1.55;"></div>
+      <div id="winnerSummary" style="font-size: 0.9rem; color: #0f172a; margin-bottom: 12px; line-height: 1.45;"></div>
       <div class="choice-row" style="margin-top: 0;">
         <button class="start-btn" onclick="startNewRoundWithCurrentProfiles()">Neues Spiel</button>
         <button class="choice-no" onclick="closeWinnerModal()">Schließen</button>
@@ -675,7 +699,7 @@
   <div class="modal-backdrop hidden" id="highscoreModal" onclick="closeHighscoreModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h2 id="highscoreModalTitle">&#127942; Highscore Top 10</h2>
-      <div id="highscoreContent"></div>
+      <div class="highscore-scroll-wrap" id="highscoreContent"></div>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
         <button class="choice-no" style="flex: 1;" onclick="resetHighscore()">Löschen</button>
         <button class="start-btn" style="flex: 2;" onclick="closeHighscoreModal()">Schließen</button>
@@ -927,6 +951,16 @@
       undoChainActive = false;
       undoMarkedSlotIndex = -1;
       undoMarkedPlayerId = null;
+    }
+
+    function getAvatarForPlayerName(name) {
+      const key = String(name || '').trim().toLowerCase();
+      if (!key) return DEFAULT_AVATAR_URL;
+      const inCurrent = players.find((p) => p.name.trim().toLowerCase() === key && p.avatar);
+      if (inCurrent) return inCurrent.avatar;
+      const inKnown = getKnownPlayers().find((k) => k.name.trim().toLowerCase() === key && k.avatar);
+      if (inKnown) return inKnown.avatar;
+      return DEFAULT_AVATAR_URL;
     }
 
     function formatDartsListSummary(dartsList) {
@@ -1289,7 +1323,7 @@
     function openHighscoreModalFromMenu() { openHighscoreModal(); }
     function openRulesModalFromMenu() { openRulesModal(); }
 
-    /* ---- Invertierte Porzellan-SVG-Dartscheibe & gelb leuchtendes Trefferfeld ---- */
+    /* ---- Schattierte Porzellan-SVG-Dartscheibe & gelb leuchtendes Trefferfeld ---- */
     const DARTBOARD_NUM_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
     function dartSectorPath(rIn, rOut, a0, a1) {
@@ -1306,10 +1340,10 @@
       const styleAttr = `style="--glow-delay: ${glowDelayMs}ms;"`;
 
       if (dart.label === 'Bulls Eye') {
-        return `<circle cx="150" cy="150" r="7" fill="#fde047" stroke="#fef08a" stroke-width="1.5" class="hit-segment-glow" ${styleAttr} />`;
+        return `<circle cx="150" cy="150" r="7" fill="#fef08a" stroke="#fde047" stroke-width="1.6" class="hit-segment-glow" ${styleAttr} />`;
       }
       if (dart.label === 'Bull') {
-        return `<path d="M150,134 A16,16 0 1,1 149.99,134 Z M150,143 A7,7 0 1,0 150.01,143 Z" fill="#fde047" fill-rule="evenodd" stroke="#fef08a" stroke-width="1.2" class="hit-segment-glow" ${styleAttr} />`;
+        return `<path d="M150,134 A16,16 0 1,1 149.99,134 Z M150,143 A7,7 0 1,0 150.01,143 Z" fill="#fef08a" fill-rule="evenodd" stroke="#fde047" stroke-width="1.3" class="hit-segment-glow" ${styleAttr} />`;
       }
 
       let sectorNum = 20;
@@ -1332,12 +1366,12 @@
       const a1 = mid + segAngle / 2;
 
       if (kind === 'triple') {
-        return `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="#fde047" stroke="#fef08a" stroke-width="1.4" class="hit-segment-glow" ${styleAttr} />`;
+        return `<path d="${dartSectorPath(58, 68, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.5" class="hit-segment-glow" ${styleAttr} />`;
       }
       if (kind === 'double') {
-        return `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="#fde047" stroke="#fef08a" stroke-width="1.4" class="hit-segment-glow" ${styleAttr} />`;
+        return `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.5" class="hit-segment-glow" ${styleAttr} />`;
       }
-      return `<path d="${dartSectorPath(68, 102, a0, a1)}" fill="#fde047" stroke="#fef08a" stroke-width="1.2" class="hit-segment-glow" ${styleAttr} />`;
+      return `<path d="${dartSectorPath(68, 102, a0, a1)}" fill="#fef08a" stroke="#fde047" stroke-width="1.3" class="hit-segment-glow" ${styleAttr} />`;
     }
 
     function buildSharpDartboardSvg(highlightsMarkup = '') {
@@ -1361,7 +1395,6 @@
         paths += `<path d="${dartSectorPath(68, 102, a0, a1)}" fill="${singleColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
         paths += `<path d="${dartSectorPath(102, 112, a0, a1)}" fill="${ringColor}" stroke="#cbd5e1" stroke-width="0.75" />`;
 
-        // Invertiertes Porzellan-Blueten- & Rankenmuster auf schwarzem Grund
         const rotDeg = ((a1 * 180) / Math.PI + 90).toFixed(2);
         porcelainMotifs += `
           <g transform="rotate(${rotDeg} 150 150)" opacity="0.42">
@@ -1389,6 +1422,10 @@
               <stop offset="70%" stop-color="#0f172a" />
               <stop offset="100%" stop-color="#020617" />
             </radialGradient>
+            <radialGradient id="boardShadeOverlay" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="rgba(15, 23, 42, 0.24)" />
+              <stop offset="100%" stop-color="rgba(15, 23, 42, 0.44)" />
+            </radialGradient>
           </defs>
           <circle cx="150" cy="150" r="146" fill="url(#darkPorcelainRimGrad)" stroke="#4d6b8a" stroke-width="3" />
           <circle cx="150" cy="150" r="142.5" fill="none" stroke="#93c5fd" stroke-width="0.9" stroke-dasharray="2.5 3" opacity="0.55" />
@@ -1398,6 +1435,7 @@
           ${paths}
           <circle cx="150" cy="150" r="16" fill="#15803d" stroke="#cbd5e1" stroke-width="0.9" />
           <circle cx="150" cy="150" r="7" fill="#dc2626" stroke="#cbd5e1" stroke-width="0.9" />
+          <circle cx="150" cy="150" r="113" fill="url(#boardShadeOverlay)" />
           ${highlightsMarkup}
           ${labels}
         </svg>
@@ -1895,7 +1933,10 @@
       if (list.length === 0) {
         container.innerHTML = `<p style="text-align:center; color:#0f172a; font-size:0.88rem; line-height:1.5;">Noch keine ${escapeHtml(variantName)}-Top-10-Einträge gespeichert.</p>`;
       } else {
-        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => `<tr><td><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></td><td><strong>${pad3(item.quality)}%</strong></td><td>${pad2(item.darts)}W</td></tr>`).join('');
+        const rows = list.slice(0, TOP10_LIMIT).map((item, idx) => {
+          const av = getAvatarForPlayerName(item.name);
+          return `<tr><td><span class="hs-player-cell"><img class="hs-avatar" src="${escapeHtml(av)}" alt="" /><span><strong>#${pad2(idx + 1)}</strong> ${escapeHtml(item.name)} <span>(${item.mode})</span></span></span></td><td><strong>${pad3(item.quality)}%</strong></td><td>${pad2(item.darts)}W</td></tr>`;
+        }).join('');
         container.innerHTML = `<table class="highscore-table"><thead><tr><th>Platz / Spieler</th><th>Quote</th><th>Würfe</th></tr></thead><tbody>${rows}</tbody></table>`;
       }
       document.getElementById('highscoreModal').classList.remove('hidden');
@@ -2440,7 +2481,7 @@
         const nextIdx = redemptionState.remainingPoolIndices.shift();
         animateTurnShutter(() => { currentPlayerIndex = nextIdx; players[currentPlayerIndex].lastTurnDarts = []; turnDarts = []; turnStartScore = players[currentPlayerIndex].score; announcedFinishScoreInTurn = null; }, () => announceNextPlayerWithSpotlight(players[nextIdx], true));
       } else {
-        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign, []);
+        finalizeRankAssignment(currentPlayerIndex, currentRankToAssign);
       }
     }
 
@@ -2465,44 +2506,82 @@
         animateTurnShutter(() => { currentPlayerIndex = nextIdx; players[currentPlayerIndex].lastTurnDarts = []; turnDarts = []; turnStartScore = players[currentPlayerIndex].score; announcedFinishScoreInTurn = null; }, () => announceNextPlayerWithSpotlight(players[nextIdx], true));
       } else {
         const winnerIdx = redemptionState.candidatePlayerIndex; const rankAssigned = redemptionState.pendingRank;
-        const finishedRedemptionList = redemptionState.completedRedemptionIndices || [];
-        redemptionState = null; finalizeRankAssignment(winnerIdx, rankAssigned, finishedRedemptionList);
+        redemptionState = null; finalizeRankAssignment(winnerIdx, rankAssigned);
       }
     }
 
     function buildStandingsHtml() {
-      return [...players].sort((a, b) => {
+      const sorted = [...players].sort((a, b) => {
         if (a.rank !== null && b.rank !== null) return a.rank - b.rank;
         if (a.rank !== null) return -1; if (b.rank !== null) return 1;
-        return (a.score - b.score) || ((getPlayerQualityPercent(b) ?? 0) - (getPlayerQualityPercent(a) ?? 0));
-      }).map((p) => `<div><strong>${p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`}:</strong> ${escapeHtml(p.name)} (${pad2(p.totalDarts)}W, ${pad3(getPlayerQualityPercent(p) ?? 0)}%)</div>`).join('');
+        return (a.score - b.score) || (a.totalDarts - b.totalDarts) || ((getPlayerQualityPercent(b) ?? 0) - (getPlayerQualityPercent(a) ?? 0));
+      });
+      const rows = sorted.map((p) => {
+        const rankLabel = p.rank ? `Platz ${pad2(p.rank)}` : `Rest ${p.score}`;
+        const av = p.avatar || DEFAULT_AVATAR_URL;
+        return `
+          <div class="standings-row ${p.rank === 1 ? 'is-first' : ''}">
+            <span class="standings-left">
+              <img class="standings-avatar" src="${escapeHtml(av)}" alt="" />
+              <span class="standings-rank">${escapeHtml(rankLabel)}</span>
+              <strong class="standings-name">${escapeHtml(p.name)}</strong>
+            </span>
+            <span class="standings-stats">${pad2(p.totalDarts)}W &bull; ${pad3(getPlayerQualityPercent(p) ?? 0)}%</span>
+          </div>
+        `;
+      }).join('');
+      return `<div class="standings-list">${rows}</div>`;
     }
 
     function buildHighscoreComparisonHtml(winner, quality, hsInfo) {
-      const list = hsInfo.list || getHighscores(selectedVariant); const top5 = list.slice(0, 5);
-      const posText = `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}`;
+      const list = (hsInfo && hsInfo.list) ? hsInfo.list : getHighscores(selectedVariant);
+      const top10 = list.slice(0, TOP10_LIMIT);
+      const posText = hsInfo ? `Top-10-Rang: <strong>#${pad2(hsInfo.boardPosition)}</strong> von ${pad2(hsInfo.totalEntries)}` : `Top ${pad2(top10.length)}`;
       const diffFromTop = list.length > 0 ? quality - list[0].quality : 0;
-      const diffLabel = hsInfo.boardPosition === 1 ? 'Neue Bestmarke!' : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
-      const rowsHtml = top5.map((item, idx) => `<div class="hs-compare-row ${item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality ? 'highlight-you' : ''}"><span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span><span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span></div>`).join('');
-      return `<div class="hs-compare-box"><div class="hs-compare-title">&#127942; Highscore Top 10</div><div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div>${rowsHtml}</div>`;
+      const diffLabel = (hsInfo && hsInfo.boardPosition === 1) ? 'Neue Bestmarke!' : (diffFromTop >= 0 ? `Gleichauf mit #1 (${pad3(list[0].quality)}%)` : `${Math.abs(diffFromTop)}% unter #1 (${list[0].name})`);
+      const rowsHtml = top10.map((item, idx) => {
+        const av = getAvatarForPlayerName(item.name);
+        const isYou = item.name.trim().toLowerCase() === winner.name.trim().toLowerCase() && item.quality === quality;
+        return `
+          <div class="hs-compare-row ${isYou ? 'highlight-you' : ''}">
+            <span class="hs-player-cell">
+              <img class="hs-avatar" src="${escapeHtml(av)}" alt="" />
+              <span>#${pad2(idx + 1)} ${escapeHtml(item.name)}</span>
+            </span>
+            <span><strong>${pad3(item.quality)}%</strong> (${pad2(item.darts)}W)</span>
+          </div>
+        `;
+      }).join('');
+      return `<div class="hs-compare-box"><div class="hs-compare-title">&#127942; Highscore Top 10</div><div style="margin-bottom:5px;">${posText} &bull; ${escapeHtml(diffLabel)}</div><div class="hs-compare-scroll">${rowsHtml}</div></div>`;
     }
 
-    function finalizeRankAssignment(playerIdx, rankAssigned, finishedRedemptionList = []) {
-      const winner = players[playerIdx]; winner.rank = rankAssigned; const hsInfo = recordHighscore(winner, rankAssigned);
-      const quality = getPlayerQualityPercent(winner) ?? 0; const solo = isSoloGame(); const announcementParts = [];
-      if (!solo) announcementParts.push(`${winner.name} hat gewonnen mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`);
+    function finalizeRankAssignment(playerIdx, rankAssigned) {
+      const winner = players[playerIdx];
+      winner.rank = rankAssigned;
+      const hsInfo = recordHighscore(winner, rankAssigned);
+      const quality = getPlayerQualityPercent(winner) ?? 0;
+      const solo = isSoloGame();
+      const announcementParts = [];
+      if (!solo) announcementParts.push(`${winner.name} ist auf Platz ${rankAssigned} mit ${winner.totalDarts} Würfen. Trefferquote ${quality} Prozent`);
       else announcementParts.push(`Trefferquote ${quality} Prozent.`);
       if (hsInfo.isNewHighscore) announcementParts.push('Glückwunsch, neuer Highscore!');
 
-      const remainingAfterFilter = activePoolIndices.filter((idx) => idx !== playerIdx && !finishedRedemptionList.includes(idx));
+      // Alle uebrigen Spieler im Pool (inkl. Nachwurf-Teilnehmer) sauber auswerten
+      const otherPoolIndices = activePoolIndices.filter((idx) => idx !== playerIdx);
       let nextFreeRank = rankAssigned + 1;
-      remainingAfterFilter.filter((idx) => players[idx].rank === null && players[idx].score === 0).sort((a, b) => (players[a].totalDarts - players[b].totalDarts) || ((getPlayerQualityPercent(players[b]) ?? 0) - (getPlayerQualityPercent(players[a]) ?? 0))).forEach((zIdx) => {
-        players[zIdx].rank = nextFreeRank; recordHighscore(players[zIdx], nextFreeRank);
-        announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`); nextFreeRank++;
-      });
+      otherPoolIndices
+        .filter((idx) => players[idx].rank === null && players[idx].score === 0)
+        .sort((a, b) => (players[a].totalDarts - players[b].totalDarts) || ((getPlayerQualityPercent(players[b]) ?? 0) - (getPlayerQualityPercent(players[a]) ?? 0)))
+        .forEach((zIdx) => {
+          players[zIdx].rank = nextFreeRank;
+          recordHighscore(players[zIdx], nextFreeRank);
+          announcementParts.push(`${players[zIdx].name} ist auf Platz ${nextFreeRank}.`);
+          nextFreeRank++;
+        });
 
-      const remainingPlayers = remainingAfterFilter.filter((idx) => players[idx].rank === null && players[idx].score > 0);
-      activePoolIndices = remainingPlayers; const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
+      const remainingPlayers = otherPoolIndices.filter((idx) => players[idx].rank === null && players[idx].score > 0);
+      activePoolIndices = remainingPlayers;
+      const hasOpenPointsToPlay = remainingPlayers.some((idx) => players[idx].score > 0);
       const announcement = announcementParts.join(' ');
 
       if (players.length >= 3 && remainingPlayers.length >= 2 && hasOpenPointsToPlay) {
@@ -2516,11 +2595,16 @@
           document.getElementById('nextRankModal').classList.remove('hidden');
         });
       } else {
-        if (remainingPlayers.length === 1 && players[remainingPlayers[0]].rank === null) { players[remainingPlayers[0]].rank = nextFreeRank; recordHighscore(players[remainingPlayers[0]], nextFreeRank); }
-        gameOverState = true; if (hsInfo.isNewHighscore) playNewHighscoreSound();
+        if (remainingPlayers.length === 1 && players[remainingPlayers[0]].rank === null) {
+          players[remainingPlayers[0]].rank = nextFreeRank;
+          recordHighscore(players[remainingPlayers[0]], nextFreeRank);
+        }
+        gameOverState = true;
+        if (hsInfo.isNewHighscore) playNewHighscoreSound();
         speakGerman(announcement, () => {
           isSwitchingTurn = false; isAnnouncingNextPlayer = false; isSlidingSpotlightOut = false; revealAvatarDuringExit = false; spotlightTransitionLock = false;
-          renderAll(); showFinalWinnerModal(winner, quality, hsInfo);
+          renderAll();
+          showFinalWinnerModal(hsInfo);
         });
       }
     }
@@ -2535,16 +2619,21 @@
       } else {
         gameOverState = true; renderAll();
         if (decision.hsInfo && decision.hsInfo.isNewHighscore) playNewHighscoreSound();
-        showFinalWinnerModal(decision.winner, decision.quality, decision.hsInfo);
+        showFinalWinnerModal(decision.hsInfo);
       }
     }
 
-    function showFinalWinnerModal(winner, quality, hsInfo = null) {
+    function showFinalWinnerModal(hsInfo = null) {
+      const overallWinner = getWinnerPlayer();
+      const overallQuality = getPlayerQualityPercent(overallWinner) ?? 0;
+      const heroImg = document.getElementById('winnerHeroAvatar');
+      if (heroImg) heroImg.src = overallWinner.avatar || DEFAULT_AVATAR_URL;
+
       const bannerEl = document.getElementById('winnerRecordBanner');
       bannerEl.innerHTML = (hsInfo && hsInfo.isNewHighscore) ? `<div class="record-banner">&#127881; Glückwunsch – Neuer Top-10-Highscore! (#${pad2(hsInfo.boardPosition)})</div>` : '';
-      const compareHtml = hsInfo ? buildHighscoreComparisonHtml(winner, quality, hsInfo) : '';
-      document.getElementById('winnerTitle').textContent = isSoloGame() ? 'Runde beendet!' : `${winner.name} gewinnt!`;
-      document.getElementById('winnerSummary').innerHTML = `${isSoloGame() ? '' : `<strong>${escapeHtml(winner.name)}</strong> hat gewonnen mit `}<strong>${pad2(winner.totalDarts)}</strong> Würfen.<br>Trefferquote: <strong>${pad3(quality)}%</strong><hr style="border:none; border-top:1px solid rgba(15,23,42,0.16); margin:10px 0;"><div style="text-align:left; font-size:0.84rem; line-height:1.55;">${buildStandingsHtml()}</div>${compareHtml}`;
+      const compareHtml = buildHighscoreComparisonHtml(overallWinner, overallQuality, hsInfo);
+      document.getElementById('winnerTitle').textContent = isSoloGame() ? 'Runde beendet!' : `${overallWinner.name} gewinnt!`;
+      document.getElementById('winnerSummary').innerHTML = `${isSoloGame() ? '' : `<strong>${escapeHtml(overallWinner.name)}</strong> hat gewonnen mit `}<strong>${pad2(overallWinner.totalDarts)}</strong> Würfen &bull; Quote: <strong>${pad3(overallQuality)}%</strong>${buildStandingsHtml()}${compareHtml}`;
       document.getElementById('winnerModal').classList.remove('hidden');
     }
 
@@ -2617,7 +2706,7 @@
       if (isLandscape) document.getElementById('cardHsDetailLine').textContent = top1Summary;
 
       const heroAvatarEl = document.getElementById('activePlayerAvatar');
-      heroAvatarEl.src = active.avatar || DEFAULT_AVATAR_URL;
+      heroAvatarEl.src = (finished && !soloMode && winner) ? (winner.avatar || DEFAULT_AVATAR_URL) : (active.avatar || DEFAULT_AVATAR_URL);
       const overlayIsActive = isSwitchingTurn && isAnnouncingNextPlayer && !revealAvatarDuringExit;
       heroAvatarEl.classList.toggle('hidden-during-overlay', overlayIsActive);
 
