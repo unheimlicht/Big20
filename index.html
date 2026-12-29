@@ -291,8 +291,41 @@
     .next-player-spotlight.slide-out-up { opacity: 0; transition: opacity 0.28s ease-in, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); transform: translate3d(calc(var(--parallax-x) * -0.35), calc(-72vh - var(--parallax-y) * 0.35), 0); }
     .spotlight-name { align-self: end; font-size: clamp(1.85rem, 6.8vw, 2.75rem); color: var(--wallpaper-blue); line-height: 1.05; margin-bottom: 10px; text-shadow: 0 4px 12px rgba(15, 23, 42, 0.42), 0 2px 4px rgba(255, 255, 255, 0.98), 0 0 12px rgba(255, 255, 255, 0.88); word-break: break-word; }
     .spotlight-avatar { align-self: center; width: min(198px, 55vw); height: min(198px, 55vw); aspect-ratio: 1 / 1; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.96); box-shadow: var(--spotlight-strong-shadow); margin: 0 auto; display: block; background: rgba(255, 255, 255, 0.25); }
-    .spotlight-avatar.flying-hidden { opacity: 0 !important; }
-    .spotlight-sub { align-self: start; margin-top: 10px; font-size: clamp(1.12rem, 4.1vw, 1.6rem); line-height: 1.2; color: #0f172a; text-shadow: 0 4px 10px rgba(15, 23, 42, 0.36), var(--text-shadow-light); }
+    .spotlight-avatar.flying-hidden, .spotlight-finish-row.flying-hidden { opacity: 0 !important; }
+    .spotlight-sub { align-self: start; width: 100%; margin-top: 10px; font-size: clamp(1.12rem, 4.1vw, 1.6rem); line-height: 1.2; color: #0f172a; text-shadow: 0 4px 10px rgba(15, 23, 42, 0.36), var(--text-shadow-light); display: flex; justify-content: center; align-items: center; }
+
+    .spotlight-finish-row {
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .spotlight-finish-pill {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(77, 107, 138, 0.46);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        calc(var(--shadow-dx) * 0.45) calc(var(--shadow-dy) * 0.45) 18px rgba(15, 23, 42, 0.52),
+        0 6px 14px rgba(15, 23, 42, 0.36);
+      color: #ffffff;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 4px rgba(15, 23, 42, 0.55);
+    }
+    .spotlight-finish-row.count-1 .spotlight-finish-pill { font-size: clamp(1.55rem, 6.4vw, 2.25rem); }
+    .spotlight-finish-row.count-2 .spotlight-finish-pill { font-size: clamp(1.32rem, 5.2vw, 1.9rem); }
+    .spotlight-finish-row.count-3 .spotlight-finish-pill { font-size: clamp(1.08rem, 4.2vw, 1.5rem); }
 
     .flying-avatar {
       position: fixed;
@@ -307,6 +340,16 @@
       transform-origin: top left;
       will-change: transform, opacity;
       background: rgba(255, 255, 255, 0.35);
+    }
+
+    .flying-finish-row {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 25;
+      pointer-events: none;
+      transform-origin: top left;
+      will-change: transform, opacity;
     }
 
     .keypad-wrapper { position: fixed; top: 50%; left: 50%; transform: translate3d(calc(-50% - var(--parallax-x) * 0.45), calc(-50% - var(--parallax-y) * 0.45), 0) perspective(700px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)); z-index: 6; width: var(--square-size); height: var(--square-size); display: flex; align-items: center; justify-content: center; transition: opacity 0.22s ease, transform 0.14s ease-out, filter 0.25s ease; will-change: transform, opacity; }
@@ -598,7 +641,7 @@
               </div>
             </div>
           </div>
-          <div class="score-value-row">
+          <div class="score-value-row" id="scoreValueRow">
             <div class="finish-hint-box hidden" id="finishHintBox"></div>
             <div class="main-score" id="mainScore">301</div>
             <button type="button" class="circle-icon-btn" id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Vollbild umschalten">&#9974;</button>
@@ -900,6 +943,7 @@
     let spotlightExitTimer = null;
     let avatarRevealTimer = null;
     let flyingAvatarEl = null;
+    let flyingFinishEl = null;
     let shutterTimer = null;
     let isClosingContextMenu = false;
     let contextMenuCloseTimer = null;
@@ -935,8 +979,14 @@
         flyingAvatarEl.parentNode.removeChild(flyingAvatarEl);
       }
       flyingAvatarEl = null;
+      if (flyingFinishEl && flyingFinishEl.parentNode) {
+        flyingFinishEl.parentNode.removeChild(flyingFinishEl);
+      }
+      flyingFinishEl = null;
       const spotImg = document.getElementById('spotlightAvatar');
       if (spotImg) spotImg.classList.remove('flying-hidden');
+      const spotFinish = document.querySelector('#spotlightSub .spotlight-finish-row');
+      if (spotFinish) spotFinish.classList.remove('flying-hidden');
     }
 
     function launchSpotlightAvatarFlight(player) {
@@ -959,14 +1009,44 @@
       fly.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
       document.body.appendChild(fly);
       flyingAvatarEl = fly;
-
       spotImg.classList.add('flying-hidden');
+
+      // Gleichzeitig die Finish-Vorschlaege nach links oben neben den Restwert fliegen lassen
+      const spotFinish = document.querySelector('#spotlightSub .spotlight-finish-row');
+      const scoreRow = document.getElementById('scoreValueRow');
+      let finishTargetTransform = null;
+      if (spotFinish && scoreRow) {
+        const fFrom = spotFinish.getBoundingClientRect();
+        const sRowRect = scoreRow.getBoundingClientRect();
+        if (fFrom.width > 0 && sRowRect.width > 0) {
+          const flyFinish = spotFinish.cloneNode(true);
+          flyFinish.classList.add('flying-finish-row');
+          flyFinish.style.width = `${fFrom.width}px`;
+          flyFinish.style.height = `${fFrom.height}px`;
+          flyFinish.style.transform = `translate3d(${fFrom.left}px, ${fFrom.top}px, 0) scale(1)`;
+          flyFinish.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease-out';
+          document.body.appendChild(flyFinish);
+          flyingFinishEl = flyFinish;
+          spotFinish.classList.add('flying-hidden');
+
+          const targetW = toRect.width;
+          const fScale = Math.max(0.22, Math.min(1, targetW / fFrom.width));
+          const targetLeft = sRowRect.left + 2;
+          const targetTop = sRowRect.top + (sRowRect.height - fFrom.height * fScale) / 2;
+          finishTargetTransform = `translate3d(${targetLeft.toFixed(1)}px, ${targetTop.toFixed(1)}px, 0) scale(${fScale.toFixed(4)})`;
+        }
+      }
 
       const scale = toRect.width / fromRect.width;
       requestAnimationFrame(() => {
-        if (!flyingAvatarEl) return;
-        void flyingAvatarEl.offsetWidth;
-        flyingAvatarEl.style.transform = `translate3d(${toRect.left}px, ${toRect.top}px, 0) scale(${scale.toFixed(4)})`;
+        if (flyingAvatarEl) {
+          void flyingAvatarEl.offsetWidth;
+          flyingAvatarEl.style.transform = `translate3d(${toRect.left}px, ${toRect.top}px, 0) scale(${scale.toFixed(4)})`;
+        }
+        if (flyingFinishEl && finishTargetTransform) {
+          void flyingFinishEl.offsetWidth;
+          flyingFinishEl.style.transform = finishTargetTransform;
+        }
       });
       return true;
     }
@@ -1607,7 +1687,6 @@
       const stepDelayMs = 620;
       const impactOffsetMs = 480;
 
-      // Bei zwei Treffern auf derselben Single-Zahl: 1. aussen, 2. innen
       const singleCounts = new Map();
       const singleZones = dartsToShow.map((d) => {
         const info = parseDartTargetInfo(d);
@@ -1668,11 +1747,24 @@
       const showSpotlight = isSwitchingTurn && isAnnouncingNextPlayer && !!player;
       spotlightEl.classList.toggle('visible', showSpotlight && !isSlidingSpotlightOut);
       spotlightEl.classList.toggle('slide-out-up', showSpotlight && isSlidingSpotlightOut);
-      if (!showSpotlight) { spotlightEl.classList.remove('slide-in-ready', 'slide-out-up'); nameEl.textContent = ''; subEl.textContent = ''; return; }
+      if (!showSpotlight) {
+        spotlightEl.classList.remove('slide-in-ready', 'slide-out-up');
+        nameEl.textContent = '';
+        subEl.innerHTML = '';
+        return;
+      }
       avatarEl.src = player.avatar || DEFAULT_AVATAR_URL;
       nameEl.textContent = isSoloGame() ? `Runde ${pad2(roundNumber)}` : player.name;
-      const q = getPlayerQualityPercent(player) ?? 0;
-      subEl.textContent = isRedemption ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%` : `Deine Wurfquote auf 20 = ${q}%`;
+
+      const dartsLeft = getRemainingDartsInCurrentTurn();
+      const finishPath = (player.score > 0 && player.score <= 180) ? getBestFinishPath(player.score, selectedVariant, dartsLeft) : null;
+      if (finishPath && finishPath.length > 0) {
+        const pills = finishPath.slice(0, 3).map((item) => `<div class="spotlight-finish-pill">${escapeHtml(item.label)}</div>`).join('');
+        subEl.innerHTML = `<div class="spotlight-finish-row count-${Math.min(3, finishPath.length)}">${pills}</div>`;
+      } else {
+        const q = getPlayerQualityPercent(player) ?? 0;
+        subEl.textContent = isRedemption ? `Nachwurf • Deine Wurfquote auf 20 = ${q}%` : `Deine Wurfquote auf 20 = ${q}%`;
+      }
     }
 
     function announceNextPlayerWithSpotlight(player, isRedemption, prefixText = '') {
@@ -1724,7 +1816,7 @@
       });
     }
 
-    /* ---- Einfachster Finish-Rechner (ab 180 abwaerts, bevorzugt grosse Single-Felder) ---- */
+    /* ---- Kuerzester & einfachster Finish-Rechner (wenigste Pfeile zuerst, dann grosse Singles) ---- */
     let cachedClassicBestByPoints = null;
 
     function getClassicBestThrowByPoints() {
@@ -1754,7 +1846,7 @@
 
       const consider = (combo) => {
         const totalCost = combo.reduce((sum, item) => sum + item.cost, 0);
-        if (totalCost < bestCost) {
+        if (!bestPath || combo.length < bestPath.length || (combo.length === bestPath.length && totalCost < bestCost)) {
           bestCost = totalCost;
           bestPath = combo;
         }
@@ -1766,7 +1858,7 @@
 
         if (byPts.has(score)) consider([byPts.get(score)]);
 
-        if (darts >= 2) {
+        if (darts >= 2 && !bestPath) {
           for (let i = 0; i < allThrows.length; i++) {
             const a = allThrows[i];
             const rem = score - a.points;
@@ -1774,7 +1866,7 @@
           }
         }
 
-        if (darts >= 3) {
+        if (darts >= 3 && !bestPath) {
           for (let i = 0; i < allThrows.length; i++) {
             const a = allThrows[i];
             if (a.points >= score) continue;
@@ -1801,14 +1893,14 @@
 
         if (lastMap.has(score)) consider([lastMap.get(score)]);
 
-        if (darts >= 2) {
+        if (darts >= 2 && !bestPath) {
           for (const a of mainThrows) {
             const rem = score - a.points;
             if (rem > 0 && lastMap.has(rem)) consider([a, lastMap.get(rem)]);
           }
         }
 
-        if (darts >= 3) {
+        if (darts >= 3 && !bestPath) {
           for (let i = 0; i < mainThrows.length; i++) {
             const a = mainThrows[i];
             for (let j = i; j < mainThrows.length; j++) {
