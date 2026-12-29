@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nerf Target Turnier</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1a2433; color: #fff; overflow: hidden;
+    }
+
+    /* Hintergrund-Container im exakten Seitenverhältnis des Bildes */
+    #app {
+      position: relative; width: 100vw; height: 100dvh;
+      max-width: 500px; margin: 0 auto; overflow: hidden;
+      background: #e9edf2 url('hintergrund.jpg') center center / cover no-repeat;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    /* Halbtransparente Glass-Karten */
+    .glass {
+      background: rgba(20, 32, 48, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+
+    .screen {
+      position: absolute; inset: 0; display: none;
+      flex-direction: column; padding: 14px;
+    }
+    .screen.active { display: flex; }
+
+    /* Setup & Auswertung Overlays */
+    .panel {
+      margin: auto 0; max-height: 92%; overflow-y: auto;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    h1, h2, h3 { margin: 0; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+    h1 { font-size: 1.5rem; letter-spacing: 0.5px; }
+    .sub { text-align: center; font-size: 0.9rem; opacity: 0.9; margin-top: -6px; }
+
+    .row { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.85); color: #111; font-size: 1rem; outline: none;
+    }
+    button.ui-btn {
+      padding: 12px 16px; border: 1px solid rgba(255,255,255,0.45); border-radius: 12px;
+      background: rgba(34, 88, 160, 0.78); color: #fff; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: transform 0.1s, background 0.2s;
+    }
+    button.ui-btn:active { transform: scale(0.96); }
+    button.ui-btn.secondary { background: rgba(255,255,255,0.22); }
+    button.ui-btn.danger { background: rgba(200, 50, 50, 0.75); }
+    button.ui-btn.success { background: rgba(28, 145, 78, 0.85); font-size: 1.05rem; padding: 14px; }
+
+    .player-list, .rank-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .player-item, .rank-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
+      font-weight: 600;
+    }
+    .rank-item.eliminated { background: rgba(200, 45, 45, 0.52); border-color: rgba(255, 130, 130, 0.6); }
+    .rank-item.winner { background: rgba(235, 185, 40, 0.55); border-color: rgba(255, 235, 140, 0.85); }
+    .rank-meta { font-size: 0.85rem; opacity: 0.95; font-variant-numeric: tabular-nums; }
+
+    /* ---- SPIELBILDSCHIRM (Exakt auf das Foto ausgerichtet) ---- */
+    .hud-top {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 10;
+    }
+    .hud-player { font-weight: 800; font-size: 1.05rem; }
+    .hud-round { font-size: 0.82rem; opacity: 0.92; }
+    .hud-timer {
+      font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums;
+      padding: 4px 12px; border-radius: 10px; background: rgba(0,0,0,0.38);
+      border: 1px solid rgba(255,255,255,0.3); min-width: 92px; text-align: center;
+    }
+    .hud-timer.warn { background: rgba(210, 40, 40, 0.72); }
+
+    /* Runder Start-Button auf dem oberen mittleren Porzellanteller */
+    #btn-start {
+      position: absolute;
+      top: 23.8%; left: 41.2%;
+      width: 17.6%; aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 2.5px solid rgba(255, 255, 255, 0.88);
+      color: #0e2a4d; font-weight: 900; font-size: 0.88rem; letter-spacing: 0.5px;
+      text-shadow: 0 1px 4px rgba(255,255,255,0.9);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28), inset 0 0 12px rgba(255,255,255,0.45);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s;
+    }
+    #btn-start:active { transform: scale(0.92); }
+    #btn-start.running {
+      background: rgba(20, 120, 65, 0.42); color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6); border-color: rgba(160, 255, 190, 0.9);
+    }
+
+    /* 3 Paddel-Buttons exakt auf den orangen Zielen */
+    .paddle {
+      position: absolute;
+      top: 41.2%; height: 9.2%; width: 10.6%;
+      clip-path: polygon(22% 0%, 78% 0%, 100% 24%, 100% 76%, 78% 100%, 22% 100%, 0% 76%, 0% 24%);
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      color: #fff; font-weight: 900; font-size: 1.05rem;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 15; transition: transform 0.1s, background 0.15s;
+    }
+    .paddle:nth-of-type(1) { left: 35.1%; }
+    .paddle:nth-of-type(2) { left: 45.7%; }
+    .paddle:nth-of-type(3) { left: 56.3%; }
+
+    .paddle:active { transform: scale(0.9); }
+    .paddle.hit {
+      background: rgba(30, 195, 95, 0.62);
+      border-color: rgba(220, 255, 230, 0.95);
+    }
+    .paddle.disabled { pointer-events: none; opacity: 0.45; }
+
+    /* Untere Info- & Steuerleiste */
+    .hud-bottom {
+      position: absolute; bottom: 14px; left: 12px; right: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+      z-index: 10;
+    }
+    .status-line {
+      text-align: center; font-weight: 700; font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-actions { display: flex; gap: 8px; }
+    .hud-actions button { flex: 1; }
+    .small-reset {
+      position: absolute; bottom: 4px; right: 8px; font-size: 0.7rem;
+      background: none; border: none; color: rgba(255,255,255,0.65); text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+
+    <!-- 1. START / SPIELERANLAGE -->
+    <div id="screen-setup" class="screen active">
+      <div class="glass panel">
+        <h1>Nerf Target Turnier</h1>
+        <div class="sub">3 Runden pro Phase · 60 Sek. · K.O.-System</div>
+        <div class="row">
+          <input type="text" id="player-name" placeholder="Spielername eingeben…" maxlength="20" />
+          <button class="ui-btn" onclick="addPlayer()">+ Add</button>
+        </div>
+        <ul id="setup-list" class="player-list"></ul>
+        <div class="row">
+          <button class="ui-btn secondary" onclick="shufflePlayers()">Mischen</button>
+          <button class="ui-btn success" onclick="startTournament()">Turnier starten</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SPIELANSICHT -->
+    <div id="screen-play" class="screen">
+      <div class="glass hud-top">
+        <div>
+          <div class="hud-player" id="hud-player">Spieler</div>
+          <div class="hud-round" id="hud-round">Phase 1 · Runde 1/3</div>
+        </div>
+        <div class="hud-timer" id="hud-timer">60.0s</div>
+      </div>
+
+      <!-- Runder Start-Button auf dem mittleren Porzellanteller -->
+      <button id="btn-start" onclick="toggleTimer()">START</button>
+
+      <!-- 3 Paddel-Buttons exakt auf den Zielen -->
+      <button class="paddle disabled" id="paddle-0" onclick="togglePaddle(0)">1</button>
+      <button class="paddle disabled" id="paddle-1" onclick="togglePaddle(1)">2</button>
+      <button class="paddle disabled" id="paddle-2" onclick="togglePaddle(2)">3</button>
+
+      <div class="glass hud-bottom">
+        <div class="status-line" id="status-line">Tippe oben auf den Teller zum Starten</div>
+        <div class="hud-actions" id="play-actions" style="display:none;">
+          <button class="ui-btn secondary" onclick="retryRound()">Nochmal</button>
+          <button class="ui-btn success" onclick="saveAndNext()">Speichern & Weiter</button>
+        </div>
+        <div class="hud-actions" id="abort-actions">
+          <button class="ui-btn secondary" onclick="showOverview()">Zwischenstand</button>
+          <button class="ui-btn danger" onclick="resetAll()">Neu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PHASEN-AUSWERTUNG / STECHEN / FINALE -->
+    <div id="screen-phase" class="screen">
+      <div class="glass panel">
+        <h2 id="phase-title">Phasen-Ergebnis</h2>
+        <div class="sub" id="phase-sub"></div>
+        <ul id="phase-list" class="rank-list"></ul>
+        <button class="ui-btn success" id="phase-btn" onclick="continueAfterPhase()">Weiter</button>
+        <button class="ui-btn secondary" onclick="backToPlay()">Zurück</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nerf_target_turnier_v1';
+    const ROUND_SECONDS = 60.0;
+
+    let state = {
+      screen: 'setup',
+      players: [],        // { id, name, hits, time, rounds: [] }
+      activeIds: [],
+      eliminated: [],     // Reihenfolge: zuerst ausgeschieden -> letzter Platz
+      phase: 1,
+      roundsPerPhase: 3,
+      isTiebreak: false,
+      queue: [],          // Array von { playerId, round }
+      queueIdx: 0
+    };
+
+    let timerInt = null;
+    let running = false;
+    let roundFinished = false;
+    let startTimeMs = 0;
+    let elapsedSec = 0;
+    let paddles = [false, false, false];
+    let pendingResult = null;
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { state = JSON.parse(raw); } catch(e){} }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    /* ---- SETUP ---- */
+    function renderSetup() {
+      const ul = document.getElementById('setup-list');
+      ul.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const li = document.createElement('li');
+        li.className = 'player-item';
+        li.innerHTML = `<span>${idx + 1}. ${p.name}</span>
+          <button class="ui-btn danger" style="padding:4px 10px;font-size:0.8rem;" onclick="removePlayer('${p.id}')">✕</button>`;
+        ul.appendChild(li);
+      });
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById('player-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.players.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name });
+      inp.value = '';
+      renderSetup();
+      saveState();
+    }
+
+    document.getElementById('player-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addPlayer();
+    });
+
+    function removePlayer(id) {
+      state.players = state.players.filter(p => p.id !== id);
+      renderSetup();
+      saveState();
+    }
+
+    function shufflePlayers() {
+      for (let i = state.players.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.players[i], state.players[j]] = [state.players[j], state.players[i]];
+      }
+      renderSetup();
+      saveState();
+    }
+
+    function startTournament() {
+      if (state.players.length < 2) { alert('Bitte mindestens 2 Spieler anlegen!'); return; }
+      state.activeIds = state.players.map(p => p.id);
+      state.eliminated = [];
+      state.phase = 1;
+      state.isTiebreak = false;
+      startPhase(state.activeIds, 3);
+    }
+
+    function startPhase(playerIds, rounds) {
+      state.roundsPerPhase = rounds;
+      state.queue = [];
+      // Reihum: alle Runde 1, dann Runde 2, dann Runde 3
+      for (let r = 1; r <= rounds; r++) {
+        playerIds.forEach(id => state.queue.push({ playerId: id, round: r }));
+      }
+      state.queueIdx = 0;
+      state.players.forEach(p => {
+        if (playerIds.includes(p.id)) {
+          p.hits = 0;
+          p.time = 0;
+          p.rounds = [];
+        }
+      });
+      state.screen = 'play';
+      saveState();
+      prepareTurn();
+      showScreen('play');
+    }
+
+    /* ---- SPIELABLAUF ---- */
+    function prepareTurn() {
+      stopTimer();
+      roundFinished = false;
+      elapsedSec = 0;
+      pendingResult = null;
+      paddles = [false, false, false];
+
+      const item = state.queue[state.queueIdx];
+      const player = state.players.find(p => p.id === item.playerId);
+
+      document.getElementById('hud-player').textContent = player.name;
+      const mode = state.isTiebreak ? 'STECHEN' : `Phase ${state.phase}`;
+      document.getElementById('hud-round').textContent = `${mode} · Runde ${item.round}/${state.roundsPerPhase}`;
+
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.textContent = '60.0s';
+      timerEl.classList.remove('warn');
+
+      const startBtn = document.getElementById('btn-start');
+      startBtn.textContent = 'START';
+      startBtn.classList.remove('running');
+
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById('paddle-' + i);
+        el.classList.remove('hit');
+        el.classList.add('disabled');
+      }
+
+      document.getElementById('status-line').textContent = 'Tippe oben auf den Teller zum Starten';
+      document.getElementById('play-actions').style.display = 'none';
+      document.getElementById('abort-actions').style.display = 'flex';
+    }
+
+    function toggleTimer() {
+      if (running) return;
+      if (roundFinished) return;
+      running = true;
+      startTimeMs = performance.now();
+
+      const startBtn = document.getElementById('btn-start');
+      startBtn.textContent = 'LÄUFT';
+      startBtn.classList.add('running');
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('paddle-' + i).classList.remove('disabled');
+      }
+      document.getElementById('status-line').textContent = 'Treffer live auf den Paddels antippen!';
+
+      timerInt = setInterval(() => {
+        elapsedSec = (performance.now() - startTimeMs) / 1000;
+        const left = Math.max(0, ROUND_SECONDS - elapsedSec);
+        const timerEl = document.getElementById('hud-timer');
+        timerEl.textContent = left.toFixed(1) + 's';
+        if (left <= 10) timerEl.classList.add('warn');
+
+        if (elapsedSec >= ROUND_SECONDS) {
+          finishRound(ROUND_SECONDS);
+        }
+      }, 50);
+    }
+
+    function stopTimer() {
+      running = false;
+      if (timerInt) { clearInterval(timerInt); timerInt = null; }
+    }
+
+    function togglePaddle(idx) {
+      if (!running || roundFinished) return;
+      paddles[idx] = !paddles[idx];
+      document.getElementById('paddle-' + idx).classList.toggle('hit', paddles[idx]);
+
+      const hits = paddles.filter(Boolean).length;
+      if (hits === 3) {
+        const finalTime = Math.min(ROUND_SECONDS, (performance.now() - startTimeMs) / 1000);
+        finishRound(finalTime);
+      } else {
+        document.getElementById('status-line').textContent = `${hits} / 3 Treffer`;
+      }
+    }
+
+    function finishRound(finalSec) {
+      stopTimer();
+      roundFinished = true;
+      const hits = paddles.filter(Boolean).length;
+      const timeRounded = Math.round(finalSec * 10) / 10;
+      pendingResult = { hits, time: timeRounded };
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('paddle-' + i).classList.add('disabled');
+      }
+      const startBtn = document.getElementById('btn-start');
+      startBtn.textContent = 'FERTIG';
+      startBtn.classList.remove('running');
+
+      const left = Math.max(0, ROUND_SECONDS - timeRounded);
+      document.getElementById('hud-timer').textContent = left.toFixed(1) + 's';
+      document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
+
+      document.getElementById('play-actions').style.display = 'flex';
+      document.getElementById('abort-actions').style.display = 'none';
+    }
+
+    function retryRound() { prepareTurn(); }
+
+    function saveAndNext() {
+      if (!pendingResult) return;
+      const item = state.queue[state.queueIdx];
+      const player = state.players.find(p => p.id === item.playerId);
+      player.rounds.push(pendingResult);
+      player.hits = player.rounds.reduce((s, r) => s + r.hits, 0);
+      player.time = Math.round(player.rounds.reduce((s, r) => s + r.time, 0) * 10) / 10;
+
+      state.queueIdx++;
+      if (state.queueIdx < state.queue.length) {
+        saveState();
+        prepareTurn();
+      } else {
+        evaluatePhase();
+      }
+    }
+
+    /* ---- AUSWERTUNG & K.O.-LOGIK ---- */
+    function sortActive(ids) {
+      return ids
+        .map(id => state.players.find(p => p.id === id))
+        .sort((a, b) => {
+          if (b.hits !== a.hits) return b.hits - a.hits; // mehr Treffer besser
+          return a.time - b.time;                        // kürzere Zeit besser
+        });
+    }
+
+    function evaluatePhase() {
+      const currentIds = [...new Set(state.queue.map(q => q.playerId))];
+      const ranked = sortActive(currentIds);
+      const last = ranked[ranked.length - 1];
+
+      // Prüfen auf Gleichstand ganz hinten (gleiche Treffer & gleiche Zeit)
+      const tiedLast = ranked.filter(p => p.hits === last.hits && p.time === last.time);
+
+      const ul = document.getElementById('phase-list');
+      ul.innerHTML = '';
+
+      if (tiedLast.length >= 2) {
+        // Stechen nötig!
+        document.getElementById('phase-title').textContent = 'Gleichstand! Stechen nötig';
+        document.getElementById('phase-sub').textContent = 'Die letzten Spieler spielen 1 Stechrunde.';
+        ranked.forEach((p, i) => {
+          const isTied = tiedLast.some(t => t.id === p.id);
+          const li = document.createElement('li');
+          li.className = 'rank-item' + (isTied ? ' eliminated' : '');
+          li.innerHTML = `<span>${i + 1}. ${p.name}</span><span class="rank-meta">${p.hits} T · ${p.time.toFixed(1)}s</span>`;
+          ul.appendChild(li);
+        });
+        const btn = document.getElementById('phase-btn');
+        btn.textContent = '1-Runden-Stechen starten';
+        btn.onclick = () => {
+          state.isTiebreak = true;
+          startPhase(tiedLast.map(t => t.id), 1);
+        };
+        showScreen('phase');
+        saveState();
+        return;
+      }
+
+      // Eindeutiger letzter Platz scheidet aus
+      state.eliminated.push({ name: last.name, id: last.id, phase: state.phase, hits: last.hits, time: last.time });
+      state.activeIds = state.activeIds.filter(id => id !== last.id);
+      state.isTiebreak = false;
+
+      if (state.activeIds.length === 1) {
+        // TURNIERSIEGER!
+        const winner = state.players.find(p => p.id === state.activeIds[0]);
+        document.getElementById('phase-title').textContent = 'Endauswertung';
+        document.getElementById('phase-sub').textContent = `Sieger: ${winner.name}!`;
+
+        const finalOrder = [winner, ...[...state.eliminated].reverse()];
+        finalOrder.forEach((p, i) => {
+          const li = document.createElement('li');
+          li.className = 'rank-item' + (i === 0 ? ' winner' : '');
+          const medal = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : `${i + 1}. `;
+          li.innerHTML = `<span>${medal}${p.name}</span><span class="rank-meta">${i === 0 ? 'Turniersieger' : 'Raus in Phase ' + p.phase}</span>`;
+          ul.appendChild(li);
+        });
+
+        const btn = document.getElementById('phase-btn');
+        btn.textContent = 'Neues Turnier starten';
+        btn.onclick = resetAll;
+      } else {
+        document.getElementById('phase-title').textContent = `Phase ${state.phase} beendet`;
+        document.getElementById('phase-sub').textContent = `${last.name} scheidet aus.`;
+
+        ranked.forEach((p, i) => {
+          const li = document.createElement('li');
+          li.className = 'rank-item' + (p.id === last.id ? ' eliminated' : '');
+          li.innerHTML = `<span>${i + 1}. ${p.name}</span><span class="rank-meta">${p.hits} T · ${p.time.toFixed(1)}s</span>`;
+          ul.appendChild(li);
+        });
+
+        const btn = document.getElementById('phase-btn');
+        btn.textContent = `Phase ${state.phase + 1} starten (${state.activeIds.length} Spieler)`;
+        btn.onclick = () => {
+          state.phase++;
+          startPhase(state.activeIds, 3);
+        };
+      }
+
+      saveState();
+      showScreen('phase');
+    }
+
+    function showOverview() {
+      const ranked = sortActive(state.activeIds);
+      document.getElementById('phase-title').textContent = 'Zwischenstand';
+      document.getElementById('phase-sub').textContent = `Noch ${state.activeIds.length} Spieler aktiv`;
+      const ul = document.getElementById('phase-list');
+      ul.innerHTML = '';
+      ranked.forEach((p, i) => {
+        const li = document.createElement('li');
+        li.className = 'rank-item';
+        li.innerHTML = `<span>${i + 1}. ${p.name}</span><span class="rank-meta">${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length} R.)</span>`;
+        ul.appendChild(li);
+      });
+      const btn = document.getElementById('phase-btn');
+      btn.textContent = 'Weiter spielen';
+      btn.onclick = backToPlay;
+      showScreen('phase');
+    }
+
+    function backToPlay() { showScreen('play'); }
+
+    function resetAll() {
+      if (!confirm('Wirklich alle Ergebnisse löschen und neu starten?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { screen: 'setup', players: [], activeIds: [], eliminated: [], phase: 1, roundsPerPhase: 3, isTiebreak: false, queue: [], queueIdx: 0 };
+      renderSetup();
+      showScreen('setup');
+    }
+
+    /* ---- INIT ---- */
+    loadState();
+    if (state.screen === 'play' && state.queue.length > state.queueIdx) {
+      prepareTurn();
+      showScreen('play');
+    } else {
+      renderSetup();
+      showScreen('setup');
+    }
+  </script>
+</body>
+</html>
