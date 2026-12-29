@@ -11,7 +11,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #1a2433; color: #fff; overflow: hidden;
     }
-    button, .paddle, .saved-chip { user-select: none; -webkit-user-select: none; }
+    button, .paddle, .saved-chip, .live-board { user-select: none; -webkit-user-select: none; }
     input, textarea { user-select: text; -webkit-user-select: text; }
 
     /* Hintergrund-Container */
@@ -30,7 +30,7 @@
 
     /* Halbtransparente Glass-Karten */
     .glass {
-      background: rgba(20, 32, 48, 0.58);
+      background: rgba(20, 32, 48, 0.62);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -40,7 +40,7 @@
 
     .screen {
       position: absolute; inset: 0; display: none;
-      flex-direction: column; padding: 14px; z-index: 2;
+      flex-direction: column; padding: 12px; z-index: 2;
     }
     .screen.active { display: flex; }
 
@@ -60,17 +60,18 @@
       background: rgba(255,255,255,0.9); color: #111; font-size: 1rem; outline: none;
     }
     button.ui-btn {
-      flex-shrink: 0;
-      padding: 12px 16px; border: 1px solid rgba(255,255,255,0.45); border-radius: 12px;
-      background: rgba(34, 88, 160, 0.82); color: #fff; font-weight: 700; font-size: 0.95rem;
+      flex-shrink: 0; min-height: 44px;
+      padding: 10px 14px; border: 1px solid rgba(255,255,255,0.45); border-radius: 12px;
+      background: rgba(34, 88, 160, 0.84); color: #fff; font-weight: 700; font-size: 0.95rem;
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
       cursor: pointer; transition: transform 0.1s, background 0.2s;
     }
     button.ui-btn:active { transform: scale(0.96); }
     button.ui-btn.secondary { background: rgba(255,255,255,0.22); }
-    button.ui-btn.danger { background: rgba(200, 50, 50, 0.78); }
-    button.ui-btn.success { background: rgba(28, 145, 78, 0.88); font-size: 1.02rem; padding: 14px; }
+    button.ui-btn.danger { background: rgba(200, 50, 50, 0.82); }
+    button.ui-btn.success { background: rgba(28, 145, 78, 0.90); font-size: 0.98rem; padding: 10px 14px; }
     .row.grow > button.ui-btn { flex: 1; }
-    .mini-btn { padding: 4px 10px !important; font-size: 0.82rem !important; border-radius: 8px !important; }
+    .mini-btn { min-height: 0 !important; padding: 4px 10px !important; font-size: 0.82rem !important; border-radius: 8px !important; }
 
     .setup-msg {
       font-size: 0.85rem; text-align: center; padding: 6px 10px; border-radius: 10px;
@@ -130,66 +131,116 @@
     }
     .chip-toggle:active, .chip-del:active { opacity: 0.7; }
 
-    /* ---- SPIELBILDSCHIRM ---- */
-    .hud-top {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; z-index: 10;
+    /* ---- LIVE-TABELLE OBEN ---- */
+    .live-board {
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+      max-height: 19dvh; z-index: 10; cursor: pointer;
     }
-    .hud-info {
-      flex: 1; min-width: 0; text-align: center;
-      padding-left: 38px; /* gleicht den Sound-Button rechts aus, damit der Name mittig steht */
+    .live-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 2px; gap: 8px; flex-shrink: 0;
     }
-    .hud-player {
-      font-weight: 900; font-size: 1.85rem; line-height: 1.1; letter-spacing: 0.2px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    .live-title {
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.4px;
+      text-transform: uppercase; opacity: 0.95;
     }
-    .hud-round {
-      font-size: 0.9rem; font-weight: 600; opacity: 0.92; margin-top: 3px;
+    .live-sub {
+      font-size: 0.70rem; opacity: 0.82; white-space: nowrap;
     }
-    .sound-btn {
-      flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(0,0,0,0.28); color: #fff;
-      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: transform 0.1s, opacity 0.2s;
+    .live-scroll {
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      min-height: 0; flex: 1;
     }
-    .sound-btn:active { transform: scale(0.92); }
-    .sound-btn.muted { opacity: 0.55; }
+    .live-scroll::-webkit-scrollbar { width: 4px; }
+    .live-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
 
-    /* Runder Start-Button mit integriertem Countdown & Fortschrittsring auf dem Porzellanteller */
+    .live-table {
+      width: 100%; border-collapse: separate; border-spacing: 0 3px;
+      font-size: 0.80rem; font-variant-numeric: tabular-nums;
+    }
+    .live-table th {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.3px; opacity: 0.75; padding: 0 6px 2px;
+      text-align: right; position: sticky; top: 0;
+      background: rgba(20, 32, 48, 0.85);
+    }
+    .live-table th.col-rank { width: 28px; text-align: center; }
+    .live-table th.col-name { text-align: left; }
+    .live-table th.col-rounds { width: 38px; }
+    .live-table th.col-hits { width: 38px; }
+    .live-table th.col-time { width: 52px; }
+
+    .live-table td {
+      padding: 4px 6px; background: rgba(255,255,255,0.10);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      text-align: right; white-space: nowrap;
+    }
+    .live-table td:first-child {
+      border-left: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px 0 0 8px; text-align: center; font-weight: 700;
+    }
+    .live-table td:last-child {
+      border-right: 1px solid rgba(255,255,255,0.12);
+      border-radius: 0 8px 8px 0;
+    }
+    .live-table td.col-name {
+      text-align: left; font-weight: 700; max-width: 0; width: 100%;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .live-table td.col-hits { font-weight: 800; }
+
+    .live-table tr.is-active td {
+      background: rgba(48, 126, 224, 0.45);
+      border-color: rgba(165, 212, 255, 0.72);
+    }
+    .live-table tr.is-last:not(.is-active) td {
+      background: rgba(205, 50, 50, 0.34);
+      border-color: rgba(255, 145, 145, 0.48);
+    }
+    .live-table tr.is-last.is-active td {
+      background: rgba(140, 82, 148, 0.50);
+      border-color: rgba(255, 180, 180, 0.75);
+    }
+    .live-badge {
+      display: inline-block; margin-left: 4px; padding: 0 4px;
+      border-radius: 5px; font-size: 0.66rem; font-weight: 800;
+      background: rgba(30, 195, 95, 0.75); color: #fff; vertical-align: middle;
+    }
+
+    /* ---- START-BUTTON MIT INTEGRIERTEM COUNTDOWN (Porzellanteller) ---- */
     #btn-start {
       position: absolute;
-      top: 23.8%; left: 41.2%;
-      width: 17.6%; aspect-ratio: 1 / 1;
+      top: 23%; left: 41%;
+      width: 18%; aspect-ratio: 1 / 1;
       padding: 0; border: none; border-radius: 50%;
       background: rgba(255, 255, 255, 0.42);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       color: #0b284d; font-weight: 900;
       text-shadow: 0 1px 4px rgba(255,255,255,0.9);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.28), inset 0 0 12px rgba(255,255,255,0.45);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.28), inset 0 0 10px rgba(255,255,255,0.45);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
     }
     #btn-start:active { transform: scale(0.92); }
     #btn-start.running {
-      background: rgba(16, 118, 62, 0.62); color: #fff;
+      background: rgba(16, 118, 62, 0.66); color: #fff;
       text-shadow: 0 2px 6px rgba(0,0,0,0.55);
-      box-shadow: 0 4px 18px rgba(16, 140, 72, 0.45), inset 0 0 12px rgba(255,255,255,0.22);
+      box-shadow: 0 4px 18px rgba(16, 140, 72, 0.45), inset 0 0 12px rgba(255,255,255,0.2);
     }
     #btn-start.running.warn {
-      background: rgba(205, 34, 34, 0.72);
+      background: rgba(205, 34, 34, 0.76);
       box-shadow: 0 4px 20px rgba(220, 40, 40, 0.55), inset 0 0 12px rgba(255,255,255,0.2);
       animation: start-warn-pulse 0.8s ease-in-out infinite;
     }
     #btn-start.finished-ok {
-      background: rgba(18, 125, 68, 0.72); color: #fff;
+      background: rgba(18, 125, 68, 0.76); color: #fff;
       text-shadow: 0 2px 6px rgba(0,0,0,0.55);
     }
     #btn-start.finished-timeout {
-      background: rgba(180, 42, 42, 0.74); color: #fff;
+      background: rgba(180, 42, 42, 0.78); color: #fff;
       text-shadow: 0 2px 6px rgba(0,0,0,0.55);
     }
     @keyframes start-warn-pulse {
@@ -202,10 +253,10 @@
       transform: rotate(-90deg); pointer-events: none;
     }
     .start-ring-bg {
-      fill: none; stroke: rgba(255, 255, 255, 0.48); stroke-width: 5.5;
+      fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 6;
     }
     .start-ring-progress {
-      fill: none; stroke: #0e3d78; stroke-width: 5.5; stroke-linecap: round;
+      fill: none; stroke: #0e3d78; stroke-width: 6; stroke-linecap: round;
       transition: stroke 0.2s;
     }
     #btn-start.running .start-ring-progress,
@@ -215,7 +266,7 @@
 
     .start-label {
       position: relative; z-index: 2; pointer-events: none;
-      font-size: 0.92rem; font-weight: 900; letter-spacing: 0.6px; line-height: 1;
+      font-size: 0.94rem; font-weight: 900; letter-spacing: 0.6px; line-height: 1;
     }
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
@@ -224,24 +275,24 @@
     }
     .start-time:empty, .start-label:empty { display: none; }
     .start-label.tiny {
-      font-size: 0.52rem; letter-spacing: 0.8px; opacity: 0.9; margin-bottom: 1px;
+      font-size: 0.52rem; letter-spacing: 0.8px; opacity: 0.92; margin-bottom: 1px;
     }
 
-    /* 3 achteckige SVG-Paddel-Buttons im originalen Nerf-Orange (bei Treffer grün) */
+    /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
     .paddle {
       position: absolute;
       /* Fallback-Positionen (werden per JS exakt ans Bildformat angepasst) */
-      top: 43.1%; height: 6.9%; width: 11.1%;
+      top: 42.7%; height: 7.9%; width: 12%;
       padding: 0; border: none; background: transparent;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15;
       transition: transform 0.1s ease;
     }
-    #paddle-0 { left: 30.55%; }
-    #paddle-1 { left: 44.45%; }
-    #paddle-2 { left: 58.35%; }
+    #paddle-0 { left: 29.5%; }
+    #paddle-1 { left: 44.0%; }
+    #paddle-2 { left: 58.5%; }
 
-    .paddle:active { transform: scale(0.9); }
+    .paddle:active { transform: scale(0.90); }
     .paddle.disabled { pointer-events: none; }
 
     .paddle-svg {
@@ -254,19 +305,17 @@
       transition: fill 0.16s ease;
     }
     .paddle-stroke {
-      fill: none; stroke: #ffd2b8; stroke-width: 4.5;
+      fill: none; stroke: #ffd8c2; stroke-width: 3.4; stroke-linejoin: round;
       transition: stroke 0.16s ease;
     }
     .paddle-inner {
-      fill: none; stroke: rgba(255, 240, 230, 0.42); stroke-width: 2;
+      fill: none; stroke: rgba(255, 240, 230, 0.44); stroke-width: 1.8; stroke-linejoin: round;
       transition: stroke 0.16s ease;
     }
 
-    /* Vor dem Start / nach Ablauf leicht ruhiger, bleibt aber eindeutig Nerf-Orange */
     .paddle.disabled:not(.hit) .paddle-fill { fill: rgba(255, 72, 12, 0.74); }
-    .paddle.disabled:not(.hit) .paddle-stroke { stroke: rgba(255, 200, 170, 0.82); }
+    .paddle.disabled:not(.hit) .paddle-stroke { stroke: rgba(255, 206, 180, 0.84); }
 
-    /* Getroffen -> Grün */
     .paddle.hit {
       animation: paddle-pop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
     }
@@ -276,27 +325,57 @@
 
     @keyframes paddle-pop {
       0% { transform: scale(1); }
-      45% { transform: scale(1.14); }
+      45% { transform: scale(1.13); }
       100% { transform: scale(1); }
     }
 
     .paddle-num {
       position: relative; z-index: 2; pointer-events: none;
-      color: #fff; font-weight: 900; font-size: 1.25rem; line-height: 1;
+      color: #fff; font-weight: 900; font-size: 1.28rem; line-height: 1;
       text-shadow: 0 2px 5px rgba(0,0,0,0.55);
     }
 
-    /* Untere Info- & Steuerleiste */
-    .hud-bottom {
-      position: absolute; bottom: 14px; left: 12px; right: 12px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    /* ---- UNTERER BEREICH: AKTIVER SPIELER + AKTIONEN ---- */
+    .bottom-dock {
+      position: absolute; bottom: 12px; left: 12px; right: 12px;
+      display: flex; flex-direction: column; gap: 8px;
       z-index: 10;
     }
+    .hud-player-bar {
+      padding: 8px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .hud-info {
+      flex: 1; min-width: 0; text-align: center;
+      padding-left: 38px; /* gleicht den Sound-Button rechts aus */
+    }
+    .hud-player {
+      font-weight: 900; font-size: 1.55rem; line-height: 1.1; letter-spacing: 0.2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hud-round {
+      font-size: 0.84rem; font-weight: 600; opacity: 0.92; margin-top: 2px;
+    }
+    .sound-btn {
+      flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.42);
+      background: rgba(0,0,0,0.28); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+    .sound-btn svg { width: 20px; height: 20px; display: block; }
+    .sound-btn:active { transform: scale(0.92); }
+    .sound-btn.muted { opacity: 0.65; background: rgba(160, 40, 40, 0.35); border-color: rgba(255,150,150,0.5); }
+
+    .hud-bottom {
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
     .status-line {
-      text-align: center; font-weight: 700; font-size: 1rem;
+      text-align: center; font-weight: 700; font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
     }
-    .hud-actions { display: flex; gap: 8px; }
+    .hud-actions { display: flex; gap: 8px; align-items: stretch; }
     .hud-actions button { flex: 1; }
   </style>
 </head>
@@ -343,61 +422,98 @@
 
     <!-- 2. SPIELANSICHT -->
     <div id="screen-play" class="screen">
-      <div class="glass hud-top">
-        <div class="hud-info">
-          <div class="hud-player" id="hud-player">Spieler</div>
-          <div class="hud-round" id="hud-round">Phase 1 · Runde 1/3</div>
+
+      <!-- OBEN: Live-Tabelle des aktuellen Spielstandes -->
+      <div class="glass live-board" id="live-board" role="button" tabindex="0" aria-label="Zwischenstand öffnen">
+        <div class="live-header">
+          <span class="live-title" id="live-title">Live-Stand · Phase 1</span>
+          <span class="live-sub" id="live-sub">Details ▸</span>
         </div>
-        <button type="button" class="sound-btn" id="btn-sound" aria-label="Sound ein/aus">🔊</button>
+        <div class="live-scroll">
+          <table class="live-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-name">Spieler</th>
+                <th class="col-rounds">R.</th>
+                <th class="col-hits">Tr.</th>
+                <th class="col-time">Zeit</th>
+              </tr>
+            </thead>
+            <tbody id="live-tbody"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Runder Start-Button mit Countdown-Ring auf dem mittleren Porzellanteller -->
       <button type="button" id="btn-start" aria-label="Timer starten">
         <svg class="start-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="start-ring-bg" cx="50" cy="50" r="45"></circle>
-          <circle class="start-ring-progress" id="start-ring-progress" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="0"></circle>
+          <circle class="start-ring-bg" cx="50" cy="50" r="46"></circle>
+          <circle class="start-ring-progress" id="start-ring-progress" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"></circle>
         </svg>
         <span class="start-label" id="start-label">START</span>
         <span class="start-time" id="start-time"></span>
       </button>
 
-      <!-- 3 achteckige Nerf-Paddel-Buttons exakt auf den Zielen -->
+      <!-- 3 achteckige Nerf-Paddel-Buttons (exakte 80:100 Proportionen) -->
       <button type="button" class="paddle disabled" id="paddle-0" aria-label="Paddel 1">
-        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
-          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
-          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        <svg class="paddle-svg" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path class="paddle-fill" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
+          <path class="paddle-inner" d="M 25,9 L 55,9 Q 57,9 59,11 L 70,22 Q 71,24 71,26 L 71,74 Q 71,76 70,78 L 59,89 Q 57,91 55,91 L 25,91 Q 23,91 21,89 L 10,78 Q 9,76 9,74 L 9,26 Q 9,24 10,22 L 21,11 Q 23,9 25,9 Z"></path>
+          <path class="paddle-stroke" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
         </svg>
         <span class="paddle-num">1</span>
       </button>
 
       <button type="button" class="paddle disabled" id="paddle-1" aria-label="Paddel 2">
-        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
-          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
-          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        <svg class="paddle-svg" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path class="paddle-fill" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
+          <path class="paddle-inner" d="M 25,9 L 55,9 Q 57,9 59,11 L 70,22 Q 71,24 71,26 L 71,74 Q 71,76 70,78 L 59,89 Q 57,91 55,91 L 25,91 Q 23,91 21,89 L 10,78 Q 9,76 9,74 L 9,26 Q 9,24 10,22 L 21,11 Q 23,9 25,9 Z"></path>
+          <path class="paddle-stroke" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
         </svg>
         <span class="paddle-num">2</span>
       </button>
 
       <button type="button" class="paddle disabled" id="paddle-2" aria-label="Paddel 3">
-        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
-          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
-          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        <svg class="paddle-svg" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path class="paddle-fill" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
+          <path class="paddle-inner" d="M 25,9 L 55,9 Q 57,9 59,11 L 70,22 Q 71,24 71,26 L 71,74 Q 71,76 70,78 L 59,89 Q 57,91 55,91 L 25,91 Q 23,91 21,89 L 10,78 Q 9,76 9,74 L 9,26 Q 9,24 10,22 L 21,11 Q 23,9 25,9 Z"></path>
+          <path class="paddle-stroke" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
         </svg>
         <span class="paddle-num">3</span>
       </button>
 
-      <div class="glass hud-bottom">
-        <div class="status-line" id="status-line">Tippe oben auf den Teller zum Starten</div>
-        <div class="hud-actions" id="play-actions" style="display:none;">
-          <button type="button" class="ui-btn secondary" id="btn-retry">Nochmal</button>
-          <button type="button" class="ui-btn success" id="btn-save-next">Speichern &amp; Weiter</button>
+      <!-- UNTEN: Aktiver Spieler direkt über der Aktionsleiste -->
+      <div class="bottom-dock">
+        <div class="glass hud-player-bar">
+          <div class="hud-info">
+            <div class="hud-player" id="hud-player">Spieler</div>
+            <div class="hud-round" id="hud-round">Phase 1 · Runde 1/3</div>
+          </div>
+          <button type="button" class="sound-btn" id="btn-sound" aria-label="Sound ein/aus">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+            </svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          </button>
         </div>
-        <div class="hud-actions" id="abort-actions">
-          <button type="button" class="ui-btn secondary" id="btn-overview">Zwischenstand</button>
-          <button type="button" class="ui-btn danger" id="btn-reset">Neu</button>
+
+        <div class="glass hud-bottom">
+          <div class="status-line" id="status-line">Tippe oben auf den Teller zum Starten</div>
+          <div class="hud-actions" id="play-actions" style="display:none;">
+            <button type="button" class="ui-btn secondary" id="btn-retry">Nochmal</button>
+            <button type="button" class="ui-btn success" id="btn-save-next">Speichern &amp; Weiter</button>
+          </div>
+          <div class="hud-actions" id="abort-actions">
+            <button type="button" class="ui-btn secondary" id="btn-overview">Zwischenstand</button>
+            <button type="button" class="ui-btn danger" id="btn-reset">Neu</button>
+          </div>
         </div>
       </div>
     </div>
@@ -419,16 +535,16 @@
     const SAVED_PLAYERS_KEY = 'nerf_target_saved_players_v1';
     const SOUND_KEY = 'nerf_target_sound_v1';
     const ROUND_SECONDS = 60.0;
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 45;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 46;
 
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.500, cy: 0.2825, diameterFactor: 0.120 },
+      plate: { cx: 0.500, cy: 0.277, diameterFactor: 0.128, rimTopY: 0.205 },
       paddles: {
-        centersX: [0.405, 0.500, 0.595],
-        topY: 0.431,
-        width: 0.0755,
-        height: 0.069
+        centersX: [0.398, 0.500, 0.602],
+        topY: 0.427,
+        width: 0.085,
+        height: 0.079
       }
     };
 
@@ -471,7 +587,7 @@
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
     }
 
-    /* ---- SOUND & HAPTIK (Web Audio API, 100% lokal) ---- */
+    /* ---- SOUND & HAPTIK (Web Audio API, lokal) ---- */
     function loadSoundPref() {
       const raw = safeGetStorage(SOUND_KEY);
       soundEnabled = raw !== '0';
@@ -491,8 +607,11 @@
 
     function updateSoundButton() {
       const btn = document.getElementById('btn-sound');
-      if (!btn) return;
-      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      const onIcon = document.getElementById('icon-sound-on');
+      const offIcon = document.getElementById('icon-sound-off');
+      if (!btn || !onIcon || !offIcon) return;
+      onIcon.style.display = soundEnabled ? 'block' : 'none';
+      offIcon.style.display = soundEnabled ? 'none' : 'block';
       btn.classList.toggle('muted', !soundEnabled);
     }
 
@@ -541,13 +660,11 @@
     }
 
     function playStartSound() {
-      // Knackiges Start-Signal (kurzer Auftakt + helles Go-Signal)
       playTone(520, 0, 0.08, 'triangle', 0.16);
       playTone(988, 0.10, 0.22, 'sine', 0.24, 1046);
     }
 
     function playHitSound(hitCount) {
-      // Ansteigende Tonhöhe je Treffer + metallischer "Pling"-Anteil
       const baseFreqs = [523.25, 659.25, 783.99];
       const f = baseFreqs[Math.min(2, Math.max(0, hitCount - 1))];
       playTone(180, 0, 0.06, 'square', 0.09, 85);
@@ -564,7 +681,6 @@
     }
 
     function playSuccessSound() {
-      // Alle 3 getroffen: kurze Sieges-Fanfare
       playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
       playTone(659.25, 0.09, 0.14, 'triangle', 0.20);
       playTone(783.99, 0.18, 0.16, 'triangle', 0.22);
@@ -572,7 +688,6 @@
     }
 
     function playTimeUpSound() {
-      // Zeit abgelaufen: deutlicher Doppel-Buzzer
       playTone(220, 0.00, 0.22, 'sawtooth', 0.13, 185);
       playTone(190, 0.26, 0.32, 'sawtooth', 0.14, 150);
     }
@@ -606,7 +721,15 @@
       const offsetX = (appW - renderedW) / 2;
       const offsetY = (appH - renderedH) / 2;
 
-      // Runder Start-Button exakt auf den Porzellanteller
+      // Live-Tabelle sauber oberhalb des Porzellantellers begrenzen
+      const liveBoard = document.getElementById('live-board');
+      if (liveBoard) {
+        const plateRimTopPx = offsetY + HOTSPOTS.plate.rimTopY * renderedH;
+        const maxH = Math.max(88, Math.floor(plateRimTopPx - 16));
+        liveBoard.style.maxHeight = maxH + 'px';
+      }
+
+      // Runder Start-Button exakt im weißen Spiegel des Porzellantellers
       const startBtn = document.getElementById('btn-start');
       if (startBtn) {
         const d = HOTSPOTS.plate.diameterFactor * renderedW;
@@ -622,18 +745,18 @@
         if (labelEl) {
           labelEl.style.fontSize = labelEl.classList.contains('tiny')
             ? Math.max(8, Math.round(d * 0.125)) + 'px'
-            : Math.max(12, Math.round(d * 0.21)) + 'px';
+            : Math.max(12, Math.round(d * 0.205)) + 'px';
         }
         if (timeEl) {
-          timeEl.style.fontSize = Math.max(14, Math.round(d * 0.245)) + 'px';
+          timeEl.style.fontSize = Math.max(14, Math.round(d * 0.24)) + 'px';
         }
       }
 
-      // 3 Paddel-Buttons exakt auf die orangen Ziele
+      // 3 achteckige Paddel-Buttons exakt über den orangen Zielen
       const pw = HOTSPOTS.paddles.width * renderedW;
       const ph = HOTSPOTS.paddles.height * renderedH;
       const pt = offsetY + HOTSPOTS.paddles.topY * renderedH;
-      const numSize = Math.max(15, Math.round(pw * 0.44)) + 'px';
+      const numSize = Math.max(15, Math.round(pw * 0.40)) + 'px';
 
       for (let i = 0; i < 3; i++) {
         const el = document.getElementById('paddle-' + i);
@@ -967,6 +1090,123 @@
       showScreen('play');
     }
 
+    /* ---- LIVE-TABELLE OBEN ---- */
+    function getCurrentPhaseIds() {
+      if (Array.isArray(state.queue) && state.queue.length > 0) {
+        return [...new Set(state.queue.map(q => q.playerId))];
+      }
+      return state.activeIds;
+    }
+
+    function renderLiveBoard() {
+      const tbody = document.getElementById('live-tbody');
+      const titleEl = document.getElementById('live-title');
+      if (!tbody || !titleEl) return;
+
+      const ids = getCurrentPhaseIds();
+      titleEl.textContent = state.isTiebreak
+        ? 'Live-Stand · Stechen'
+        : `Live-Stand · Phase ${state.phase}`;
+
+      const currentItem = state.queue[state.queueIdx] || null;
+      const currentPlayerId = currentItem ? currentItem.playerId : null;
+      const liveHits = running ? paddles.filter(Boolean).length : 0;
+
+      const rows = ids
+        .map(id => state.players.find(p => p.id === id))
+        .filter(Boolean)
+        .map(p => {
+          const isCurrent = p.id === currentPlayerId;
+          let hits = p.hits;
+          let time = p.time;
+          let played = p.rounds.length;
+          let deltaHits = 0;
+
+          if (isCurrent && pendingResult) {
+            hits += pendingResult.hits;
+            time = Math.round((time + pendingResult.time) * 10) / 10;
+            played += 1;
+            deltaHits = pendingResult.hits;
+          } else if (isCurrent && running && liveHits > 0) {
+            hits += liveHits;
+            deltaHits = liveHits;
+          }
+
+          return {
+            id: p.id,
+            name: p.name,
+            hits,
+            time,
+            played,
+            isCurrent,
+            deltaHits,
+            hasScore: played > 0 || deltaHits > 0
+          };
+        });
+
+      rows.sort((a, b) => {
+        if (b.hits !== a.hits) return b.hits - a.hits;
+        if (a.hasScore !== b.hasScore) return a.hasScore ? -1 : 1;
+        return a.time - b.time;
+      });
+
+      const allPlayedOne = rows.length >= 2 && rows.every(r => r.played > 0);
+      const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
+
+      tbody.innerHTML = '';
+      let activeTr = null;
+
+      rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        if (r.isCurrent) {
+          tr.classList.add('is-active');
+          activeTr = tr;
+        }
+        if (allPlayedOne && lastRow && r.hits === lastRow.hits && r.time === lastRow.time) {
+          tr.classList.add('is-last');
+        }
+
+        const tdRank = document.createElement('td');
+        tdRank.className = 'col-rank';
+        tdRank.textContent = String(idx + 1);
+
+        const tdName = document.createElement('td');
+        tdName.className = 'col-name';
+        tdName.textContent = r.name;
+
+        const tdRounds = document.createElement('td');
+        tdRounds.className = 'col-rounds';
+        tdRounds.textContent = `${r.played}/${state.roundsPerPhase}`;
+
+        const tdHits = document.createElement('td');
+        tdHits.className = 'col-hits';
+        tdHits.textContent = String(r.hits);
+        if (r.deltaHits > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'live-badge';
+          badge.textContent = `+${r.deltaHits}`;
+          tdHits.appendChild(badge);
+        }
+
+        const tdTime = document.createElement('td');
+        tdTime.className = 'col-time';
+        tdTime.textContent = r.time.toFixed(1) + 's';
+
+        tr.appendChild(tdRank);
+        tr.appendChild(tdName);
+        tr.appendChild(tdRounds);
+        tr.appendChild(tdHits);
+        tr.appendChild(tdTime);
+        tbody.appendChild(tr);
+      });
+
+      if (activeTr && !running) {
+        try {
+          activeTr.scrollIntoView({ block: 'nearest' });
+        } catch (e) {}
+      }
+    }
+
     /* ---- START-BUTTON ANZEIGE & FORTSCHRITTSRING ---- */
     function updateStartButtonDisplay(mode, remainingSec) {
       const btn = document.getElementById('btn-start');
@@ -977,27 +1217,27 @@
       btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout');
       labelEl.classList.remove('tiny');
 
-      const d = btn.clientWidth || 74;
+      const d = btn.clientWidth || 78;
       const frac = Math.max(0, Math.min(1, remainingSec / ROUND_SECONDS));
       ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - frac)).toFixed(2);
 
       if (mode === 'idle') {
         labelEl.textContent = 'START';
         timeEl.textContent = '';
-        labelEl.style.fontSize = Math.max(12, Math.round(d * 0.21)) + 'px';
+        labelEl.style.fontSize = Math.max(12, Math.round(d * 0.205)) + 'px';
       } else if (mode === 'running') {
         btn.classList.add('running');
         if (remainingSec <= 10.0) btn.classList.add('warn');
         labelEl.textContent = '';
         timeEl.textContent = remainingSec.toFixed(1) + 's';
-        timeEl.style.fontSize = Math.max(14, Math.round(d * 0.245)) + 'px';
+        timeEl.style.fontSize = Math.max(14, Math.round(d * 0.24)) + 'px';
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         btn.classList.add(mode === 'done-ok' ? 'finished-ok' : 'finished-timeout');
         labelEl.textContent = 'FERTIG';
         labelEl.classList.add('tiny');
         labelEl.style.fontSize = Math.max(8, Math.round(d * 0.125)) + 'px';
         timeEl.textContent = remainingSec.toFixed(1) + 's';
-        timeEl.style.fontSize = Math.max(13, Math.round(d * 0.215)) + 'px';
+        timeEl.style.fontSize = Math.max(13, Math.round(d * 0.21)) + 'px';
       }
     }
 
@@ -1039,9 +1279,10 @@
         el.classList.add('disabled');
       }
 
-      document.getElementById('status-line').textContent = 'Tippe oben auf den Teller zum Starten';
+      document.getElementById('status-line').textContent = 'Tippe auf den Teller zum Starten';
       document.getElementById('play-actions').style.display = 'none';
       document.getElementById('abort-actions').style.display = 'flex';
+      renderLiveBoard();
     }
 
     function toggleTimer() {
@@ -1059,6 +1300,7 @@
         document.getElementById('paddle-' + i).classList.remove('disabled');
       }
       document.getElementById('status-line').textContent = 'Treffer live auf den Paddels antippen!';
+      renderLiveBoard();
 
       timerInt = setInterval(() => {
         elapsedSec = (performance.now() - startTimeMs) / 1000;
@@ -1101,6 +1343,7 @@
         playUndoSound();
         vibrate([20]);
         document.getElementById('status-line').textContent = `${hits} / 3 Treffer`;
+        renderLiveBoard();
         return;
       }
 
@@ -1111,6 +1354,7 @@
         playHitSound(hits);
         vibrate([45]);
         document.getElementById('status-line').textContent = `${hits} / 3 Treffer`;
+        renderLiveBoard();
       }
     }
 
@@ -1139,6 +1383,7 @@
       document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       document.getElementById('play-actions').style.display = 'flex';
       document.getElementById('abort-actions').style.display = 'none';
+      renderLiveBoard();
     }
 
     function retryRound() {
@@ -1308,16 +1553,17 @@
 
     function showOverview() {
       playClickSound();
-      const ranked = sortActive(state.activeIds);
-      document.getElementById('phase-title').textContent = 'Zwischenstand';
+      const ids = getCurrentPhaseIds();
+      const ranked = sortActive(ids);
+      document.getElementById('phase-title').textContent = state.isTiebreak ? 'Zwischenstand · Stechen' : 'Zwischenstand';
       document.getElementById('phase-sub').textContent = state.isTiebreak
-        ? `Stechen läuft · Noch ${state.activeIds.length} Spieler aktiv`
-        : `Noch ${state.activeIds.length} Spieler aktiv`;
+        ? `${ids.length} Spieler im Stechen · Gesamt noch ${state.activeIds.length} aktiv`
+        : `Phase ${state.phase} · Noch ${state.activeIds.length} Spieler aktiv`;
 
       const ul = document.getElementById('phase-list');
       ul.innerHTML = '';
       ranked.forEach((p, i) => {
-        ul.appendChild(makeRankLi(`${i + 1}. ${p.name}`, `${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length} R.)`, ''));
+        ul.appendChild(makeRankLi(`${i + 1}. ${p.name}`, `${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length}/${state.roundsPerPhase} R.)`, ''));
       });
 
       document.getElementById('phase-btn').textContent = 'Weiter spielen';
@@ -1366,6 +1612,15 @@
       document.getElementById('btn-add-all-saved').addEventListener('click', addAllSavedPlayers);
       document.getElementById('btn-shuffle').addEventListener('click', shufflePlayers);
       document.getElementById('btn-start-tournament').addEventListener('click', startTournament);
+
+      const liveBoard = document.getElementById('live-board');
+      liveBoard.addEventListener('click', showOverview);
+      liveBoard.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showOverview();
+        }
+      });
 
       document.getElementById('btn-sound').addEventListener('click', toggleSound);
       document.getElementById('btn-start').addEventListener('click', toggleTimer);
