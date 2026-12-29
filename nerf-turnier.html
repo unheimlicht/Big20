@@ -11,7 +11,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #1a2433; color: #091e3a; overflow: hidden;
     }
-    button, .paddle, .saved-chip, .live-board { user-select: none; -webkit-user-select: none; }
+    button, .paddle, .saved-chip, .live-board, .icon-preview-wrap { user-select: none; -webkit-user-select: none; }
     input, textarea { user-select: text; -webkit-user-select: text; }
 
     /* Hintergrund-Container */
@@ -123,6 +123,73 @@
       text-shadow: 0 0 6px rgba(255, 255, 255, 0.92);
     }
 
+    /* ---- SPIELER-AVATAR / ICON ---- */
+    .player-avatar {
+      --av-size: 24px;
+      position: relative;
+      flex-shrink: 0;
+      width: var(--av-size);
+      height: var(--av-size);
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: 0 2px 5px rgba(8, 22, 42, 0.18);
+    }
+    .player-avatar.av-xxs { --av-size: 15px; border-width: 1px; }
+    .player-avatar.av-xs  { --av-size: 18px; }
+    .player-avatar.av-sm  { --av-size: 22px; }
+    .player-avatar.av-md  { --av-size: 28px; }
+    .player-avatar.av-lg  { --av-size: 34px; }
+    .player-avatar.av-xl  { --av-size: 148px; border-width: 2px; box-shadow: 0 6px 20px rgba(8, 22, 42, 0.24); }
+    .player-avatar.has-media { background: rgba(255, 255, 255, 0.08); }
+    .player-avatar.is-initial {
+      font-size: calc(var(--av-size) * 0.48);
+      font-weight: 900;
+      color: #081c36;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+      line-height: 1;
+    }
+    .avatar-img {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .avatar-emoji {
+      position: absolute;
+      top: 50%; left: 50%;
+      font-size: calc(var(--av-size) * 0.64);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      text-shadow: none;
+    }
+
+    .avatar-edit-btn {
+      position: relative; flex-shrink: 0;
+      padding: 0; border: none; background: transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; border-radius: 50%;
+    }
+    .avatar-edit-btn:active { transform: scale(0.92); }
+    .avatar-edit-badge {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: rgba(28, 86, 168, 0.92); color: #fff;
+      border: 1.5px solid #fff;
+      font-size: 8.5px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
     .player-list, .rank-list {
       list-style: none; padding: 0; margin: 0;
       display: flex; flex-direction: column; gap: 7px;
@@ -130,13 +197,18 @@
     .player-list:empty { display: none; }
     .player-item, .rank-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 9px 12px; border-radius: 12px;
+      padding: 7px 10px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.38);
       box-shadow: 0 4px 12px rgba(8, 22, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       color: #081c36; font-weight: 800;
       text-shadow: 0 0 8px rgba(255, 255, 255, 0.92), 0 0 3px rgba(255, 255, 255, 0.95), 0 1px 1px rgba(255, 255, 255, 0.95);
     }
+    .item-left {
+      display: flex; align-items: center; gap: 8px;
+      min-width: 0; flex: 1;
+    }
     .player-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-prefix { flex-shrink: 0; min-width: 22px; text-align: center; }
     .rank-item.eliminated { background: rgba(210, 48, 48, 0.14); border-color: rgba(198, 42, 42, 0.45); color: #520a0a; }
     .rank-item.winner { background: rgba(235, 185, 32, 0.20); border-color: rgba(198, 142, 12, 0.58); color: #3d2600; }
     .rank-meta { font-size: 0.85rem; opacity: 0.96; font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -154,16 +226,19 @@
     }
     .chip-toggle {
       background: none; border: none; color: #081c36; font-weight: 800; font-size: 0.85rem;
-      padding: 6px 8px 6px 11px; cursor: pointer;
+      padding: 4px 8px 4px 6px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
       text-shadow: 0 0 6px rgba(255, 255, 255, 0.94);
     }
     .saved-chip.selected .chip-toggle { color: #07381b; }
-    .chip-del {
+    .chip-edit, .chip-del {
       background: rgba(14, 34, 62, 0.06); border: none; border-left: 1px solid rgba(14, 34, 62, 0.16);
-      color: #081c36; font-size: 0.9rem; font-weight: 700;
-      padding: 6px 8px; cursor: pointer; line-height: 1;
+      color: #081c36; font-size: 0.85rem; font-weight: 700;
+      padding: 6px 7px; cursor: pointer; line-height: 1; align-self: stretch;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .chip-toggle:active, .chip-del:active { opacity: 0.65; }
+    .chip-del { font-size: 0.95rem; padding: 6px 8px; }
+    .chip-toggle:active, .chip-edit:active, .chip-del:active { opacity: 0.65; }
 
     /* ---- KOMPAKTE LIVE-TABELLE OBEN (ohne Kopfzeilen, ohne Scrollen) ---- */
     .live-board {
@@ -178,8 +253,8 @@
       font-variant-numeric: tabular-nums;
     }
     .live-row {
-      display: flex; align-items: center; gap: 6px;
-      padding: 4px 8px; border-radius: 10px;
+      display: flex; align-items: center; gap: 5px;
+      padding: 3px 7px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow: 0 2px 6px rgba(8, 22, 42, 0.10);
@@ -203,7 +278,7 @@
     }
 
     .lr-rank {
-      flex-shrink: 0; width: 18px; font-weight: 800; text-align: center; opacity: 0.92;
+      flex-shrink: 0; width: 17px; font-weight: 800; text-align: center; opacity: 0.92;
     }
     .lr-name {
       flex: 1; min-width: 0; font-weight: 800;
@@ -235,12 +310,12 @@
     /* 5–6 Spieler: kompakter, damit alles ohne Scrollen über den Teller passt */
     .live-list.compact { gap: 2px; }
     .live-list.compact .live-row {
-      padding: 2px 7px; border-radius: 8px; font-size: 0.73rem; gap: 5px;
+      padding: 2px 6px; border-radius: 8px; font-size: 0.73rem; gap: 4px;
     }
-    .live-list.compact .lr-rank { width: 16px; }
-    .live-list.compact .lr-round { width: 32px; font-size: 0.69rem; }
-    .live-list.compact .lr-hits { width: 36px; }
-    .live-list.compact .lr-time { width: 39px; font-size: 0.71rem; }
+    .live-list.compact .lr-rank { width: 15px; }
+    .live-list.compact .lr-round { width: 31px; font-size: 0.69rem; }
+    .live-list.compact .lr-hits { width: 35px; }
+    .live-list.compact .lr-time { width: 38px; font-size: 0.71rem; }
     .live-list.compact .lr-delta { width: 20px; }
     .live-list.compact .live-badge { font-size: 0.58rem; padding: 1px 3px; }
 
@@ -250,66 +325,85 @@
       gap: 2px 4px;
     }
     .live-list.grid-2 .live-row {
-      padding: 2px 5px; border-radius: 7px; font-size: 0.67rem; gap: 3px;
+      padding: 2px 4px; border-radius: 7px; font-size: 0.66rem; gap: 3px;
     }
-    .live-list.grid-2 .lr-rank { width: 14px; font-size: 0.63rem; }
-    .live-list.grid-2 .lr-round { width: auto; font-size: 0.60rem; }
+    .live-list.grid-2 .lr-rank { width: 13px; font-size: 0.62rem; }
+    .live-list.grid-2 .lr-round { width: auto; font-size: 0.59rem; }
     .live-list.grid-2 .lr-hits { width: auto; }
     .live-list.grid-2 .lr-delta { display: none !important; }
-    .live-list.grid-2 .lr-time { width: auto; font-size: 0.60rem; }
+    .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
 
-    /* ---- START-BUTTON (Porzellanteller, 95 % transparent + deutlicher Schatten) ---- */
+    /* ---- START-BUTTON (Porzellanteller, 98 % transparent nach Ausblenden des Bildes) ---- */
     #btn-start {
       position: absolute;
-      top: 20.5%; left: 34%;
+      top: 21.3%; left: 34%;
       width: 32%; aspect-ratio: 1 / 1;
       padding: 0; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.46);
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(2.5px);
-      -webkit-backdrop-filter: blur(2.5px);
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      background: rgba(255, 255, 255, 0.02);
       color: #081e3e; font-weight: 900;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 0 4px rgba(255, 255, 255, 0.98), 0 1px 2px rgba(255, 255, 255, 0.95);
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.98),
+        0 0 5px rgba(255, 255, 255, 1),
+        0 1px 2px rgba(255, 255, 255, 1);
       box-shadow:
         0 12px 28px rgba(8, 22, 42, 0.34),
         0 4px 10px rgba(8, 22, 42, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.50);
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s, border-color 0.2s, color 0.2s;
     }
     #btn-start:active { transform: scale(0.95); }
     #btn-start.running {
-      background: rgba(22, 152, 78, 0.11);
-      border-color: rgba(255, 255, 255, 0.50);
-      color: #063018;
+      background: rgba(22, 152, 78, 0.02);
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #053318;
     }
     #btn-start.running.warn {
-      background: rgba(212, 38, 38, 0.14);
-      border-color: rgba(255, 255, 255, 0.50);
-      color: #640c0c;
+      background: rgba(212, 38, 38, 0.02);
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #6b0808;
     }
     #btn-start.running.warn .start-time {
       animation: start-warn-pulse 0.8s ease-in-out infinite;
     }
     #btn-start.finished-ok {
-      background: rgba(22, 152, 78, 0.13);
-      border-color: rgba(255, 255, 255, 0.50);
-      color: #063018;
+      background: rgba(22, 152, 78, 0.02);
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #053318;
     }
     #btn-start.finished-timeout {
-      background: rgba(195, 42, 42, 0.15);
-      border-color: rgba(255, 255, 255, 0.50);
-      color: #640c0c;
+      background: rgba(195, 42, 42, 0.02);
+      border-color: rgba(255, 255, 255, 0.44);
+      color: #6b0808;
     }
     @keyframes start-warn-pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.07); }
     }
 
+    /* Spieler-Icon im Startbutton (sichtbar bis START gedrückt wird) */
+    .start-avatar-wrap {
+      --av-size: 130px;
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+      z-index: 1;
+    }
+    .start-avatar-wrap.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
     /* 60 Punkte außen um den Teller-Button (eigenes SVG ohne Clipping) */
     #start-dots-svg {
       position: absolute;
-      top: 17.8%; left: 30.8%;
+      top: 18.6%; left: 30.8%;
       width: 38.4%; aspect-ratio: 1 / 1;
       pointer-events: none; overflow: visible; z-index: 16;
       filter: drop-shadow(0 1px 2.2px rgba(8, 22, 42, 0.36));
@@ -333,6 +427,17 @@
       position: relative; z-index: 2; pointer-events: none;
       font-size: 1.35rem; font-weight: 900; letter-spacing: 0.9px; line-height: 1;
     }
+    .start-label.is-pill {
+      position: absolute; bottom: 8%; left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      color: #081e3e; font-size: 0.70rem; letter-spacing: 0.9px;
+      text-shadow: none;
+      box-shadow: 0 2px 8px rgba(8, 22, 42, 0.28);
+      white-space: nowrap;
+    }
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       font-variant-numeric: tabular-nums; font-weight: 900;
@@ -343,7 +448,7 @@
       font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
     }
 
-    /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
+    /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS (deutlich transparenter) ---- */
     .paddle {
       position: absolute;
       top: 42.7%; height: 7.9%; width: 12%;
@@ -362,30 +467,30 @@
     .paddle-svg {
       position: absolute; inset: 0; width: 100%; height: 100%;
       pointer-events: none;
-      filter: drop-shadow(0 5px 9px rgba(8, 22, 42, 0.36));
+      filter: drop-shadow(0 4px 8px rgba(8, 22, 42, 0.30));
     }
     .paddle-fill {
-      fill: rgba(255, 72, 12, 0.86);
+      fill: rgba(255, 68, 12, 0.38);
       transition: fill 0.16s ease;
     }
     .paddle-stroke {
-      fill: none; stroke: #ffd8c2; stroke-width: 3.4; stroke-linejoin: round;
+      fill: none; stroke: rgba(255, 222, 200, 0.78); stroke-width: 3.2; stroke-linejoin: round;
       transition: stroke 0.16s ease;
     }
     .paddle-inner {
-      fill: none; stroke: rgba(255, 240, 230, 0.44); stroke-width: 1.8; stroke-linejoin: round;
+      fill: none; stroke: rgba(255, 240, 230, 0.32); stroke-width: 1.6; stroke-linejoin: round;
       transition: stroke 0.16s ease;
     }
 
-    .paddle.disabled:not(.hit) .paddle-fill { fill: rgba(255, 72, 12, 0.74); }
-    .paddle.disabled:not(.hit) .paddle-stroke { stroke: rgba(255, 206, 180, 0.84); }
+    .paddle.disabled:not(.hit) .paddle-fill { fill: rgba(255, 68, 12, 0.28); }
+    .paddle.disabled:not(.hit) .paddle-stroke { stroke: rgba(255, 212, 186, 0.68); }
 
     .paddle.hit {
       animation: paddle-pop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
     }
-    .paddle.hit .paddle-fill { fill: rgba(22, 188, 86, 0.90); }
-    .paddle.hit .paddle-stroke { stroke: #d8ffe4; }
-    .paddle.hit .paddle-inner { stroke: rgba(235, 255, 242, 0.58); }
+    .paddle.hit .paddle-fill { fill: rgba(22, 192, 86, 0.50); }
+    .paddle.hit .paddle-stroke { stroke: rgba(216, 255, 228, 0.84); }
+    .paddle.hit .paddle-inner { stroke: rgba(235, 255, 242, 0.42); }
 
     @keyframes paddle-pop {
       0% { transform: scale(1); }
@@ -396,7 +501,7 @@
     .paddle-num {
       position: relative; z-index: 2; pointer-events: none;
       color: #fff; font-weight: 900; font-size: 1.28rem; line-height: 1;
-      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.70);
     }
 
     /* ---- UNTERER BEREICH: AKTIVER SPIELER + AKTIONEN ---- */
@@ -447,6 +552,78 @@
     }
     .hud-actions { display: flex; gap: 8px; align-items: stretch; }
     .hud-actions button { flex: 1; }
+
+    /* ---- ICON-EDITOR MODAL ---- */
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 40;
+      background: rgba(8, 22, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+
+    .modal-card {
+      width: 100%; max-height: 92%; overflow-y: auto;
+      padding: 16px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 42px rgba(8, 22, 42, 0.38);
+      display: flex; flex-direction: column; gap: 12px;
+      color: #081c36;
+    }
+    .modal-card h3 { text-shadow: none; font-size: 1.15rem; }
+    .modal-hint {
+      text-align: center; font-size: 0.78rem; font-weight: 600;
+      color: rgba(8, 28, 54, 0.72); margin-top: -6px;
+    }
+
+    .icon-preview-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .icon-preview-stage {
+      touch-action: none; cursor: grab;
+      background:
+        repeating-conic-gradient(rgba(14,34,62,0.08) 0% 25%, rgba(255,255,255,0.65) 0% 50%)
+        50% / 16px 16px !important;
+      border: 2px solid rgba(28, 86, 168, 0.50) !important;
+    }
+    .icon-preview-stage:active { cursor: grabbing; }
+
+    .slider-block {
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 0.84rem; font-weight: 700;
+    }
+    .slider-label-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%; accent-color: #1c56a8; height: 26px; cursor: pointer;
+    }
+
+    .emoji-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    }
+    .emoji-btn {
+      padding: 6px 0; border-radius: 10px;
+      border: 1px solid rgba(14, 34, 62, 0.16);
+      background: rgba(255, 255, 255, 0.78);
+      font-size: 1.35rem; line-height: 1.1; cursor: pointer;
+    }
+    .emoji-btn:active { transform: scale(0.92); background: rgba(28, 86, 168, 0.15); }
+
+    .modal-msg {
+      font-size: 0.82rem; font-weight: 700; text-align: center;
+      color: #6b0808; background: rgba(208, 48, 48, 0.12);
+      border: 1px solid rgba(208, 48, 48, 0.36); border-radius: 9px; padding: 6px 8px;
+    }
+    .modal-msg:empty { display: none; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions button { flex: 1; }
   </style>
 </head>
 <body>
@@ -500,6 +677,7 @@
 
       <!-- Runder Start-Button auf dem mittleren Porzellanteller -->
       <button type="button" id="btn-start" aria-label="Timer starten">
+        <div class="start-avatar-wrap" id="start-avatar-wrap" aria-hidden="true"></div>
         <span class="start-label" id="start-label">START</span>
         <span class="start-time" id="start-time"></span>
       </button>
@@ -560,7 +738,7 @@
           <div class="status-line" id="status-line">Tippe auf den Teller zum Starten</div>
           <div class="hud-actions" id="play-actions" style="display:none;">
             <button type="button" class="ui-btn secondary" id="btn-retry">Nochmal</button>
-            <button type="button" class="ui-btn success" id="btn-save-next">Speichern &amp; Weiter</button>
+            <button type="button" class="ui-btn success" id="btn-save-next">Weiter</button>
           </div>
           <div class="hud-actions" id="abort-actions">
             <button type="button" class="ui-btn secondary" id="btn-overview">Zwischenstand</button>
@@ -580,19 +758,66 @@
       </div>
     </div>
 
+    <!-- 4. ICON-EDITOR MODAL -->
+    <div id="icon-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="icon-modal-title">
+      <div class="modal-card">
+        <h3 id="icon-modal-title">Icon bearbeiten</h3>
+        <div class="modal-hint">Ziehe das Icon im Kreis zum Ausrichten</div>
+
+        <div class="icon-preview-wrap">
+          <div class="player-avatar av-xl icon-preview-stage" id="icon-preview-stage"></div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="ui-btn" id="btn-pick-image" style="flex:1;">Bild wählen</button>
+          <button type="button" class="ui-btn secondary" id="btn-reset-transform">Zentrieren</button>
+          <input type="file" id="icon-file-input" accept="image/*" style="display:none;" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <span>Skalierung</span>
+            <span id="icon-scale-value">100 %</span>
+          </div>
+          <input type="range" id="icon-scale-slider" min="50" max="300" step="5" value="100" />
+        </div>
+
+        <div class="section-block">
+          <div class="section-header" style="text-shadow:none;color:rgba(8,28,54,0.72);">
+            <span>Oder Emoji wählen</span>
+          </div>
+          <div class="emoji-grid" id="emoji-grid"></div>
+          <div class="row">
+            <input type="text" id="icon-emoji-input" placeholder="Eigenes Emoji eingeben…" maxlength="8" autocomplete="off" style="background:rgba(255,255,255,0.85);text-shadow:none;" />
+            <button type="button" class="ui-btn secondary" id="btn-apply-emoji" style="text-shadow:none;">Übernehmen</button>
+          </div>
+        </div>
+
+        <div id="icon-modal-msg" class="modal-msg"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="ui-btn danger" id="btn-icon-remove">Entfernen</button>
+          <button type="button" class="ui-btn secondary" id="btn-icon-cancel" style="text-shadow:none;">Abbrechen</button>
+          <button type="button" class="ui-btn success" id="btn-icon-save">Speichern</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
     const STORAGE_KEY = 'nerf_target_turnier_v2';
     const SAVED_PLAYERS_KEY = 'nerf_target_saved_players_v1';
+    const PLAYER_ICONS_KEY = 'nerf_target_player_icons_v1';
     const SOUND_KEY = 'nerf_target_sound_v1';
     const ROUND_SECONDS = 60.0;
     const DOT_COUNT = 60;
     const DOTS_SVG_SCALE = 1.20;
+    const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
 
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.500, cy: 0.286, diameterFactor: 0.218 },
+      plate: { cx: 0.500, cy: 0.294, diameterFactor: 0.218 },
       paddles: {
         centersX: [0.398, 0.500, 0.602],
         topY: 0.427,
@@ -618,6 +843,7 @@
 
     let state = createDefaultState();
     let savedPlayers = [];
+    let playerIcons = {}; // { [nameLower]: { type: 'image'|'emoji', src?, fit?, emoji?, scale, ox, oy } }
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -631,9 +857,18 @@
     let pendingResult = null;
     let phaseBtnAction = null;
     let msgTimeout = null;
+    let isOverviewOpen = false;
+    let lastDisplayMode = 'idle';
+    let lastDisplayRem = ROUND_SECONDS;
+    let lastDisplayRed = 0;
 
     let timerDotEls = [];
     let lastDotStateKey = '';
+
+    /* Icon-Editor Zustand */
+    let editingPlayerName = '';
+    let editorDraft = null; // null oder { type, src?, fit?, emoji?, scale, ox, oy }
+    let editorDrag = null;
 
     /* ---- SAFE STORAGE ---- */
     function safeGetStorage(key) {
@@ -641,6 +876,349 @@
     }
     function safeSetStorage(key, value) {
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    /* ---- SPIELER-ICONS LADEN / SPEICHERN / RENDERN ---- */
+    function loadPlayerIcons() {
+      const raw = safeGetStorage(PLAYER_ICONS_KEY);
+      playerIcons = {};
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          Object.keys(parsed).forEach(k => {
+            const ic = parsed[k];
+            if (!ic || typeof ic !== 'object') return;
+            if (ic.type === 'image' && typeof ic.src === 'string' && ic.src.startsWith('data:image/')) {
+              playerIcons[k.toLowerCase()] = {
+                type: 'image',
+                src: ic.src,
+                fit: ic.fit === 'contain' ? 'contain' : 'cover',
+                scale: clampNum(ic.scale, 0.5, 3.0, 1.0),
+                ox: clampNum(ic.ox, -80, 80, 0),
+                oy: clampNum(ic.oy, -80, 80, 0)
+              };
+            } else if (ic.type === 'emoji' && typeof ic.emoji === 'string' && ic.emoji.trim()) {
+              playerIcons[k.toLowerCase()] = {
+                type: 'emoji',
+                emoji: ic.emoji.trim(),
+                scale: clampNum(ic.scale, 0.5, 3.0, 1.0),
+                ox: clampNum(ic.ox, -80, 80, 0),
+                oy: clampNum(ic.oy, -80, 80, 0)
+              };
+            }
+          });
+        }
+      } catch (e) {
+        playerIcons = {};
+      }
+    }
+
+    function savePlayerIcons() {
+      return safeSetStorage(PLAYER_ICONS_KEY, JSON.stringify(playerIcons));
+    }
+
+    function getPlayerIcon(name) {
+      if (typeof name !== 'string') return null;
+      return playerIcons[name.trim().toLowerCase()] || null;
+    }
+
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function getInitial(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return '?';
+      return Array.from(trimmed)[0].toUpperCase();
+    }
+
+    function populateAvatarMedia(container, icon, fallbackName) {
+      container.innerHTML = '';
+      container.classList.remove('has-media', 'is-initial');
+
+      if (icon && icon.type === 'image' && icon.src) {
+        container.classList.add('has-media');
+        const img = document.createElement('img');
+        img.className = 'avatar-img';
+        img.src = icon.src;
+        img.alt = '';
+        img.draggable = false;
+        img.style.objectFit = icon.fit === 'contain' ? 'contain' : 'cover';
+        img.style.transform = `translate(calc(-50% + ${icon.ox || 0}%), calc(-50% + ${icon.oy || 0}%)) scale(${icon.scale || 1})`;
+        container.appendChild(img);
+      } else if (icon && icon.type === 'emoji' && icon.emoji) {
+        container.classList.add('has-media');
+        const span = document.createElement('span');
+        span.className = 'avatar-emoji';
+        span.textContent = icon.emoji;
+        span.style.transform = `translate(calc(-50% + ${icon.ox || 0}%), calc(-50% + ${icon.oy || 0}%)) scale(${icon.scale || 1})`;
+        container.appendChild(span);
+      } else if (fallbackName !== null) {
+        container.classList.add('is-initial');
+        container.textContent = getInitial(fallbackName);
+      }
+    }
+
+    function createAvatarEl(name, sizeClass) {
+      const el = document.createElement('span');
+      el.className = 'player-avatar ' + (sizeClass || 'av-sm');
+      populateAvatarMedia(el, getPlayerIcon(name), name);
+      return el;
+    }
+
+    /* ---- BILD VERKLEINERN & TRANSPARENZ PRÜFEN ---- */
+    function hasImageTransparency(ctx, w, h) {
+      try {
+        const data = ctx.getImageData(0, 0, w, h).data;
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] < 245) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function processUploadedImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const natW = img.naturalWidth || img.width;
+            const natH = img.naturalHeight || img.height;
+            if (!natW || !natH) {
+              URL.revokeObjectURL(url);
+              reject(new Error('Bild konnte nicht gelesen werden.'));
+              return;
+            }
+
+            const renderScaled = (maxSide, jpegQuality) => {
+              const ratio = Math.min(1, maxSide / Math.max(natW, natH));
+              const w = Math.max(1, Math.round(natW * ratio));
+              const h = Math.max(1, Math.round(natH * ratio));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              const mightHaveAlpha = /png|webp|gif/i.test(file.type || '');
+              const isTransparent = mightHaveAlpha && hasImageTransparency(ctx, w, h);
+              const dataUrl = isTransparent
+                ? canvas.toDataURL('image/png')
+                : canvas.toDataURL('image/jpeg', jpegQuality);
+
+              return { dataUrl, isTransparent };
+            };
+
+            let result = renderScaled(300, 0.80);
+            if (result.isTransparent && result.dataUrl.length > 140000) {
+              result = renderScaled(220, 0.80);
+            } else if (!result.isTransparent && result.dataUrl.length > 90000) {
+              result = renderScaled(240, 0.72);
+            }
+
+            URL.revokeObjectURL(url);
+            resolve({
+              type: 'image',
+              src: result.dataUrl,
+              fit: result.isTransparent ? 'contain' : 'cover',
+              scale: 1.0,
+              ox: 0,
+              oy: 0
+            });
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Das Bildformat wird nicht unterstützt.'));
+        };
+        img.src = url;
+      });
+    }
+
+    /* ---- ICON-EDITOR MODAL ---- */
+    function initEmojiGrid() {
+      const grid = document.getElementById('emoji-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      PRESET_EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-btn';
+        btn.textContent = em;
+        btn.addEventListener('click', () => {
+          editorDraft = { type: 'emoji', emoji: em, scale: 1.0, ox: 0, oy: 0 };
+          document.getElementById('icon-emoji-input').value = '';
+          setIconModalMsg('');
+          updateIconEditorPreview();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function setIconModalMsg(text) {
+      const el = document.getElementById('icon-modal-msg');
+      if (el) el.textContent = text || '';
+    }
+
+    function openIconEditor(name) {
+      playClickSound();
+      editingPlayerName = name;
+      const existing = getPlayerIcon(name);
+      editorDraft = existing ? { ...existing } : null;
+
+      document.getElementById('icon-modal-title').textContent = `Icon: ${name}`;
+      document.getElementById('icon-emoji-input').value = '';
+      document.getElementById('icon-file-input').value = '';
+      setIconModalMsg('');
+      updateIconEditorPreview();
+      document.getElementById('icon-modal').classList.add('active');
+    }
+
+    function closeIconEditor() {
+      editorDrag = null;
+      document.getElementById('icon-modal').classList.remove('active');
+    }
+
+    function updateIconEditorPreview() {
+      const stage = document.getElementById('icon-preview-stage');
+      const slider = document.getElementById('icon-scale-slider');
+      const scaleVal = document.getElementById('icon-scale-value');
+      const removeBtn = document.getElementById('btn-icon-remove');
+
+      populateAvatarMedia(stage, editorDraft, editingPlayerName);
+
+      const scale = editorDraft ? clampNum(editorDraft.scale, 0.5, 3.0, 1.0) : 1.0;
+      const pct = Math.round(scale * 100);
+      slider.value = String(pct);
+      scaleVal.textContent = `${pct} %`;
+      slider.disabled = !editorDraft;
+      removeBtn.style.display = (editorDraft || getPlayerIcon(editingPlayerName)) ? 'inline-flex' : 'none';
+    }
+
+    function handleIconFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      setIconModalMsg('');
+      processUploadedImage(file)
+        .then(draft => {
+          editorDraft = draft;
+          updateIconEditorPreview();
+        })
+        .catch(() => {
+          setIconModalMsg('Bild konnte nicht geladen werden.');
+        });
+    }
+
+    function handleApplyCustomEmoji() {
+      const inp = document.getElementById('icon-emoji-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      editorDraft = { type: 'emoji', emoji: val, scale: 1.0, ox: 0, oy: 0 };
+      setIconModalMsg('');
+      updateIconEditorPreview();
+    }
+
+    function handleIconScaleInput(e) {
+      if (!editorDraft) return;
+      const pct = clampNum(e.target.value, 50, 300, 100);
+      editorDraft.scale = pct / 100;
+      document.getElementById('icon-scale-value').textContent = `${Math.round(pct)} %`;
+      updateIconEditorPreview();
+    }
+
+    function handleResetIconTransform() {
+      if (!editorDraft) return;
+      editorDraft.scale = 1.0;
+      editorDraft.ox = 0;
+      editorDraft.oy = 0;
+      updateIconEditorPreview();
+    }
+
+    function handleRemoveIconDraft() {
+      editorDraft = null;
+      setIconModalMsg('');
+      updateIconEditorPreview();
+    }
+
+    function handleSaveIconEditor() {
+      const key = editingPlayerName.trim().toLowerCase();
+      if (!key) { closeIconEditor(); return; }
+
+      const prevHad = Object.prototype.hasOwnProperty.call(playerIcons, key);
+      const prevVal = prevHad ? playerIcons[key] : null;
+
+      if (editorDraft) {
+        playerIcons[key] = { ...editorDraft };
+      } else {
+        delete playerIcons[key];
+      }
+
+      if (!savePlayerIcons()) {
+        if (prevHad) playerIcons[key] = prevVal;
+        else delete playerIcons[key];
+        setIconModalMsg('Speicher voll – bitte ein kleineres Bild wählen oder ein anderes Icon entfernen.');
+        return;
+      }
+
+      playClickSound();
+      vibrate([20]);
+      closeIconEditor();
+      renderSetup();
+      renderLiveBoard();
+      refreshStartDisplay();
+      if (isOverviewOpen && document.getElementById('screen-phase').classList.contains('active')) {
+        renderOverviewList();
+      }
+    }
+
+    function initIconDrag() {
+      const stage = document.getElementById('icon-preview-stage');
+      if (!stage) return;
+
+      stage.addEventListener('pointerdown', e => {
+        if (!editorDraft) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        editorDrag = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          startOx: editorDraft.ox || 0,
+          startOy: editorDraft.oy || 0,
+          w: rect.width,
+          h: rect.height
+        };
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (!editorDrag || e.pointerId !== editorDrag.pointerId || !editorDraft) return;
+        const dxPct = ((e.clientX - editorDrag.startX) / editorDrag.w) * 100;
+        const dyPct = ((e.clientY - editorDrag.startY) / editorDrag.h) * 100;
+        editorDraft.ox = Math.round(clampNum(editorDrag.startOx + dxPct, -80, 80, 0) * 10) / 10;
+        editorDraft.oy = Math.round(clampNum(editorDrag.startOy + dyPct, -80, 80, 0) * 10) / 10;
+        const media = stage.querySelector('.avatar-img, .avatar-emoji');
+        if (media) {
+          media.style.transform = `translate(calc(-50% + ${editorDraft.ox}%), calc(-50% + ${editorDraft.oy}%)) scale(${editorDraft.scale || 1})`;
+        }
+      });
+
+      const endDrag = e => {
+        if (editorDrag && e.pointerId === editorDrag.pointerId) {
+          editorDrag = null;
+        }
+      };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
     }
 
     /* ---- 60 PUNKTE AUSSEN UM DEN TELLER-BUTTON ---- */
@@ -656,7 +1234,6 @@
       const radius = 53.2;
 
       for (let i = 0; i < DOT_COUNT; i++) {
-        // Start bei 12 Uhr (-90°), dann im Uhrzeigersinn weiter
         const angle = -Math.PI / 2 + (i * 2 * Math.PI) / DOT_COUNT;
         const x = cx + radius * Math.cos(angle);
         const y = cy + radius * Math.sin(angle);
@@ -760,15 +1337,11 @@
       } catch (e) {}
     }
 
-    function playClickSound() {
-      playTone(540, 0, 0.045, 'triangle', 0.09, 460);
-    }
-
+    function playClickSound() { playTone(540, 0, 0.045, 'triangle', 0.09, 460); }
     function playStartSound() {
       playTone(520, 0, 0.08, 'triangle', 0.16);
       playTone(988, 0.10, 0.22, 'sine', 0.24, 1046);
     }
-
     function playHitSound(hitCount) {
       const baseFreqs = [523.25, 659.25, 783.99];
       const f = baseFreqs[Math.min(2, Math.max(0, hitCount - 1))];
@@ -776,32 +1349,24 @@
       playTone(f, 0, 0.18, 'triangle', 0.24, f * 1.03);
       playTone(f * 2, 0.01, 0.12, 'sine', 0.08);
     }
-
-    function playUndoSound() {
-      playTone(380, 0, 0.10, 'triangle', 0.13, 250);
-    }
-
+    function playUndoSound() { playTone(380, 0, 0.10, 'triangle', 0.13, 250); }
     function playTickSound(urgent) {
       playTone(urgent ? 920 : 660, 0, urgent ? 0.065 : 0.045, 'sine', urgent ? 0.13 : 0.08);
     }
-
     function playSuccessSound() {
       playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
       playTone(659.25, 0.09, 0.14, 'triangle', 0.20);
       playTone(783.99, 0.18, 0.16, 'triangle', 0.22);
       playTone(1046.50, 0.28, 0.34, 'sine', 0.24);
     }
-
     function playTimeUpSound() {
       playTone(220, 0.00, 0.22, 'sawtooth', 0.13, 185);
       playTone(190, 0.26, 0.32, 'sawtooth', 0.14, 150);
     }
-
     function playElimSound() {
       playTone(392, 0.00, 0.18, 'triangle', 0.15, 349.23);
       playTone(293.66, 0.18, 0.28, 'triangle', 0.15, 246.94);
     }
-
     function playWinnerSound() {
       playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
       playTone(659.25, 0.12, 0.14, 'triangle', 0.20);
@@ -826,31 +1391,36 @@
       const offsetX = (appW - renderedW) / 2;
       const offsetY = (appH - renderedH) / 2;
 
-      // Runder Start-Button im vollen Tellerdurchmesser
       const d = HOTSPOTS.plate.diameterFactor * renderedW;
       const plateLeft = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
       const plateTop = offsetY + HOTSPOTS.plate.cy * renderedH - d / 2;
 
       const startBtn = document.getElementById('btn-start');
+      const avatarWrap = document.getElementById('start-avatar-wrap');
       if (startBtn) {
         startBtn.style.width = d.toFixed(1) + 'px';
         startBtn.style.height = d.toFixed(1) + 'px';
         startBtn.style.left = plateLeft.toFixed(1) + 'px';
         startBtn.style.top = plateTop.toFixed(1) + 'px';
 
+        if (avatarWrap) avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
+
         const labelEl = document.getElementById('start-label');
         const timeEl = document.getElementById('start-time');
         if (labelEl) {
-          labelEl.style.fontSize = labelEl.classList.contains('tiny')
-            ? Math.max(10, Math.round(d * 0.11)) + 'px'
-            : Math.max(16, Math.round(d * 0.175)) + 'px';
+          if (labelEl.classList.contains('is-pill')) {
+            labelEl.style.fontSize = Math.max(9, Math.round(d * 0.098)) + 'px';
+          } else if (labelEl.classList.contains('tiny')) {
+            labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
+          } else {
+            labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
+          }
         }
         if (timeEl) {
           timeEl.style.fontSize = Math.max(18, Math.round(d * 0.21)) + 'px';
         }
       }
 
-      // 60 Punkte exakt konzentrisch außen um den Teller-Button
       const dotsSvg = document.getElementById('start-dots-svg');
       const dotsSize = d * DOTS_SVG_SCALE;
       const dotsOutset = (dotsSize - d) / 2;
@@ -861,7 +1431,6 @@
         dotsSvg.style.top = (plateTop - dotsOutset).toFixed(1) + 'px';
       }
 
-      // Live-Tabelle sauber oberhalb der oberen Punkte begrenzen
       const liveBoard = document.getElementById('live-board');
       if (liveBoard) {
         const dotTopPx = plateTop - dotsOutset * 0.55;
@@ -869,7 +1438,6 @@
         liveBoard.style.maxHeight = maxH + 'px';
       }
 
-      // 3 achteckige Paddel-Buttons exakt über den orangen Zielen
       const pw = HOTSPOTS.paddles.width * renderedW;
       const ph = HOTSPOTS.paddles.height * renderedH;
       const pt = offsetY + HOTSPOTS.paddles.topY * renderedH;
@@ -919,10 +1487,7 @@
       };
     }
 
-    function saveState() {
-      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveState() { safeSetStorage(STORAGE_KEY, JSON.stringify(state)); }
     function loadState() {
       const raw = safeGetStorage(STORAGE_KEY);
       if (raw) {
@@ -932,10 +1497,7 @@
       }
     }
 
-    function saveSavedPlayers() {
-      safeSetStorage(SAVED_PLAYERS_KEY, JSON.stringify(savedPlayers));
-    }
-
+    function saveSavedPlayers() { safeSetStorage(SAVED_PLAYERS_KEY, JSON.stringify(savedPlayers)); }
     function loadSavedPlayers() {
       const raw = safeGetStorage(SAVED_PLAYERS_KEY);
       if (!raw) { savedPlayers = []; return; }
@@ -969,7 +1531,12 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById('screen-' + id);
       if (target) target.classList.add('active');
-      if (id === 'play') requestAnimationFrame(positionHotspots);
+      if (id === 'play') {
+        isOverviewOpen = false;
+        requestAnimationFrame(positionHotspots);
+      } else if (id === 'setup') {
+        isOverviewOpen = false;
+      }
     }
 
     function showSetupMsg(text, isError) {
@@ -1021,9 +1588,26 @@
           const li = document.createElement('li');
           li.className = 'player-item';
 
+          const left = document.createElement('div');
+          left.className = 'item-left';
+
+          const avBtn = document.createElement('button');
+          avBtn.type = 'button';
+          avBtn.className = 'avatar-edit-btn';
+          avBtn.setAttribute('aria-label', `Icon für ${p.name} bearbeiten`);
+          avBtn.appendChild(createAvatarEl(p.name, 'av-lg'));
+          const badge = document.createElement('span');
+          badge.className = 'avatar-edit-badge';
+          badge.textContent = '✎';
+          avBtn.appendChild(badge);
+          avBtn.addEventListener('click', () => openIconEditor(p.name));
+
           const span = document.createElement('span');
           span.className = 'player-name-text';
           span.textContent = `${idx + 1}. ${p.name}`;
+
+          left.appendChild(avBtn);
+          left.appendChild(span);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -1032,7 +1616,7 @@
           delBtn.setAttribute('aria-label', `${p.name} aus Turnier entfernen`);
           delBtn.addEventListener('click', () => removePlayer(p.id));
 
-          li.appendChild(span);
+          li.appendChild(left);
           li.appendChild(delBtn);
           setupList.appendChild(li);
         });
@@ -1058,8 +1642,20 @@
           const toggleBtn = document.createElement('button');
           toggleBtn.type = 'button';
           toggleBtn.className = 'chip-toggle';
-          toggleBtn.textContent = (selected ? '✓ ' : '+ ') + name;
+          toggleBtn.appendChild(createAvatarEl(name, 'av-sm'));
+          const textNode = document.createTextNode((selected ? '✓ ' : '+ ') + name);
+          toggleBtn.appendChild(textNode);
           toggleBtn.addEventListener('click', () => toggleSavedPlayer(name));
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'chip-edit';
+          editBtn.textContent = '✎';
+          editBtn.setAttribute('aria-label', `Icon für ${name} bearbeiten`);
+          editBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            openIconEditor(name);
+          });
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -1072,6 +1668,7 @@
           });
 
           chip.appendChild(toggleBtn);
+          chip.appendChild(editBtn);
           chip.appendChild(delBtn);
           savedList.appendChild(chip);
         });
@@ -1124,7 +1721,9 @@
       if (!confirm(`„${name}“ dauerhaft aus den gespeicherten Spielern löschen?`)) return;
       const key = name.toLowerCase();
       savedPlayers = savedPlayers.filter(n => n.toLowerCase() !== key);
+      delete playerIcons[key];
       saveSavedPlayers();
+      savePlayerIcons();
       renderSetup();
     }
 
@@ -1207,7 +1806,7 @@
       showScreen('play');
     }
 
-    /* ---- LIVE-RANGLISTE OBEN (einzeilig, ohne Überschriften, ohne Scrollen) ---- */
+    /* ---- LIVE-RANGLISTE OBEN ---- */
     function getCurrentPhaseIds() {
       if (Array.isArray(state.queue) && state.queue.length > 0) {
         return [...new Set(state.queue.map(q => q.playerId))];
@@ -1265,6 +1864,7 @@
       const isGrid2 = rows.length >= 7;
       const isCompact = rows.length >= 5 && rows.length < 7;
       const hasDelta = !isGrid2 && rows.some(r => r.deltaHits > 0);
+      const avatarSizeClass = isGrid2 ? 'av-xxs' : (isCompact ? 'av-xs' : 'av-sm');
 
       list.classList.toggle('grid-2', isGrid2);
       list.classList.toggle('compact', isCompact);
@@ -1286,6 +1886,8 @@
         const rankSpan = document.createElement('span');
         rankSpan.className = 'lr-rank';
         rankSpan.textContent = `${idx + 1}.`;
+
+        const avatarEl = createAvatarEl(r.name, avatarSizeClass);
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'lr-name';
@@ -1315,6 +1917,7 @@
         timeSpan.textContent = r.time.toFixed(1) + 's';
 
         rowEl.appendChild(rankSpan);
+        rowEl.appendChild(avatarEl);
         rowEl.appendChild(nameSpan);
         rowEl.appendChild(roundSpan);
         rowEl.appendChild(hitsSpan);
@@ -1324,29 +1927,59 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON & 60 PUNKTE ---- */
+    function getActiveTurnPlayer() {
+      const item = state.queue[state.queueIdx];
+      if (!item) return null;
+      return state.players.find(p => p.id === item.playerId) || null;
+    }
+
+    function refreshStartDisplay() {
+      updateStartButtonDisplay(lastDisplayMode, lastDisplayRem, lastDisplayRed);
+    }
+
     function updateStartButtonDisplay(mode, remainingSec, redCount) {
+      lastDisplayMode = mode;
+      lastDisplayRem = remainingSec;
+      lastDisplayRed = redCount || 0;
+
       const btn = document.getElementById('btn-start');
+      const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
 
       btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout');
-      labelEl.classList.remove('tiny');
+      labelEl.classList.remove('tiny', 'is-pill');
 
       const d = btn.clientWidth || 130;
-      updateTimerDots(mode, redCount || 0);
+      avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
+      updateTimerDots(mode, lastDisplayRed);
+
+      const player = getActiveTurnPlayer();
+      const icon = player ? getPlayerIcon(player.name) : null;
 
       if (mode === 'idle') {
-        labelEl.textContent = 'START';
+        if (icon) {
+          populateAvatarMedia(avatarWrap, icon, null);
+          avatarWrap.classList.add('is-visible');
+          labelEl.textContent = 'START';
+          labelEl.classList.add('is-pill');
+          labelEl.style.fontSize = Math.max(9, Math.round(d * 0.098)) + 'px';
+        } else {
+          avatarWrap.classList.remove('is-visible');
+          labelEl.textContent = 'START';
+          labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
+        }
         timeEl.textContent = '';
-        labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
       } else if (mode === 'running') {
+        avatarWrap.classList.remove('is-visible');
         btn.classList.add('running');
         if (remainingSec <= 10.0) btn.classList.add('warn');
         labelEl.textContent = '';
         timeEl.textContent = remainingSec.toFixed(1) + 's';
         timeEl.style.fontSize = Math.max(18, Math.round(d * 0.21)) + 'px';
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
+        avatarWrap.classList.remove('is-visible');
         btn.classList.add(mode === 'done-ok' ? 'finished-ok' : 'finished-timeout');
         labelEl.textContent = 'FERTIG';
         labelEl.classList.add('tiny');
@@ -1409,7 +2042,6 @@
 
       playStartSound();
       vibrate([60]);
-      // Alle 60 Punkte erscheinen sofort in Grün (0 rote Punkte)
       updateStartButtonDisplay('running', ROUND_SECONDS, 0);
 
       for (let i = 0; i < 3; i++) {
@@ -1546,19 +2178,44 @@
         });
     }
 
-    function makeRankLi(labelText, metaText, extraClass) {
+    function makeRankLi(prefixText, playerName, metaText, extraClass, allowIconEdit) {
       const li = document.createElement('li');
       li.className = 'rank-item' + (extraClass ? ' ' + extraClass : '');
 
+      const left = document.createElement('div');
+      left.className = 'item-left';
+
+      const prefixSpan = document.createElement('span');
+      prefixSpan.className = 'rank-prefix';
+      prefixSpan.textContent = prefixText;
+      left.appendChild(prefixSpan);
+
+      if (allowIconEdit) {
+        const avBtn = document.createElement('button');
+        avBtn.type = 'button';
+        avBtn.className = 'avatar-edit-btn';
+        avBtn.setAttribute('aria-label', `Icon für ${playerName} bearbeiten`);
+        avBtn.appendChild(createAvatarEl(playerName, 'av-md'));
+        const badge = document.createElement('span');
+        badge.className = 'avatar-edit-badge';
+        badge.textContent = '✎';
+        avBtn.appendChild(badge);
+        avBtn.addEventListener('click', () => openIconEditor(playerName));
+        left.appendChild(avBtn);
+      } else {
+        left.appendChild(createAvatarEl(playerName, 'av-md'));
+      }
+
       const nameSpan = document.createElement('span');
       nameSpan.className = 'player-name-text';
-      nameSpan.textContent = labelText;
+      nameSpan.textContent = playerName;
+      left.appendChild(nameSpan);
 
       const metaSpan = document.createElement('span');
       metaSpan.className = 'rank-meta';
       metaSpan.textContent = metaText;
 
-      li.appendChild(nameSpan);
+      li.appendChild(left);
       li.appendChild(metaSpan);
       return li;
     }
@@ -1616,6 +2273,7 @@
     }
 
     function renderPhaseResult() {
+      isOverviewOpen = false;
       const res = state.phaseResult;
       if (!res) return;
 
@@ -1630,7 +2288,7 @@
         subEl.textContent = 'Die letzten Spieler spielen 1 Stechrunde.';
         res.ranked.forEach((p, i) => {
           const isTied = res.tiedIds.includes(p.id);
-          ul.appendChild(makeRankLi(`${i + 1}. ${p.name}`, `${p.hits} T · ${p.time.toFixed(1)}s`, isTied ? 'eliminated' : ''));
+          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, isTied ? 'eliminated' : '', false));
         });
         btn.textContent = '1-Runden-Stechen starten';
         phaseBtnAction = () => {
@@ -1644,9 +2302,9 @@
         subEl.textContent = `Sieger: ${res.winnerName}!`;
         const finalOrder = [{ name: res.winnerName }, ...[...state.eliminated].reverse()];
         finalOrder.forEach((p, i) => {
-          const prefix = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : `${i + 1}. `;
+          const prefix = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           const meta = i === 0 ? 'Turniersieger' : `Raus in Phase ${p.phase}`;
-          ul.appendChild(makeRankLi(`${prefix}${p.name}`, meta, i === 0 ? 'winner' : ''));
+          ul.appendChild(makeRankLi(prefix, p.name, meta, i === 0 ? 'winner' : '', false));
         });
         btn.textContent = 'Neues Turnier starten';
         phaseBtnAction = () => {
@@ -1657,7 +2315,7 @@
         titleEl.textContent = `Phase ${res.phase} beendet`;
         subEl.textContent = `${res.lastName} scheidet aus.`;
         res.ranked.forEach((p, i) => {
-          ul.appendChild(makeRankLi(`${i + 1}. ${p.name}`, `${p.hits} T · ${p.time.toFixed(1)}s`, p.id === res.lastId ? 'eliminated' : ''));
+          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, p.id === res.lastId ? 'eliminated' : '', false));
         });
         btn.textContent = `Phase ${state.phase + 1} starten (${state.activeIds.length} Spieler)`;
         phaseBtnAction = () => {
@@ -1669,21 +2327,25 @@
       }
     }
 
-    function showOverview() {
-      playClickSound();
+    function renderOverviewList() {
       const ids = getCurrentPhaseIds();
       const ranked = sortActive(ids);
       document.getElementById('phase-title').textContent = state.isTiebreak ? 'Zwischenstand · Stechen' : 'Zwischenstand';
       document.getElementById('phase-sub').textContent = state.isTiebreak
-        ? `${ids.length} Spieler im Stechen · Gesamt noch ${state.activeIds.length} aktiv`
-        : `Phase ${state.phase} · Noch ${state.activeIds.length} Spieler aktiv`;
+        ? `${ids.length} Spieler im Stechen · Tippe auf ein Icon zum Ändern`
+        : `Phase ${state.phase} · Noch ${state.activeIds.length} aktiv · Icon antippbar`;
 
       const ul = document.getElementById('phase-list');
       ul.innerHTML = '';
       ranked.forEach((p, i) => {
-        ul.appendChild(makeRankLi(`${i + 1}. ${p.name}`, `${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length}/${state.roundsPerPhase} R.)`, ''));
+        ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length}/${state.roundsPerPhase} R.)`, '', true));
       });
+    }
 
+    function showOverview() {
+      playClickSound();
+      isOverviewOpen = true;
+      renderOverviewList();
       document.getElementById('phase-btn').textContent = 'Weiter spielen';
       phaseBtnAction = () => {
         playClickSound();
@@ -1693,7 +2355,7 @@
     }
 
     function returnToSetup(askConfirm) {
-      if (askConfirm && !confirm('Aktuelles Turnier abbrechen und zur Spielerauswahl zurückkehren? (Gespeicherte Spieler bleiben erhalten.)')) {
+      if (askConfirm && !confirm('Aktuelles Turnier abbrechen und zur Spielerauswahl zurückkehren? (Gespeicherte Spieler und Icons bleiben erhalten.)')) {
         return;
       }
       playClickSound();
@@ -1716,6 +2378,8 @@
     /* ---- INIT ---- */
     function init() {
       initTimerDots();
+      initEmojiGrid();
+      initIconDrag();
 
       const bgImg = document.getElementById('bg-img');
       if (bgImg) {
@@ -1755,8 +2419,30 @@
         if (typeof phaseBtnAction === 'function') phaseBtnAction();
       });
 
+      /* Icon-Editor Events */
+      document.getElementById('btn-pick-image').addEventListener('click', () => {
+        document.getElementById('icon-file-input').click();
+      });
+      document.getElementById('icon-file-input').addEventListener('change', handleIconFileChange);
+      document.getElementById('icon-scale-slider').addEventListener('input', handleIconScaleInput);
+      document.getElementById('btn-reset-transform').addEventListener('click', handleResetIconTransform);
+      document.getElementById('btn-apply-emoji').addEventListener('click', handleApplyCustomEmoji);
+      document.getElementById('icon-emoji-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleApplyCustomEmoji();
+        }
+      });
+      document.getElementById('btn-icon-remove').addEventListener('click', handleRemoveIconDraft);
+      document.getElementById('btn-icon-cancel').addEventListener('click', closeIconEditor);
+      document.getElementById('btn-icon-save').addEventListener('click', handleSaveIconEditor);
+      document.getElementById('icon-modal').addEventListener('click', e => {
+        if (e.target.id === 'icon-modal') closeIconEditor();
+      });
+
       loadSoundPref();
       loadSavedPlayers();
+      loadPlayerIcons();
       loadState();
 
       if (state.screen === 'phase' && state.phaseResult) {
