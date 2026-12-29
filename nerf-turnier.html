@@ -14,12 +14,18 @@
     button, .paddle, .saved-chip { user-select: none; -webkit-user-select: none; }
     input, textarea { user-select: text; -webkit-user-select: text; }
 
-    /* Hintergrund-Container im exakten Seitenverhältnis des Bildes */
+    /* Hintergrund-Container */
     #app {
       position: relative; width: 100vw; height: 100dvh;
       max-width: 500px; margin: 0 auto; overflow: hidden;
-      background: #e9edf2 url('./1798552473369.jpg') center center / cover no-repeat;
+      background: #e9edf2;
       box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    #bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center center;
+      pointer-events: none; z-index: 0;
     }
 
     /* Halbtransparente Glass-Karten */
@@ -34,7 +40,7 @@
 
     .screen {
       position: absolute; inset: 0; display: none;
-      flex-direction: column; padding: 14px;
+      flex-direction: column; padding: 14px; z-index: 2;
     }
     .screen.active { display: flex; }
 
@@ -124,67 +130,161 @@
     }
     .chip-toggle:active, .chip-del:active { opacity: 0.7; }
 
-    /* ---- SPIELBILDSCHIRM (Exakt auf das Foto ausgerichtet) ---- */
+    /* ---- SPIELBILDSCHIRM ---- */
     .hud-top {
       position: absolute; top: 12px; left: 12px; right: 12px;
-      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
-      z-index: 10;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; z-index: 10;
     }
-    .hud-player { font-weight: 800; font-size: 1.05rem; }
-    .hud-round { font-size: 0.82rem; opacity: 0.92; }
-    .hud-timer {
-      font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums;
-      padding: 4px 12px; border-radius: 10px; background: rgba(0,0,0,0.38);
-      border: 1px solid rgba(255,255,255,0.3); min-width: 92px; text-align: center;
+    .hud-info {
+      flex: 1; min-width: 0; text-align: center;
+      padding-left: 38px; /* gleicht den Sound-Button rechts aus, damit der Name mittig steht */
     }
-    .hud-timer.warn { background: rgba(210, 40, 40, 0.72); }
+    .hud-player {
+      font-weight: 900; font-size: 1.85rem; line-height: 1.1; letter-spacing: 0.2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hud-round {
+      font-size: 0.9rem; font-weight: 600; opacity: 0.92; margin-top: 3px;
+    }
+    .sound-btn {
+      flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(0,0,0,0.28); color: #fff;
+      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.1s, opacity 0.2s;
+    }
+    .sound-btn:active { transform: scale(0.92); }
+    .sound-btn.muted { opacity: 0.55; }
 
-    /* Runder Start-Button auf dem oberen mittleren Porzellanteller */
+    /* Runder Start-Button mit integriertem Countdown & Fortschrittsring auf dem Porzellanteller */
     #btn-start {
       position: absolute;
       top: 23.8%; left: 41.2%;
       width: 17.6%; aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.34);
+      padding: 0; border: none; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
-      border: 2.5px solid rgba(255, 255, 255, 0.88);
-      color: #0e2a4d; font-weight: 900; font-size: 0.88rem; letter-spacing: 0.5px;
+      color: #0b284d; font-weight: 900;
       text-shadow: 0 1px 4px rgba(255,255,255,0.9);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28), inset 0 0 12px rgba(255,255,255,0.45);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.28), inset 0 0 12px rgba(255,255,255,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
     }
     #btn-start:active { transform: scale(0.92); }
     #btn-start.running {
-      background: rgba(20, 120, 65, 0.42); color: #fff;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6); border-color: rgba(160, 255, 190, 0.9);
+      background: rgba(16, 118, 62, 0.62); color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      box-shadow: 0 4px 18px rgba(16, 140, 72, 0.45), inset 0 0 12px rgba(255,255,255,0.22);
+    }
+    #btn-start.running.warn {
+      background: rgba(205, 34, 34, 0.72);
+      box-shadow: 0 4px 20px rgba(220, 40, 40, 0.55), inset 0 0 12px rgba(255,255,255,0.2);
+      animation: start-warn-pulse 0.8s ease-in-out infinite;
+    }
+    #btn-start.finished-ok {
+      background: rgba(18, 125, 68, 0.72); color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    #btn-start.finished-timeout {
+      background: rgba(180, 42, 42, 0.74); color: #fff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    @keyframes start-warn-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
     }
 
-    /* 3 Paddel-Buttons exakt auf den orangen Zielen */
+    .start-ring-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform: rotate(-90deg); pointer-events: none;
+    }
+    .start-ring-bg {
+      fill: none; stroke: rgba(255, 255, 255, 0.48); stroke-width: 5.5;
+    }
+    .start-ring-progress {
+      fill: none; stroke: #0e3d78; stroke-width: 5.5; stroke-linecap: round;
+      transition: stroke 0.2s;
+    }
+    #btn-start.running .start-ring-progress,
+    #btn-start.finished-ok .start-ring-progress { stroke: #94ffbe; }
+    #btn-start.running.warn .start-ring-progress,
+    #btn-start.finished-timeout .start-ring-progress { stroke: #ffb0b0; }
+
+    .start-label {
+      position: relative; z-index: 2; pointer-events: none;
+      font-size: 0.92rem; font-weight: 900; letter-spacing: 0.6px; line-height: 1;
+    }
+    .start-time {
+      position: relative; z-index: 2; pointer-events: none;
+      font-variant-numeric: tabular-nums; font-weight: 900;
+      font-size: 1.15rem; line-height: 1.05; letter-spacing: -0.3px;
+    }
+    .start-time:empty, .start-label:empty { display: none; }
+    .start-label.tiny {
+      font-size: 0.52rem; letter-spacing: 0.8px; opacity: 0.9; margin-bottom: 1px;
+    }
+
+    /* 3 achteckige SVG-Paddel-Buttons im originalen Nerf-Orange (bei Treffer grün) */
     .paddle {
       position: absolute;
-      top: 41.2%; height: 9.2%; width: 10.6%;
-      clip-path: polygon(22% 0%, 78% 0%, 100% 24%, 100% 76%, 78% 100%, 22% 100%, 0% 76%, 0% 24%);
-      background: rgba(255, 255, 255, 0.22);
-      border: 2px solid rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      color: #fff; font-weight: 900; font-size: 1.05rem;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+      /* Fallback-Positionen (werden per JS exakt ans Bildformat angepasst) */
+      top: 43.1%; height: 6.9%; width: 11.1%;
+      padding: 0; border: none; background: transparent;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; z-index: 15; transition: transform 0.1s, background 0.15s;
+      cursor: pointer; z-index: 15;
+      transition: transform 0.1s ease;
     }
-    #paddle-0 { left: 35.1%; }
-    #paddle-1 { left: 45.7%; }
-    #paddle-2 { left: 56.3%; }
+    #paddle-0 { left: 30.55%; }
+    #paddle-1 { left: 44.45%; }
+    #paddle-2 { left: 58.35%; }
 
     .paddle:active { transform: scale(0.9); }
-    .paddle.hit {
-      background: rgba(30, 195, 95, 0.62);
-      border-color: rgba(220, 255, 230, 0.95);
+    .paddle.disabled { pointer-events: none; }
+
+    .paddle-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.38));
     }
-    .paddle.disabled { pointer-events: none; opacity: 0.45; }
+    .paddle-fill {
+      fill: rgba(255, 72, 12, 0.86);
+      transition: fill 0.16s ease;
+    }
+    .paddle-stroke {
+      fill: none; stroke: #ffd2b8; stroke-width: 4.5;
+      transition: stroke 0.16s ease;
+    }
+    .paddle-inner {
+      fill: none; stroke: rgba(255, 240, 230, 0.42); stroke-width: 2;
+      transition: stroke 0.16s ease;
+    }
+
+    /* Vor dem Start / nach Ablauf leicht ruhiger, bleibt aber eindeutig Nerf-Orange */
+    .paddle.disabled:not(.hit) .paddle-fill { fill: rgba(255, 72, 12, 0.74); }
+    .paddle.disabled:not(.hit) .paddle-stroke { stroke: rgba(255, 200, 170, 0.82); }
+
+    /* Getroffen -> Grün */
+    .paddle.hit {
+      animation: paddle-pop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    .paddle.hit .paddle-fill { fill: rgba(22, 188, 86, 0.90); }
+    .paddle.hit .paddle-stroke { stroke: #d8ffe4; }
+    .paddle.hit .paddle-inner { stroke: rgba(235, 255, 242, 0.58); }
+
+    @keyframes paddle-pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .paddle-num {
+      position: relative; z-index: 2; pointer-events: none;
+      color: #fff; font-weight: 900; font-size: 1.25rem; line-height: 1;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.55);
+    }
 
     /* Untere Info- & Steuerleiste */
     .hud-bottom {
@@ -202,6 +302,7 @@
 </head>
 <body>
   <div id="app">
+    <img id="bg-img" src="./1798552473369.jpg" alt="" />
 
     <!-- 1. START / SPIELERANLAGE -->
     <div id="screen-setup" class="screen active">
@@ -243,20 +344,50 @@
     <!-- 2. SPIELANSICHT -->
     <div id="screen-play" class="screen">
       <div class="glass hud-top">
-        <div>
+        <div class="hud-info">
           <div class="hud-player" id="hud-player">Spieler</div>
           <div class="hud-round" id="hud-round">Phase 1 · Runde 1/3</div>
         </div>
-        <div class="hud-timer" id="hud-timer">60.0s</div>
+        <button type="button" class="sound-btn" id="btn-sound" aria-label="Sound ein/aus">🔊</button>
       </div>
 
-      <!-- Runder Start-Button auf dem mittleren Porzellanteller -->
-      <button type="button" id="btn-start">START</button>
+      <!-- Runder Start-Button mit Countdown-Ring auf dem mittleren Porzellanteller -->
+      <button type="button" id="btn-start" aria-label="Timer starten">
+        <svg class="start-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="start-ring-bg" cx="50" cy="50" r="45"></circle>
+          <circle class="start-ring-progress" id="start-ring-progress" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="0"></circle>
+        </svg>
+        <span class="start-label" id="start-label">START</span>
+        <span class="start-time" id="start-time"></span>
+      </button>
 
-      <!-- 3 Paddel-Buttons exakt auf den Zielen -->
-      <button type="button" class="paddle disabled" id="paddle-0">1</button>
-      <button type="button" class="paddle disabled" id="paddle-1">2</button>
-      <button type="button" class="paddle disabled" id="paddle-2">3</button>
+      <!-- 3 achteckige Nerf-Paddel-Buttons exakt auf den Zielen -->
+      <button type="button" class="paddle disabled" id="paddle-0" aria-label="Paddel 1">
+        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
+          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        </svg>
+        <span class="paddle-num">1</span>
+      </button>
+
+      <button type="button" class="paddle disabled" id="paddle-1" aria-label="Paddel 2">
+        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
+          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        </svg>
+        <span class="paddle-num">2</span>
+      </button>
+
+      <button type="button" class="paddle disabled" id="paddle-2" aria-label="Paddel 3">
+        <svg class="paddle-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon class="paddle-fill" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+          <polygon class="paddle-inner" points="28,12 72,12 88,28 88,72 72,88 28,88 12,72 12,28"></polygon>
+          <polygon class="paddle-stroke" points="24,4 76,4 96,24 96,76 76,96 24,96 4,76 4,24"></polygon>
+        </svg>
+        <span class="paddle-num">3</span>
+      </button>
 
       <div class="glass hud-bottom">
         <div class="status-line" id="status-line">Tippe oben auf den Teller zum Starten</div>
@@ -286,31 +417,47 @@
   <script>
     const STORAGE_KEY = 'nerf_target_turnier_v2';
     const SAVED_PLAYERS_KEY = 'nerf_target_saved_players_v1';
+    const SOUND_KEY = 'nerf_target_sound_v1';
     const ROUND_SECONDS = 60.0;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 45;
+
+    /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
+    const HOTSPOTS = {
+      plate: { cx: 0.500, cy: 0.2825, diameterFactor: 0.120 },
+      paddles: {
+        centersX: [0.405, 0.500, 0.595],
+        topY: 0.431,
+        width: 0.0755,
+        height: 0.069
+      }
+    };
 
     function createDefaultState() {
       return {
         screen: 'setup',
-        players: [],        // { id, name, hits, time, rounds: [] }
+        players: [],
         activeIds: [],
-        eliminated: [],     // { id, name, phase, hits, time }
+        eliminated: [],
         phase: 1,
         roundsPerPhase: 3,
         isTiebreak: false,
-        queue: [],          // { playerId, round }
+        queue: [],
         queueIdx: 0,
-        phaseResult: null   // { type: 'tiebreak' | 'elim' | 'winner', ... }
+        phaseResult: null
       };
     }
 
     let state = createDefaultState();
-    let savedPlayers = [];  // Array von Strings (dauerhaft gespeichert)
+    let savedPlayers = [];
+    let soundEnabled = true;
+    let audioCtx = null;
 
     let timerInt = null;
     let running = false;
     let roundFinished = false;
     let startTimeMs = 0;
     let elapsedSec = 0;
+    let lastWholeSecLeft = 60;
     let paddles = [false, false, false];
     let pendingResult = null;
     let phaseBtnAction = null;
@@ -324,6 +471,184 @@
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
     }
 
+    /* ---- SOUND & HAPTIK (Web Audio API, 100% lokal) ---- */
+    function loadSoundPref() {
+      const raw = safeGetStorage(SOUND_KEY);
+      soundEnabled = raw !== '0';
+      updateSoundButton();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      safeSetStorage(SOUND_KEY, soundEnabled ? '1' : '0');
+      updateSoundButton();
+      if (soundEnabled) {
+        unlockAudio();
+        playClickSound();
+      }
+      vibrate([20]);
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound');
+      if (!btn) return;
+      btn.textContent = soundEnabled ? '🔊' : '🔇';
+      btn.classList.toggle('muted', !soundEnabled);
+    }
+
+    function unlockAudio() {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, startOffset, duration, type, volume, freqEnd) {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + (startOffset || 0);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (freqEnd && freqEnd !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume || 0.2, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function vibrate(pattern) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function playClickSound() {
+      playTone(540, 0, 0.045, 'triangle', 0.09, 460);
+    }
+
+    function playStartSound() {
+      // Knackiges Start-Signal (kurzer Auftakt + helles Go-Signal)
+      playTone(520, 0, 0.08, 'triangle', 0.16);
+      playTone(988, 0.10, 0.22, 'sine', 0.24, 1046);
+    }
+
+    function playHitSound(hitCount) {
+      // Ansteigende Tonhöhe je Treffer + metallischer "Pling"-Anteil
+      const baseFreqs = [523.25, 659.25, 783.99];
+      const f = baseFreqs[Math.min(2, Math.max(0, hitCount - 1))];
+      playTone(180, 0, 0.06, 'square', 0.09, 85);
+      playTone(f, 0, 0.18, 'triangle', 0.24, f * 1.03);
+      playTone(f * 2, 0.01, 0.12, 'sine', 0.08);
+    }
+
+    function playUndoSound() {
+      playTone(380, 0, 0.10, 'triangle', 0.13, 250);
+    }
+
+    function playTickSound(urgent) {
+      playTone(urgent ? 920 : 660, 0, urgent ? 0.065 : 0.045, 'sine', urgent ? 0.13 : 0.08);
+    }
+
+    function playSuccessSound() {
+      // Alle 3 getroffen: kurze Sieges-Fanfare
+      playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
+      playTone(659.25, 0.09, 0.14, 'triangle', 0.20);
+      playTone(783.99, 0.18, 0.16, 'triangle', 0.22);
+      playTone(1046.50, 0.28, 0.34, 'sine', 0.24);
+    }
+
+    function playTimeUpSound() {
+      // Zeit abgelaufen: deutlicher Doppel-Buzzer
+      playTone(220, 0.00, 0.22, 'sawtooth', 0.13, 185);
+      playTone(190, 0.26, 0.32, 'sawtooth', 0.14, 150);
+    }
+
+    function playElimSound() {
+      playTone(392, 0.00, 0.18, 'triangle', 0.15, 349.23);
+      playTone(293.66, 0.18, 0.28, 'triangle', 0.15, 246.94);
+    }
+
+    function playWinnerSound() {
+      playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
+      playTone(659.25, 0.12, 0.14, 'triangle', 0.20);
+      playTone(783.99, 0.24, 0.14, 'triangle', 0.22);
+      playTone(1046.50, 0.38, 0.48, 'triangle', 0.26);
+      playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
+    }
+
+    /* ---- DYNAMISCHE POSITIONIERUNG AUF DEM HINTERGRUNDBILD (object-fit: cover) ---- */
+    function positionHotspots() {
+      const app = document.getElementById('app');
+      const img = document.getElementById('bg-img');
+      if (!app || !img || !img.naturalWidth || !img.naturalHeight) return;
+
+      const appW = app.clientWidth;
+      const appH = app.clientHeight;
+      if (!appW || !appH) return;
+
+      const scale = Math.max(appW / img.naturalWidth, appH / img.naturalHeight);
+      const renderedW = img.naturalWidth * scale;
+      const renderedH = img.naturalHeight * scale;
+      const offsetX = (appW - renderedW) / 2;
+      const offsetY = (appH - renderedH) / 2;
+
+      // Runder Start-Button exakt auf den Porzellanteller
+      const startBtn = document.getElementById('btn-start');
+      if (startBtn) {
+        const d = HOTSPOTS.plate.diameterFactor * renderedW;
+        const left = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
+        const top = offsetY + HOTSPOTS.plate.cy * renderedH - d / 2;
+        startBtn.style.width = d.toFixed(1) + 'px';
+        startBtn.style.height = d.toFixed(1) + 'px';
+        startBtn.style.left = left.toFixed(1) + 'px';
+        startBtn.style.top = top.toFixed(1) + 'px';
+
+        const labelEl = document.getElementById('start-label');
+        const timeEl = document.getElementById('start-time');
+        if (labelEl) {
+          labelEl.style.fontSize = labelEl.classList.contains('tiny')
+            ? Math.max(8, Math.round(d * 0.125)) + 'px'
+            : Math.max(12, Math.round(d * 0.21)) + 'px';
+        }
+        if (timeEl) {
+          timeEl.style.fontSize = Math.max(14, Math.round(d * 0.245)) + 'px';
+        }
+      }
+
+      // 3 Paddel-Buttons exakt auf die orangen Ziele
+      const pw = HOTSPOTS.paddles.width * renderedW;
+      const ph = HOTSPOTS.paddles.height * renderedH;
+      const pt = offsetY + HOTSPOTS.paddles.topY * renderedH;
+      const numSize = Math.max(15, Math.round(pw * 0.44)) + 'px';
+
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById('paddle-' + i);
+        if (!el) continue;
+        const pl = offsetX + HOTSPOTS.paddles.centersX[i] * renderedW - pw / 2;
+        el.style.width = pw.toFixed(1) + 'px';
+        el.style.height = ph.toFixed(1) + 'px';
+        el.style.left = pl.toFixed(1) + 'px';
+        el.style.top = pt.toFixed(1) + 'px';
+        const num = el.querySelector('.paddle-num');
+        if (num) num.style.fontSize = numSize;
+      }
+    }
+
+    /* ---- STATE NORMALISIERUNG & SPEICHER ---- */
     function normalizeState(raw) {
       const def = createDefaultState();
       if (!raw || typeof raw !== 'object') return def;
@@ -361,11 +686,7 @@
     function loadState() {
       const raw = safeGetStorage(STORAGE_KEY);
       if (raw) {
-        try {
-          state = normalizeState(JSON.parse(raw));
-        } catch (e) {
-          state = createDefaultState();
-        }
+        try { state = normalizeState(JSON.parse(raw)); } catch (e) { state = createDefaultState(); }
       } else {
         state = createDefaultState();
       }
@@ -408,6 +729,7 @@
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       const target = document.getElementById('screen-' + id);
       if (target) target.classList.add('active');
+      if (id === 'play') requestAnimationFrame(positionHotspots);
     }
 
     function showSetupMsg(text, isError) {
@@ -478,7 +800,6 @@
         currentSection.style.display = 'none';
       }
 
-      // Gespeicherte Spieler (Schnellauswahl)
       const savedSection = document.getElementById('saved-section');
       const savedList = document.getElementById('saved-list');
       const addAllBtn = document.getElementById('btn-add-all-saved');
@@ -521,6 +842,7 @@
 
     function handleAddPlayerForm(e) {
       e.preventDefault();
+      unlockAudio();
       const inp = document.getElementById('player-name');
       const name = inp.value.trim();
       if (!name) {
@@ -534,10 +856,10 @@
 
       if (!added) {
         showSetupMsg(`„${name}“ ist schon im Turnier.`, true);
-      } else if (newlySaved) {
-        showSetupMsg(`„${name}“ hinzugefügt & gespeichert.`, false);
       } else {
-        showSetupMsg('', false);
+        playClickSound();
+        vibrate([20]);
+        showSetupMsg(newlySaved ? `„${name}“ hinzugefügt & gespeichert.` : '', false);
       }
 
       saveState();
@@ -545,6 +867,9 @@
     }
 
     function toggleSavedPlayer(name) {
+      unlockAudio();
+      playClickSound();
+      vibrate([15]);
       if (isInCurrentTournament(name)) {
         const key = name.toLowerCase();
         state.players = state.players.filter(p => p.name.toLowerCase() !== key);
@@ -564,6 +889,9 @@
     }
 
     function addAllSavedPlayers() {
+      unlockAudio();
+      playClickSound();
+      vibrate([20]);
       savedPlayers.forEach(name => addPlayerToCurrent(name));
       saveState();
       renderSetup();
@@ -571,12 +899,14 @@
 
     function clearCurrentPlayers() {
       if (state.players.length === 0) return;
+      playClickSound();
       state.players = [];
       saveState();
       renderSetup();
     }
 
     function removePlayer(id) {
+      playClickSound();
       state.players = state.players.filter(p => p.id !== id);
       saveState();
       renderSetup();
@@ -587,6 +917,9 @@
         showSetupMsg('Zum Mischen mindestens 2 Spieler hinzufügen.', true);
         return;
       }
+      unlockAudio();
+      playClickSound();
+      vibrate([25]);
       for (let i = state.players.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [state.players[i], state.players[j]] = [state.players[j], state.players[i]];
@@ -600,6 +933,9 @@
         showSetupMsg('Bitte mindestens 2 Spieler auswählen!', true);
         return;
       }
+      unlockAudio();
+      playClickSound();
+      vibrate([35]);
       state.players.forEach(p => { p.hits = 0; p.time = 0; p.rounds = []; });
       state.activeIds = state.players.map(p => p.id);
       state.eliminated = [];
@@ -614,7 +950,6 @@
       state.queue = [];
       state.phaseResult = null;
 
-      // Reihum: alle Runde 1, dann Runde 2, dann Runde 3
       for (let r = 1; r <= rounds; r++) {
         playerIds.forEach(id => state.queue.push({ playerId: id, round: r }));
       }
@@ -632,11 +967,46 @@
       showScreen('play');
     }
 
+    /* ---- START-BUTTON ANZEIGE & FORTSCHRITTSRING ---- */
+    function updateStartButtonDisplay(mode, remainingSec) {
+      const btn = document.getElementById('btn-start');
+      const labelEl = document.getElementById('start-label');
+      const timeEl = document.getElementById('start-time');
+      const ringEl = document.getElementById('start-ring-progress');
+
+      btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout');
+      labelEl.classList.remove('tiny');
+
+      const d = btn.clientWidth || 74;
+      const frac = Math.max(0, Math.min(1, remainingSec / ROUND_SECONDS));
+      ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - frac)).toFixed(2);
+
+      if (mode === 'idle') {
+        labelEl.textContent = 'START';
+        timeEl.textContent = '';
+        labelEl.style.fontSize = Math.max(12, Math.round(d * 0.21)) + 'px';
+      } else if (mode === 'running') {
+        btn.classList.add('running');
+        if (remainingSec <= 10.0) btn.classList.add('warn');
+        labelEl.textContent = '';
+        timeEl.textContent = remainingSec.toFixed(1) + 's';
+        timeEl.style.fontSize = Math.max(14, Math.round(d * 0.245)) + 'px';
+      } else if (mode === 'done-ok' || mode === 'done-timeout') {
+        btn.classList.add(mode === 'done-ok' ? 'finished-ok' : 'finished-timeout');
+        labelEl.textContent = 'FERTIG';
+        labelEl.classList.add('tiny');
+        labelEl.style.fontSize = Math.max(8, Math.round(d * 0.125)) + 'px';
+        timeEl.textContent = remainingSec.toFixed(1) + 's';
+        timeEl.style.fontSize = Math.max(13, Math.round(d * 0.215)) + 'px';
+      }
+    }
+
     /* ---- SPIELABLAUF ---- */
     function prepareTurn() {
       stopTimer();
       roundFinished = false;
       elapsedSec = 0;
+      lastWholeSecLeft = 60;
       pendingResult = null;
       paddles = [false, false, false];
 
@@ -661,13 +1031,7 @@
       const mode = state.isTiebreak ? 'STECHEN' : `Phase ${state.phase}`;
       document.getElementById('hud-round').textContent = `${mode} · Runde ${item.round}/${state.roundsPerPhase}`;
 
-      const timerEl = document.getElementById('hud-timer');
-      timerEl.textContent = '60.0s';
-      timerEl.classList.remove('warn');
-
-      const startBtn = document.getElementById('btn-start');
-      startBtn.textContent = 'START';
-      startBtn.classList.remove('running');
+      updateStartButtonDisplay('idle', ROUND_SECONDS);
 
       for (let i = 0; i < 3; i++) {
         const el = document.getElementById('paddle-' + i);
@@ -682,12 +1046,14 @@
 
     function toggleTimer() {
       if (running || roundFinished) return;
+      unlockAudio();
       running = true;
       startTimeMs = performance.now();
+      lastWholeSecLeft = 60;
 
-      const startBtn = document.getElementById('btn-start');
-      startBtn.textContent = 'LÄUFT';
-      startBtn.classList.add('running');
+      playStartSound();
+      vibrate([60]);
+      updateStartButtonDisplay('running', ROUND_SECONDS);
 
       for (let i = 0; i < 3; i++) {
         document.getElementById('paddle-' + i).classList.remove('disabled');
@@ -697,12 +1063,22 @@
       timerInt = setInterval(() => {
         elapsedSec = (performance.now() - startTimeMs) / 1000;
         const left = Math.max(0, ROUND_SECONDS - elapsedSec);
-        const timerEl = document.getElementById('hud-timer');
-        timerEl.textContent = left.toFixed(1) + 's';
-        if (left <= 10) timerEl.classList.add('warn');
+        updateStartButtonDisplay('running', left);
+
+        const wholeLeft = Math.ceil(left);
+        if (wholeLeft < lastWholeSecLeft && wholeLeft > 0) {
+          lastWholeSecLeft = wholeLeft;
+          if (wholeLeft === 10) {
+            playTickSound(false);
+            vibrate([35]);
+          } else if (wholeLeft <= 5) {
+            playTickSound(true);
+            vibrate([28]);
+          }
+        }
 
         if (elapsedSec >= ROUND_SECONDS) {
-          finishRound(ROUND_SECONDS);
+          finishRound(ROUND_SECONDS, false);
         }
       }, 50);
     }
@@ -721,15 +1097,24 @@
       document.getElementById('paddle-' + idx).classList.toggle('hit', paddles[idx]);
 
       const hits = paddles.filter(Boolean).length;
+      if (!paddles[idx]) {
+        playUndoSound();
+        vibrate([20]);
+        document.getElementById('status-line').textContent = `${hits} / 3 Treffer`;
+        return;
+      }
+
       if (hits === 3) {
         const finalTime = Math.min(ROUND_SECONDS, (performance.now() - startTimeMs) / 1000);
-        finishRound(finalTime);
+        finishRound(finalTime, true);
       } else {
+        playHitSound(hits);
+        vibrate([45]);
         document.getElementById('status-line').textContent = `${hits} / 3 Treffer`;
       }
     }
 
-    function finishRound(finalSec) {
+    function finishRound(finalSec, allHit) {
       stopTimer();
       roundFinished = true;
       const hits = paddles.filter(Boolean).length;
@@ -739,24 +1124,36 @@
       for (let i = 0; i < 3; i++) {
         document.getElementById('paddle-' + i).classList.add('disabled');
       }
-      const startBtn = document.getElementById('btn-start');
-      startBtn.textContent = 'FERTIG';
-      startBtn.classList.remove('running');
 
       const left = Math.max(0, ROUND_SECONDS - timeRounded);
-      document.getElementById('hud-timer').textContent = left.toFixed(1) + 's';
-      document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
+      updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left);
 
+      if (allHit) {
+        playSuccessSound();
+        vibrate([40, 40, 110]);
+      } else {
+        playTimeUpSound();
+        vibrate([180, 70, 180]);
+      }
+
+      document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       document.getElementById('play-actions').style.display = 'flex';
       document.getElementById('abort-actions').style.display = 'none';
     }
 
     function retryRound() {
+      unlockAudio();
+      playClickSound();
+      vibrate([25]);
       prepareTurn();
     }
 
     function saveAndNext() {
       if (!pendingResult || state.queueIdx >= state.queue.length) return;
+      unlockAudio();
+      playClickSound();
+      vibrate([35]);
+
       const res = pendingResult;
       pendingResult = null;
 
@@ -781,8 +1178,8 @@
         .map(id => state.players.find(p => p.id === id))
         .filter(Boolean)
         .sort((a, b) => {
-          if (b.hits !== a.hits) return b.hits - a.hits; // mehr Treffer besser
-          return a.time - b.time;                        // kürzere Zeit besser
+          if (b.hits !== a.hits) return b.hits - a.hits;
+          return a.time - b.time;
         });
     }
 
@@ -815,6 +1212,7 @@
           ranked: ranked.map(p => ({ id: p.id, name: p.name, hits: p.hits, time: p.time })),
           tiedIds: tiedLast.map(t => t.id)
         };
+        playElimSound();
         state.screen = 'phase';
         saveState();
         renderPhaseResult();
@@ -822,7 +1220,6 @@
         return;
       }
 
-      // Eindeutiger letzter Platz scheidet aus
       state.eliminated.push({
         id: last.id, name: last.name, phase: state.phase, hits: last.hits, time: last.time
       });
@@ -836,6 +1233,8 @@
           winnerId: winner ? winner.id : null,
           winnerName: winner ? winner.name : ''
         };
+        playWinnerSound();
+        vibrate([60, 50, 60, 50, 150]);
       } else {
         state.phaseResult = {
           type: 'elim',
@@ -844,6 +1243,7 @@
           lastName: last.name,
           ranked: ranked.map(p => ({ id: p.id, name: p.name, hits: p.hits, time: p.time }))
         };
+        playElimSound();
       }
 
       state.screen = 'phase';
@@ -871,6 +1271,8 @@
         });
         btn.textContent = '1-Runden-Stechen starten';
         phaseBtnAction = () => {
+          unlockAudio();
+          playClickSound();
           state.isTiebreak = true;
           startPhase(res.tiedIds, 1);
         };
@@ -884,7 +1286,10 @@
           ul.appendChild(makeRankLi(`${prefix}${p.name}`, meta, i === 0 ? 'winner' : ''));
         });
         btn.textContent = 'Neues Turnier starten';
-        phaseBtnAction = () => returnToSetup(false);
+        phaseBtnAction = () => {
+          playClickSound();
+          returnToSetup(false);
+        };
       } else if (res.type === 'elim') {
         titleEl.textContent = `Phase ${res.phase} beendet`;
         subEl.textContent = `${res.lastName} scheidet aus.`;
@@ -893,6 +1298,8 @@
         });
         btn.textContent = `Phase ${state.phase + 1} starten (${state.activeIds.length} Spieler)`;
         phaseBtnAction = () => {
+          unlockAudio();
+          playClickSound();
           state.phase++;
           startPhase(state.activeIds, 3);
         };
@@ -900,6 +1307,7 @@
     }
 
     function showOverview() {
+      playClickSound();
       const ranked = sortActive(state.activeIds);
       document.getElementById('phase-title').textContent = 'Zwischenstand';
       document.getElementById('phase-sub').textContent = state.isTiebreak
@@ -913,7 +1321,10 @@
       });
 
       document.getElementById('phase-btn').textContent = 'Weiter spielen';
-      phaseBtnAction = () => showScreen('play');
+      phaseBtnAction = () => {
+        playClickSound();
+        showScreen('play');
+      };
       showScreen('phase');
     }
 
@@ -921,6 +1332,7 @@
       if (askConfirm && !confirm('Aktuelles Turnier abbrechen und zur Spielerauswahl zurückkehren? (Gespeicherte Spieler bleiben erhalten.)')) {
         return;
       }
+      playClickSound();
       stopTimer();
       state.players.forEach(p => { p.hits = 0; p.time = 0; p.rounds = []; });
       state.activeIds = [];
@@ -939,12 +1351,23 @@
 
     /* ---- INIT ---- */
     function init() {
+      const bgImg = document.getElementById('bg-img');
+      if (bgImg) {
+        bgImg.addEventListener('load', positionHotspots);
+        if (bgImg.complete) positionHotspots();
+      }
+      window.addEventListener('resize', positionHotspots);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', positionHotspots);
+      }
+
       document.getElementById('add-player-form').addEventListener('submit', handleAddPlayerForm);
       document.getElementById('btn-clear-current').addEventListener('click', clearCurrentPlayers);
       document.getElementById('btn-add-all-saved').addEventListener('click', addAllSavedPlayers);
       document.getElementById('btn-shuffle').addEventListener('click', shufflePlayers);
       document.getElementById('btn-start-tournament').addEventListener('click', startTournament);
 
+      document.getElementById('btn-sound').addEventListener('click', toggleSound);
       document.getElementById('btn-start').addEventListener('click', toggleTimer);
       for (let i = 0; i < 3; i++) {
         document.getElementById('paddle-' + i).addEventListener('click', () => togglePaddle(i));
@@ -957,6 +1380,7 @@
         if (typeof phaseBtnAction === 'function') phaseBtnAction();
       });
 
+      loadSoundPref();
       loadSavedPlayers();
       loadState();
 
