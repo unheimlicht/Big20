@@ -9,7 +9,7 @@
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #1a2433; color: #fff; overflow: hidden;
+      background: #1a2433; color: #0e2442; overflow: hidden;
     }
     button, .paddle, .saved-chip, .live-board { user-select: none; -webkit-user-select: none; }
     input, textarea { user-select: text; -webkit-user-select: text; }
@@ -19,7 +19,7 @@
       position: relative; width: 100vw; height: 100dvh;
       max-width: 500px; margin: 0 auto; overflow: hidden;
       background: #e9edf2;
-      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+      box-shadow: 0 0 30px rgba(0,0,0,0.45);
     }
 
     #bg-img {
@@ -28,14 +28,17 @@
       pointer-events: none; z-index: 0;
     }
 
-    /* Halbtransparente Glass-Karten */
+    /* Helles Mattglas mit deutlich höherer Transparenz */
     .glass {
-      background: rgba(20, 32, 48, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.62);
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      box-shadow:
+        0 8px 26px rgba(14, 34, 62, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      color: #0e2442;
     }
 
     .screen {
@@ -44,208 +47,242 @@
     }
     .screen.active { display: flex; }
 
-    /* Setup & Auswertung Overlays */
+    /* Setup & Auswertung Overlays (minimal milchiger für gute Lesbarkeit) */
     .panel {
       margin: auto 0; max-height: 92%; overflow-y: auto;
       padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
     }
-    h1, h2, h3 { margin: 0; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.4); }
-    h1 { font-size: 1.5rem; letter-spacing: 0.5px; }
-    .sub { text-align: center; font-size: 0.9rem; opacity: 0.9; margin-top: -6px; }
+    h1, h2, h3 {
+      margin: 0; text-align: center; color: #0c223f;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    h1 { font-size: 1.5rem; letter-spacing: 0.4px; }
+    .sub { text-align: center; font-size: 0.9rem; font-weight: 600; color: rgba(14, 36, 66, 0.80); margin-top: -6px; }
 
     .row { display: flex; gap: 8px; }
     input[type="text"] {
       flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.4);
-      background: rgba(255,255,255,0.9); color: #111; font-size: 1rem; outline: none;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.66); color: #0e2442; font-size: 1rem; font-weight: 600;
+      outline: none; box-shadow: inset 0 1px 3px rgba(14, 34, 62, 0.08);
     }
+    input[type="text"]::placeholder { color: rgba(14, 36, 66, 0.52); font-weight: 500; }
+
     button.ui-btn {
       flex-shrink: 0; min-height: 44px;
-      padding: 10px 14px; border: 1px solid rgba(255,255,255,0.45); border-radius: 12px;
-      background: rgba(34, 88, 160, 0.84); color: #fff; font-weight: 700; font-size: 0.95rem;
+      padding: 10px 14px; border: 1px solid rgba(255, 255, 255, 0.58); border-radius: 12px;
+      background: rgba(28, 86, 168, 0.78); color: #fff; font-weight: 700; font-size: 0.95rem;
       display: inline-flex; align-items: center; justify-content: center; text-align: center;
       cursor: pointer; transition: transform 0.1s, background 0.2s;
+      box-shadow: 0 3px 10px rgba(14, 34, 62, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
     button.ui-btn:active { transform: scale(0.96); }
-    button.ui-btn.secondary { background: rgba(255,255,255,0.22); }
-    button.ui-btn.danger { background: rgba(200, 50, 50, 0.82); }
-    button.ui-btn.success { background: rgba(28, 145, 78, 0.90); font-size: 0.98rem; padding: 10px 14px; }
+    button.ui-btn.secondary {
+      background: rgba(255, 255, 255, 0.38);
+      border-color: rgba(255, 255, 255, 0.76);
+      color: #0e2442;
+      box-shadow: 0 2px 8px rgba(14, 34, 62, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.80);
+    }
+    button.ui-btn.danger { background: rgba(204, 48, 48, 0.78); color: #fff; }
+    button.ui-btn.success { background: rgba(22, 148, 76, 0.80); color: #fff; font-size: 0.98rem; padding: 10px 14px; }
     .row.grow > button.ui-btn { flex: 1; }
     .mini-btn { min-height: 0 !important; padding: 4px 10px !important; font-size: 0.82rem !important; border-radius: 8px !important; }
 
     .setup-msg {
-      font-size: 0.85rem; text-align: center; padding: 6px 10px; border-radius: 10px;
-      background: rgba(28, 145, 78, 0.38); border: 1px solid rgba(160, 255, 195, 0.45);
+      font-size: 0.85rem; font-weight: 600; text-align: center; padding: 6px 10px; border-radius: 10px;
+      background: rgba(22, 152, 76, 0.20); border: 1px solid rgba(22, 138, 70, 0.45); color: #0a4623;
     }
     .setup-msg.error {
-      background: rgba(200, 45, 45, 0.48); border-color: rgba(255, 145, 145, 0.55);
+      background: rgba(208, 48, 48, 0.20); border-color: rgba(196, 38, 38, 0.45); color: #681010;
     }
     .setup-msg:empty { display: none; }
 
     .section-block { display: flex; flex-direction: column; gap: 6px; }
     .section-header {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.3px;
-      text-transform: uppercase; opacity: 0.9;
+      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.3px;
+      text-transform: uppercase; color: rgba(14, 36, 66, 0.78);
     }
     .link-btn {
-      background: none; border: none; color: rgba(220, 238, 255, 0.95);
+      background: none; border: none; color: #16468a;
       font-size: 0.78rem; font-weight: 700; text-decoration: underline;
       padding: 2px 4px; cursor: pointer;
     }
 
     .player-list, .rank-list {
       list-style: none; padding: 0; margin: 0;
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 7px;
     }
     .player-list:empty { display: none; }
     .player-item, .rank-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 9px 12px; border-radius: 12px;
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
-      font-weight: 600;
+      background: rgba(255, 255, 255, 0.32); border: 1px solid rgba(255, 255, 255, 0.62);
+      color: #0e2442; font-weight: 700;
     }
     .player-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rank-item.eliminated { background: rgba(200, 45, 45, 0.52); border-color: rgba(255, 130, 130, 0.6); }
-    .rank-item.winner { background: rgba(235, 185, 40, 0.55); border-color: rgba(255, 235, 140, 0.85); }
-    .rank-meta { font-size: 0.85rem; opacity: 0.95; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .rank-item.eliminated { background: rgba(210, 48, 48, 0.24); border-color: rgba(198, 42, 42, 0.48); color: #5c1010; }
+    .rank-item.winner { background: rgba(235, 185, 32, 0.36); border-color: rgba(198, 142, 12, 0.62); color: #472e00; }
+    .rank-meta { font-size: 0.85rem; opacity: 0.9; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
     /* Gespeicherte Spieler (Schnellauswahl-Chips) */
     .saved-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .saved-chip {
       display: inline-flex; align-items: center; border-radius: 999px;
-      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.34);
+      background: rgba(255, 255, 255, 0.34); border: 1px solid rgba(255, 255, 255, 0.68);
       overflow: hidden;
     }
     .saved-chip.selected {
-      background: rgba(28, 155, 82, 0.58); border-color: rgba(175, 255, 205, 0.85);
+      background: rgba(24, 155, 80, 0.28); border-color: rgba(20, 138, 70, 0.58);
     }
     .chip-toggle {
-      background: none; border: none; color: #fff; font-weight: 700; font-size: 0.85rem;
+      background: none; border: none; color: #0e2442; font-weight: 700; font-size: 0.85rem;
       padding: 6px 8px 6px 11px; cursor: pointer;
     }
+    .saved-chip.selected .chip-toggle { color: #0a4623; }
     .chip-del {
-      background: rgba(0,0,0,0.2); border: none; border-left: 1px solid rgba(255,255,255,0.22);
-      color: rgba(255,255,255,0.9); font-size: 0.9rem; font-weight: 700;
+      background: rgba(14, 34, 62, 0.08); border: none; border-left: 1px solid rgba(14, 34, 62, 0.14);
+      color: #0e2442; font-size: 0.9rem; font-weight: 700;
       padding: 6px 8px; cursor: pointer; line-height: 1;
     }
-    .chip-toggle:active, .chip-del:active { opacity: 0.7; }
+    .chip-toggle:active, .chip-del:active { opacity: 0.65; }
 
-    /* ---- LIVE-TABELLE OBEN ---- */
+    /* ---- KOMPAKTE LIVE-TABELLE OBEN (ohne Kopfzeilen, ohne Scrollen) ---- */
     .live-board {
-      position: absolute; top: 10px; left: 12px; right: 12px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
-      max-height: 19dvh; z-index: 10; cursor: pointer;
+      position: absolute; top: 8px; left: 12px; right: 12px;
+      padding: 6px 8px; z-index: 10; cursor: pointer;
+      overflow-y: auto; scrollbar-width: none;
     }
-    .live-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 0 2px; gap: 8px; flex-shrink: 0;
-    }
-    .live-title {
-      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.4px;
-      text-transform: uppercase; opacity: 0.95;
-    }
-    .live-sub {
-      font-size: 0.70rem; opacity: 0.82; white-space: nowrap;
-    }
-    .live-scroll {
-      overflow-y: auto; -webkit-overflow-scrolling: touch;
-      min-height: 0; flex: 1;
-    }
-    .live-scroll::-webkit-scrollbar { width: 4px; }
-    .live-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+    .live-board::-webkit-scrollbar { display: none; }
 
-    .live-table {
-      width: 100%; border-collapse: separate; border-spacing: 0 3px;
-      font-size: 0.80rem; font-variant-numeric: tabular-nums;
+    .live-list {
+      display: flex; flex-direction: column; gap: 4px;
+      font-variant-numeric: tabular-nums;
     }
-    .live-table th {
-      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.3px; opacity: 0.75; padding: 0 6px 2px;
-      text-align: right; position: sticky; top: 0;
-      background: rgba(20, 32, 48, 0.85);
+    .live-row {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      color: #0e2442; font-size: 0.84rem; line-height: 1.15;
     }
-    .live-table th.col-rank { width: 28px; text-align: center; }
-    .live-table th.col-name { text-align: left; }
-    .live-table th.col-rounds { width: 38px; }
-    .live-table th.col-hits { width: 38px; }
-    .live-table th.col-time { width: 52px; }
+    .live-row.is-active {
+      background: rgba(34, 108, 210, 0.28);
+      border-color: rgba(34, 108, 210, 0.56);
+      color: #082040;
+    }
+    .live-row.is-last:not(.is-active) {
+      background: rgba(210, 48, 48, 0.22);
+      border-color: rgba(204, 46, 46, 0.45);
+      color: #5c1010;
+    }
+    .live-row.is-last.is-active {
+      background: rgba(155, 65, 130, 0.26);
+      border-color: rgba(170, 62, 130, 0.52);
+      color: #3d0f32;
+    }
 
-    .live-table td {
-      padding: 4px 6px; background: rgba(255,255,255,0.10);
-      border-top: 1px solid rgba(255,255,255,0.12);
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-      text-align: right; white-space: nowrap;
+    .lr-rank {
+      flex-shrink: 0; width: 18px; font-weight: 800; text-align: center; opacity: 0.85;
     }
-    .live-table td:first-child {
-      border-left: 1px solid rgba(255,255,255,0.12);
-      border-radius: 8px 0 0 8px; text-align: center; font-weight: 700;
+    .lr-name {
+      flex: 1; min-width: 0; font-weight: 800;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .live-table td:last-child {
-      border-right: 1px solid rgba(255,255,255,0.12);
-      border-radius: 0 8px 8px 0;
+    .lr-round {
+      flex-shrink: 0; width: 38px; text-align: right;
+      font-size: 0.78rem; font-weight: 600; opacity: 0.82; white-space: nowrap;
     }
-    .live-table td.col-name {
-      text-align: left; font-weight: 700; max-width: 0; width: 100%;
-      overflow: hidden; text-overflow: ellipsis;
+    .lr-hits {
+      flex-shrink: 0; width: 42px; text-align: right;
+      font-weight: 900; white-space: nowrap;
     }
-    .live-table td.col-hits { font-weight: 800; }
-
-    .live-table tr.is-active td {
-      background: rgba(48, 126, 224, 0.45);
-      border-color: rgba(165, 212, 255, 0.72);
+    .lr-delta {
+      display: none; flex-shrink: 0; width: 24px;
+      align-items: center; justify-content: center;
     }
-    .live-table tr.is-last:not(.is-active) td {
-      background: rgba(205, 50, 50, 0.34);
-      border-color: rgba(255, 145, 145, 0.48);
-    }
-    .live-table tr.is-last.is-active td {
-      background: rgba(140, 82, 148, 0.50);
-      border-color: rgba(255, 180, 180, 0.75);
-    }
+    .live-list.has-delta .lr-delta { display: inline-flex; }
     .live-badge {
-      display: inline-block; margin-left: 4px; padding: 0 4px;
-      border-radius: 5px; font-size: 0.66rem; font-weight: 800;
-      background: rgba(30, 195, 95, 0.75); color: #fff; vertical-align: middle;
+      display: inline-block; padding: 1px 4px; border-radius: 5px;
+      font-size: 0.65rem; font-weight: 800; line-height: 1.1;
+      background: rgba(22, 158, 78, 0.88); color: #fff;
     }
+    .lr-time {
+      flex-shrink: 0; width: 44px; text-align: right;
+      font-size: 0.80rem; font-weight: 700; opacity: 0.9; white-space: nowrap;
+    }
+
+    /* 5–6 Spieler: kompakter, damit alles ohne Scrollen über den Teller passt */
+    .live-list.compact { gap: 2px; }
+    .live-list.compact .live-row {
+      padding: 2px 7px; border-radius: 8px; font-size: 0.74rem; gap: 5px;
+    }
+    .live-list.compact .lr-rank { width: 16px; }
+    .live-list.compact .lr-round { width: 32px; font-size: 0.70rem; }
+    .live-list.compact .lr-hits { width: 36px; }
+    .live-list.compact .lr-time { width: 39px; font-size: 0.72rem; }
+    .live-list.compact .lr-delta { width: 20px; }
+    .live-list.compact .live-badge { font-size: 0.58rem; padding: 1px 3px; }
+
+    /* 7+ Spieler: 2-spaltig ohne Scrollen */
+    .live-list.grid-2 {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 3px 5px;
+    }
+    .live-list.grid-2 .live-row {
+      padding: 2px 5px; border-radius: 7px; font-size: 0.68rem; gap: 3px;
+    }
+    .live-list.grid-2 .lr-rank { width: 14px; font-size: 0.64rem; }
+    .live-list.grid-2 .lr-round { width: auto; font-size: 0.61rem; }
+    .live-list.grid-2 .lr-hits { width: auto; }
+    .live-list.grid-2 .lr-delta { display: none !important; }
+    .live-list.grid-2 .lr-time { width: auto; font-size: 0.61rem; }
 
     /* ---- START-BUTTON MIT INTEGRIERTEM COUNTDOWN (Porzellanteller) ---- */
     #btn-start {
       position: absolute;
-      top: 23%; left: 41%;
-      width: 18%; aspect-ratio: 1 / 1;
+      top: 22.4%; left: 37%;
+      width: 26%; aspect-ratio: 1 / 1;
       padding: 0; border: none; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.42);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(7px) saturate(130%);
+      -webkit-backdrop-filter: blur(7px) saturate(130%);
       color: #0b284d; font-weight: 900;
-      text-shadow: 0 1px 4px rgba(255,255,255,0.9);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.28), inset 0 0 10px rgba(255,255,255,0.45);
+      text-shadow: 0 1px 5px rgba(255, 255, 255, 0.90);
+      box-shadow:
+        0 6px 20px rgba(14, 34, 62, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        inset 0 0 14px rgba(255, 255, 255, 0.28);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15; transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
     }
-    #btn-start:active { transform: scale(0.92); }
+    #btn-start:active { transform: scale(0.94); }
     #btn-start.running {
-      background: rgba(16, 118, 62, 0.66); color: #fff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
-      box-shadow: 0 4px 18px rgba(16, 140, 72, 0.45), inset 0 0 12px rgba(255,255,255,0.2);
+      background: rgba(22, 152, 78, 0.42); color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 22px rgba(18, 138, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     #btn-start.running.warn {
-      background: rgba(205, 34, 34, 0.76);
-      box-shadow: 0 4px 20px rgba(220, 40, 40, 0.55), inset 0 0 12px rgba(255,255,255,0.2);
+      background: rgba(212, 38, 38, 0.48);
+      box-shadow: 0 6px 22px rgba(210, 38, 38, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       animation: start-warn-pulse 0.8s ease-in-out infinite;
     }
     #btn-start.finished-ok {
-      background: rgba(18, 125, 68, 0.76); color: #fff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      background: rgba(22, 152, 78, 0.46); color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 22px rgba(18, 138, 72, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     #btn-start.finished-timeout {
-      background: rgba(180, 42, 42, 0.78); color: #fff;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+      background: rgba(195, 42, 42, 0.48); color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 22px rgba(195, 42, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.40);
     }
     @keyframes start-warn-pulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.045); }
+      50% { transform: scale(1.038); }
     }
 
     .start-ring-svg {
@@ -253,35 +290,34 @@
       transform: rotate(-90deg); pointer-events: none;
     }
     .start-ring-bg {
-      fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 6;
+      fill: none; stroke: rgba(255, 255, 255, 0.56); stroke-width: 4.5;
     }
     .start-ring-progress {
-      fill: none; stroke: #0e3d78; stroke-width: 6; stroke-linecap: round;
+      fill: none; stroke: #0e3d78; stroke-width: 4.5; stroke-linecap: round;
       transition: stroke 0.2s;
     }
     #btn-start.running .start-ring-progress,
-    #btn-start.finished-ok .start-ring-progress { stroke: #94ffbe; }
+    #btn-start.finished-ok .start-ring-progress { stroke: #a8ffca; }
     #btn-start.running.warn .start-ring-progress,
-    #btn-start.finished-timeout .start-ring-progress { stroke: #ffb0b0; }
+    #btn-start.finished-timeout .start-ring-progress { stroke: #ffb8b8; }
 
     .start-label {
       position: relative; z-index: 2; pointer-events: none;
-      font-size: 0.94rem; font-weight: 900; letter-spacing: 0.6px; line-height: 1;
+      font-size: 1.15rem; font-weight: 900; letter-spacing: 0.7px; line-height: 1;
     }
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       font-variant-numeric: tabular-nums; font-weight: 900;
-      font-size: 1.15rem; line-height: 1.05; letter-spacing: -0.3px;
+      font-size: 1.45rem; line-height: 1.05; letter-spacing: -0.3px;
     }
     .start-time:empty, .start-label:empty { display: none; }
     .start-label.tiny {
-      font-size: 0.52rem; letter-spacing: 0.8px; opacity: 0.92; margin-bottom: 1px;
+      font-size: 0.65rem; letter-spacing: 0.9px; opacity: 0.95; margin-bottom: 2px;
     }
 
     /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
     .paddle {
       position: absolute;
-      /* Fallback-Positionen (werden per JS exakt ans Bildformat angepasst) */
       top: 42.7%; height: 7.9%; width: 12%;
       padding: 0; border: none; background: transparent;
       display: flex; align-items: center; justify-content: center;
@@ -298,7 +334,7 @@
     .paddle-svg {
       position: absolute; inset: 0; width: 100%; height: 100%;
       pointer-events: none;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.38));
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));
     }
     .paddle-fill {
       fill: rgba(255, 72, 12, 0.86);
@@ -332,7 +368,7 @@
     .paddle-num {
       position: relative; z-index: 2; pointer-events: none;
       color: #fff; font-weight: 900; font-size: 1.28rem; line-height: 1;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.55);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
     }
 
     /* ---- UNTERER BEREICH: AKTIVER SPIELER + AKTIONEN ---- */
@@ -347,33 +383,37 @@
     }
     .hud-info {
       flex: 1; min-width: 0; text-align: center;
-      padding-left: 38px; /* gleicht den Sound-Button rechts aus */
+      padding-left: 38px;
     }
     .hud-player {
       font-weight: 900; font-size: 1.55rem; line-height: 1.1; letter-spacing: 0.2px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      color: #0b2342; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .hud-round {
-      font-size: 0.84rem; font-weight: 600; opacity: 0.92; margin-top: 2px;
+      font-size: 0.84rem; font-weight: 700; color: rgba(14, 36, 66, 0.78); margin-top: 2px;
     }
     .sound-btn {
       flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.42);
-      background: rgba(0,0,0,0.28); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.34); color: #0e2442;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      box-shadow: 0 2px 8px rgba(14, 34, 62, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     .sound-btn svg { width: 20px; height: 20px; display: block; }
     .sound-btn:active { transform: scale(0.92); }
-    .sound-btn.muted { opacity: 0.65; background: rgba(160, 40, 40, 0.35); border-color: rgba(255,150,150,0.5); }
+    .sound-btn.muted {
+      background: rgba(205, 45, 45, 0.20); border-color: rgba(195, 42, 42, 0.45); color: #851818;
+    }
 
     .hud-bottom {
       padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
     .status-line {
-      text-align: center; font-weight: 700; font-size: 0.95rem;
-      font-variant-numeric: tabular-nums;
+      text-align: center; font-weight: 800; font-size: 0.95rem;
+      font-variant-numeric: tabular-nums; color: #0e2442;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.50);
     }
     .hud-actions { display: flex; gap: 8px; align-items: stretch; }
     .hud-actions button { flex: 1; }
@@ -423,39 +463,22 @@
     <!-- 2. SPIELANSICHT -->
     <div id="screen-play" class="screen">
 
-      <!-- OBEN: Live-Tabelle des aktuellen Spielstandes -->
+      <!-- OBEN: Kompakte Live-Rangliste ohne Kopfzeilen & Scrollen -->
       <div class="glass live-board" id="live-board" role="button" tabindex="0" aria-label="Zwischenstand öffnen">
-        <div class="live-header">
-          <span class="live-title" id="live-title">Live-Stand · Phase 1</span>
-          <span class="live-sub" id="live-sub">Details ▸</span>
-        </div>
-        <div class="live-scroll">
-          <table class="live-table">
-            <thead>
-              <tr>
-                <th class="col-rank">#</th>
-                <th class="col-name">Spieler</th>
-                <th class="col-rounds">R.</th>
-                <th class="col-hits">Tr.</th>
-                <th class="col-time">Zeit</th>
-              </tr>
-            </thead>
-            <tbody id="live-tbody"></tbody>
-          </table>
-        </div>
+        <div class="live-list" id="live-list"></div>
       </div>
 
       <!-- Runder Start-Button mit Countdown-Ring auf dem mittleren Porzellanteller -->
       <button type="button" id="btn-start" aria-label="Timer starten">
         <svg class="start-ring-svg" viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="start-ring-bg" cx="50" cy="50" r="46"></circle>
-          <circle class="start-ring-progress" id="start-ring-progress" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"></circle>
+          <circle class="start-ring-bg" cx="50" cy="50" r="47"></circle>
+          <circle class="start-ring-progress" id="start-ring-progress" cx="50" cy="50" r="47" stroke-dasharray="295.31" stroke-dashoffset="0"></circle>
         </svg>
         <span class="start-label" id="start-label">START</span>
         <span class="start-time" id="start-time"></span>
       </button>
 
-      <!-- 3 achteckige Nerf-Paddel-Buttons (exakte 80:100 Proportionen) -->
+      <!-- 3 achteckige Nerf-Paddel-Buttons -->
       <button type="button" class="paddle disabled" id="paddle-0" aria-label="Paddel 1">
         <svg class="paddle-svg" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <path class="paddle-fill" d="M 23,2 L 57,2 Q 60,2 62,4 L 76,18 Q 78,20 78,23 L 78,77 Q 78,80 76,82 L 62,96 Q 60,98 57,98 L 23,98 Q 20,98 18,96 L 4,82 Q 2,80 2,77 L 2,23 Q 2,20 4,18 L 18,4 Q 20,2 23,2 Z"></path>
@@ -505,7 +528,7 @@
         </div>
 
         <div class="glass hud-bottom">
-          <div class="status-line" id="status-line">Tippe oben auf den Teller zum Starten</div>
+          <div class="status-line" id="status-line">Tippe auf den Teller zum Starten</div>
           <div class="hud-actions" id="play-actions" style="display:none;">
             <button type="button" class="ui-btn secondary" id="btn-retry">Nochmal</button>
             <button type="button" class="ui-btn success" id="btn-save-next">Speichern &amp; Weiter</button>
@@ -535,11 +558,11 @@
     const SAVED_PLAYERS_KEY = 'nerf_target_saved_players_v1';
     const SOUND_KEY = 'nerf_target_sound_v1';
     const ROUND_SECONDS = 60.0;
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 46;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 47;
 
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.500, cy: 0.277, diameterFactor: 0.128, rimTopY: 0.205 },
+      plate: { cx: 0.500, cy: 0.290, diameterFactor: 0.178 },
       paddles: {
         centersX: [0.398, 0.500, 0.602],
         topY: 0.427,
@@ -721,35 +744,35 @@
       const offsetX = (appW - renderedW) / 2;
       const offsetY = (appH - renderedH) / 2;
 
-      // Live-Tabelle sauber oberhalb des Porzellantellers begrenzen
-      const liveBoard = document.getElementById('live-board');
-      if (liveBoard) {
-        const plateRimTopPx = offsetY + HOTSPOTS.plate.rimTopY * renderedH;
-        const maxH = Math.max(88, Math.floor(plateRimTopPx - 16));
-        liveBoard.style.maxHeight = maxH + 'px';
-      }
+      // Runder Start-Button im vollen Tellerdurchmesser
+      const d = HOTSPOTS.plate.diameterFactor * renderedW;
+      const plateLeft = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
+      const plateTop = offsetY + HOTSPOTS.plate.cy * renderedH - d / 2;
 
-      // Runder Start-Button exakt im weißen Spiegel des Porzellantellers
       const startBtn = document.getElementById('btn-start');
       if (startBtn) {
-        const d = HOTSPOTS.plate.diameterFactor * renderedW;
-        const left = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
-        const top = offsetY + HOTSPOTS.plate.cy * renderedH - d / 2;
         startBtn.style.width = d.toFixed(1) + 'px';
         startBtn.style.height = d.toFixed(1) + 'px';
-        startBtn.style.left = left.toFixed(1) + 'px';
-        startBtn.style.top = top.toFixed(1) + 'px';
+        startBtn.style.left = plateLeft.toFixed(1) + 'px';
+        startBtn.style.top = plateTop.toFixed(1) + 'px';
 
         const labelEl = document.getElementById('start-label');
         const timeEl = document.getElementById('start-time');
         if (labelEl) {
           labelEl.style.fontSize = labelEl.classList.contains('tiny')
-            ? Math.max(8, Math.round(d * 0.125)) + 'px'
-            : Math.max(12, Math.round(d * 0.205)) + 'px';
+            ? Math.max(9, Math.round(d * 0.115)) + 'px'
+            : Math.max(14, Math.round(d * 0.19)) + 'px';
         }
         if (timeEl) {
-          timeEl.style.fontSize = Math.max(14, Math.round(d * 0.24)) + 'px';
+          timeEl.style.fontSize = Math.max(16, Math.round(d * 0.225)) + 'px';
         }
+      }
+
+      // Live-Tabelle sauber oberhalb der Oberkante des Teller-Buttons begrenzen
+      const liveBoard = document.getElementById('live-board');
+      if (liveBoard) {
+        const maxH = Math.max(72, Math.floor(plateTop - 16));
+        liveBoard.style.maxHeight = maxH + 'px';
       }
 
       // 3 achteckige Paddel-Buttons exakt über den orangen Zielen
@@ -1090,7 +1113,7 @@
       showScreen('play');
     }
 
-    /* ---- LIVE-TABELLE OBEN ---- */
+    /* ---- LIVE-RANGLISTE OBEN (einzeilig, ohne Überschriften, ohne Scrollen) ---- */
     function getCurrentPhaseIds() {
       if (Array.isArray(state.queue) && state.queue.length > 0) {
         return [...new Set(state.queue.map(q => q.playerId))];
@@ -1099,15 +1122,10 @@
     }
 
     function renderLiveBoard() {
-      const tbody = document.getElementById('live-tbody');
-      const titleEl = document.getElementById('live-title');
-      if (!tbody || !titleEl) return;
+      const list = document.getElementById('live-list');
+      if (!list) return;
 
       const ids = getCurrentPhaseIds();
-      titleEl.textContent = state.isTiebreak
-        ? 'Live-Stand · Stechen'
-        : `Live-Stand · Phase ${state.phase}`;
-
       const currentItem = state.queue[state.queueIdx] || null;
       const currentPlayerId = currentItem ? currentItem.playerId : null;
       const liveHits = running ? paddles.filter(Boolean).length : 0;
@@ -1150,61 +1168,66 @@
         return a.time - b.time;
       });
 
+      const isGrid2 = rows.length >= 7;
+      const isCompact = rows.length >= 5 && rows.length < 7;
+      const hasDelta = !isGrid2 && rows.some(r => r.deltaHits > 0);
+
+      list.classList.toggle('grid-2', isGrid2);
+      list.classList.toggle('compact', isCompact);
+      list.classList.toggle('has-delta', hasDelta);
+
       const allPlayedOne = rows.length >= 2 && rows.every(r => r.played > 0);
       const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
 
-      tbody.innerHTML = '';
-      let activeTr = null;
+      list.innerHTML = '';
 
       rows.forEach((r, idx) => {
-        const tr = document.createElement('tr');
-        if (r.isCurrent) {
-          tr.classList.add('is-active');
-          activeTr = tr;
-        }
+        const rowEl = document.createElement('div');
+        rowEl.className = 'live-row';
+        if (r.isCurrent) rowEl.classList.add('is-active');
         if (allPlayedOne && lastRow && r.hits === lastRow.hits && r.time === lastRow.time) {
-          tr.classList.add('is-last');
+          rowEl.classList.add('is-last');
         }
 
-        const tdRank = document.createElement('td');
-        tdRank.className = 'col-rank';
-        tdRank.textContent = String(idx + 1);
+        const rankSpan = document.createElement('span');
+        rankSpan.className = 'lr-rank';
+        rankSpan.textContent = `${idx + 1}.`;
 
-        const tdName = document.createElement('td');
-        tdName.className = 'col-name';
-        tdName.textContent = r.name;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'lr-name';
+        nameSpan.textContent = r.name;
 
-        const tdRounds = document.createElement('td');
-        tdRounds.className = 'col-rounds';
-        tdRounds.textContent = `${r.played}/${state.roundsPerPhase}`;
+        const roundSpan = document.createElement('span');
+        roundSpan.className = 'lr-round';
+        roundSpan.textContent = isGrid2
+          ? `${r.played}/${state.roundsPerPhase}`
+          : `R${r.played}/${state.roundsPerPhase}`;
 
-        const tdHits = document.createElement('td');
-        tdHits.className = 'col-hits';
-        tdHits.textContent = String(r.hits);
+        const hitsSpan = document.createElement('span');
+        hitsSpan.className = 'lr-hits';
+        hitsSpan.textContent = isGrid2 ? `${r.hits}T` : `${r.hits} Tr.`;
+
+        const deltaSpan = document.createElement('span');
+        deltaSpan.className = 'lr-delta';
         if (r.deltaHits > 0) {
           const badge = document.createElement('span');
           badge.className = 'live-badge';
           badge.textContent = `+${r.deltaHits}`;
-          tdHits.appendChild(badge);
+          deltaSpan.appendChild(badge);
         }
 
-        const tdTime = document.createElement('td');
-        tdTime.className = 'col-time';
-        tdTime.textContent = r.time.toFixed(1) + 's';
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'lr-time';
+        timeSpan.textContent = r.time.toFixed(1) + 's';
 
-        tr.appendChild(tdRank);
-        tr.appendChild(tdName);
-        tr.appendChild(tdRounds);
-        tr.appendChild(tdHits);
-        tr.appendChild(tdTime);
-        tbody.appendChild(tr);
+        rowEl.appendChild(rankSpan);
+        rowEl.appendChild(nameSpan);
+        rowEl.appendChild(roundSpan);
+        rowEl.appendChild(hitsSpan);
+        rowEl.appendChild(deltaSpan);
+        rowEl.appendChild(timeSpan);
+        list.appendChild(rowEl);
       });
-
-      if (activeTr && !running) {
-        try {
-          activeTr.scrollIntoView({ block: 'nearest' });
-        } catch (e) {}
-      }
     }
 
     /* ---- START-BUTTON ANZEIGE & FORTSCHRITTSRING ---- */
@@ -1217,27 +1240,27 @@
       btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout');
       labelEl.classList.remove('tiny');
 
-      const d = btn.clientWidth || 78;
+      const d = btn.clientWidth || 108;
       const frac = Math.max(0, Math.min(1, remainingSec / ROUND_SECONDS));
       ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - frac)).toFixed(2);
 
       if (mode === 'idle') {
         labelEl.textContent = 'START';
         timeEl.textContent = '';
-        labelEl.style.fontSize = Math.max(12, Math.round(d * 0.205)) + 'px';
+        labelEl.style.fontSize = Math.max(14, Math.round(d * 0.19)) + 'px';
       } else if (mode === 'running') {
         btn.classList.add('running');
         if (remainingSec <= 10.0) btn.classList.add('warn');
         labelEl.textContent = '';
         timeEl.textContent = remainingSec.toFixed(1) + 's';
-        timeEl.style.fontSize = Math.max(14, Math.round(d * 0.24)) + 'px';
+        timeEl.style.fontSize = Math.max(16, Math.round(d * 0.225)) + 'px';
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         btn.classList.add(mode === 'done-ok' ? 'finished-ok' : 'finished-timeout');
         labelEl.textContent = 'FERTIG';
         labelEl.classList.add('tiny');
-        labelEl.style.fontSize = Math.max(8, Math.round(d * 0.125)) + 'px';
+        labelEl.style.fontSize = Math.max(9, Math.round(d * 0.115)) + 'px';
         timeEl.textContent = remainingSec.toFixed(1) + 's';
-        timeEl.style.fontSize = Math.max(13, Math.round(d * 0.21)) + 'px';
+        timeEl.style.fontSize = Math.max(15, Math.round(d * 0.21)) + 'px';
       }
     }
 
