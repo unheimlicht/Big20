@@ -347,6 +347,7 @@
       overflow-y: auto; scrollbar-width: none;
     }
     .live-board::-webkit-scrollbar { display: none; }
+    .live-board.is-hidden { display: none; }
 
     .live-list {
       display: flex; flex-direction: column; gap: 4px;
@@ -493,7 +494,7 @@
       100% { opacity: 0.96; }
     }
 
-    /* ---- GOLDENER SIEGERKRANZ UM DAS SPIELER-ICON ---- */
+    /* ---- GOLDENER SIEGERKRANZ UM DAS SPIELER-ICON (GROSS GENUG FÜR DAS LAUFLICHT) ---- */
     #winner-wreath {
       position: absolute;
       pointer-events: none;
@@ -516,6 +517,46 @@
       filter:
         drop-shadow(0 5px 10px rgba(6, 16, 32, 0.55))
         drop-shadow(0 0 8px rgba(255, 212, 72, 0.65));
+    }
+
+    /* ---- ZUSÄTZLICHE BUNTE LICHTERKETTEN BEI SIEGER-ANZEIGE ---- */
+    #edge-lights-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #edge-lights-svg.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #name-lights-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #name-lights-svg.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .party-bulb {
+      stroke: rgba(255, 255, 255, 0.82);
+      stroke-width: 0.9;
+      transition: fill 0.12s ease, opacity 0.12s ease;
     }
 
     /* ---- GROSSER, LEERER START-PFEIL (OHNE AURA, MIT "Start", 50 % TRANSPARENZ) ---- */
@@ -883,6 +924,7 @@
       -webkit-backdrop-filter: blur(3px) saturate(105%);
     }
     .hud-player-bar {
+      position: relative;
       padding: 8px 10px;
       min-height: 54px;
       display: flex; align-items: center;
@@ -1067,6 +1109,9 @@
     <!-- 2. SPIELANSICHT -->
     <div id="screen-play" class="screen">
 
+      <!-- Bunte Lämpchenkette außen am gesamten Bildrand (nur bei Sieger-Anzeige) -->
+      <svg id="edge-lights-svg" aria-hidden="true"></svg>
+
       <!-- OBEN: Kompakte Live-Rangliste ohne Kopfzeilen & Scrollen -->
       <div class="glass live-board" id="live-board" role="button" tabindex="0" aria-label="Zwischenstand öffnen">
         <div class="live-list" id="live-list"></div>
@@ -1136,7 +1181,10 @@
 
       <!-- UNTEN: Vollbild-Button | Aktiver Spieler | Sound-Button -->
       <div class="bottom-dock">
-        <div class="glass hud-player-bar">
+        <div class="glass hud-player-bar" id="hud-player-bar">
+          <!-- Bunte Lämpchenkette um den Siegernamen (nur bei Sieger-Anzeige) -->
+          <svg id="name-lights-svg" aria-hidden="true"></svg>
+
           <button type="button" class="hud-icon-btn" id="btn-fullscreen" aria-label="Vollbild ein/aus">
             <svg id="icon-fs-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
@@ -1251,7 +1299,7 @@
     const DOT_COUNT = 60;
     const DOTS_SVG_SCALE = 1.18;
     const GLOW_SVG_SCALE = 1.95;
-    const WREATH_SVG_SCALE = 1.24;
+    const WREATH_SVG_SCALE = 1.50;
     const DOT_RADIUS_SVG = 53.0;
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
@@ -1279,6 +1327,9 @@
         height: 0.028
       }
     };
+
+    const NAME_LIGHT_COLORS = ['#ffd60a', '#ff3b8d', '#00e5ff', '#52ff7a', '#ff6b1a'];
+    const EDGE_LIGHT_COLORS = ['#ff3b30', '#ffd60a', '#2997ff', '#30d158', '#bf5af2', '#ff7a00'];
 
     function createDefaultState() {
       return {
@@ -1322,6 +1373,8 @@
     let lastDisplayRed = 0;
 
     let timerDotEls = [];
+    let edgeLightEls = [];
+    let nameLightEls = [];
     let lastDotStateKey = '';
     let settleTimers = [];
     let lastShelfBottomPx = null;
@@ -1513,6 +1566,60 @@
       wrap.appendChild(svg);
     }
 
+    /* ---- LÄMPCHENKETTEN ENTLANG RECHTECK-UMFANG GENERIEREN ---- */
+    function buildRectLightChain(svgEl, width, height, pad, spacing, radius) {
+      if (!svgEl || width < 40 || height < 24) return [];
+      const svgNS = 'http://www.w3.org/2000/svg';
+      svgEl.setAttribute('viewBox', `0 0 ${width.toFixed(1)} ${height.toFixed(1)}`);
+      svgEl.innerHTML = '';
+
+      const x0 = pad, y0 = pad;
+      const w = Math.max(10, width - pad * 2);
+      const h = Math.max(10, height - pad * 2);
+      const perim = 2 * (w + h);
+      const count = Math.max(16, Math.round(perim / spacing));
+      const step = perim / count;
+      const els = [];
+
+      for (let i = 0; i < count; i++) {
+        let d = i * step;
+        let x, y;
+        if (d < w) {
+          x = x0 + d; y = y0;
+        } else if (d < w + h) {
+          x = x0 + w; y = y0 + (d - w);
+        } else if (d < 2 * w + h) {
+          x = x0 + w - (d - w - h); y = y0 + h;
+        } else {
+          x = x0; y = y0 + h - (d - 2 * w - h);
+        }
+        const c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('class', 'party-bulb');
+        c.setAttribute('cx', x.toFixed(2));
+        c.setAttribute('cy', y.toFixed(2));
+        c.setAttribute('r', String(radius));
+        svgEl.appendChild(c);
+        els.push(c);
+      }
+      return els;
+    }
+
+    function rebuildPartyLights() {
+      const app = document.getElementById('app');
+      const edgeSvg = document.getElementById('edge-lights-svg');
+      if (app && edgeSvg) {
+        const r = app.getBoundingClientRect();
+        edgeLightEls = buildRectLightChain(edgeSvg, r.width, r.height, 8, 22, 4.0);
+      }
+
+      const bar = document.getElementById('hud-player-bar');
+      const nameSvg = document.getElementById('name-lights-svg');
+      if (bar && nameSvg) {
+        const r = bar.getBoundingClientRect();
+        nameLightEls = buildRectLightChain(nameSvg, r.width, r.height, 1.5, 16, 3.4);
+      }
+    }
+
     /* ---- GERÄTE-DISPLAY (VORRUNDE / VIERTELFINALE / HALBFINALE / FINALE / SIEGER) ---- */
     function getStageLabel() {
       if (celebratingWinner) return 'SIEGER';
@@ -1530,11 +1637,19 @@
       el.classList.toggle('is-blinking', Boolean(celebratingWinner));
     }
 
-    /* ---- SIEGER-LÄMPCHEN-LAUFLICHT (GRÜN & ORANGE) ---- */
+    /* ---- SIEGER-LÄMPCHEN-LAUFLICHTER (TELLER + NAME + BILDRAND) ---- */
     function startWinnerLights() {
       stopWinnerLights();
+      rebuildPartyLights();
+
+      const edgeSvg = document.getElementById('edge-lights-svg');
+      const nameSvg = document.getElementById('name-lights-svg');
+      if (edgeSvg) edgeSvg.classList.add('is-visible');
+      if (nameSvg) nameSvg.classList.add('is-visible');
+
       winnerLightOffset = 0;
       const paint = () => {
+        /* 1) Teller-Ring: Grün & Orange */
         for (let i = 0; i < timerDotEls.length; i++) {
           const el = timerDotEls[i];
           const phase = (i + winnerLightOffset) % 4;
@@ -1545,7 +1660,28 @@
             el.classList.add('is-orange');
           }
         }
-        winnerLightOffset = (winnerLightOffset + 1) % 4;
+
+        /* 2) Kette um den Siegernamen: bunte Farben im Uhrzeigersinn */
+        const nLen = NAME_LIGHT_COLORS.length;
+        for (let i = 0; i < nameLightEls.length; i++) {
+          const idx = (i - winnerLightOffset % nLen + nLen * 4) % nLen;
+          const el = nameLightEls[i];
+          const bright = ((i - winnerLightOffset) % 3 + 3) % 3 !== 2;
+          el.setAttribute('fill', NAME_LIGHT_COLORS[idx]);
+          el.setAttribute('opacity', bright ? '1' : '0.32');
+        }
+
+        /* 3) Kette außen am Bildrand: andere bunte Palette gegenläufig */
+        const eLen = EDGE_LIGHT_COLORS.length;
+        for (let i = 0; i < edgeLightEls.length; i++) {
+          const idx = (i + winnerLightOffset) % eLen;
+          const el = edgeLightEls[i];
+          const bright = (i + winnerLightOffset) % 2 === 0;
+          el.setAttribute('fill', EDGE_LIGHT_COLORS[idx]);
+          el.setAttribute('opacity', bright ? '1' : '0.42');
+        }
+
+        winnerLightOffset = (winnerLightOffset + 1) % 60;
       };
       paint();
       winnerLightsInt = setInterval(paint, 140);
@@ -1556,6 +1692,10 @@
         clearInterval(winnerLightsInt);
         winnerLightsInt = null;
       }
+      const edgeSvg = document.getElementById('edge-lights-svg');
+      const nameSvg = document.getElementById('name-lights-svg');
+      if (edgeSvg) edgeSvg.classList.remove('is-visible');
+      if (nameSvg) nameSvg.classList.remove('is-visible');
       lastDotStateKey = '';
     }
 
@@ -2543,6 +2683,9 @@
 
       fitHudPlayerName();
       fitOverviewLines();
+      if (celebratingWinner) {
+        rebuildPartyLights();
+      }
     }
 
     /* ---- STATE NORMALISIERUNG & SPEICHER ---- */
@@ -3045,6 +3188,7 @@
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
+      const liveBoard = document.getElementById('live-board');
 
       const d = btn.clientWidth || 120;
       avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
@@ -3061,6 +3205,7 @@
       if (glowEl) glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running' || mode === 'winner');
       if (wreathEl) wreathEl.classList.toggle('is-visible', mode === 'winner');
       if (arrowEl) arrowEl.classList.toggle('is-visible', mode === 'idle');
+      if (liveBoard) liveBoard.classList.toggle('is-hidden', mode === 'winner');
 
       if (mode === 'winner') {
         labelEl.classList.remove('tiny');
@@ -3243,6 +3388,10 @@
 
       const finalWinner = detectTournamentWinnerOnFinalTurn(pendingResult);
 
+      document.getElementById('play-actions').style.display = 'flex';
+      document.getElementById('abort-actions').style.display = 'none';
+      document.getElementById('btn-save-next').classList.add('is-pulsing');
+
       if (finalWinner) {
         celebratingWinner = finalWinner;
         for (let i = 0; i < 3; i++) {
@@ -3251,13 +3400,18 @@
         }
         updateDeviceDisplay();
         updateStartButtonDisplay('winner', 0, DOT_COUNT);
-        startWinnerLights();
         playWinnerSound();
         vibrate([60, 50, 60, 50, 150]);
 
         document.getElementById('hud-player').textContent = finalWinner.name;
         document.getElementById('hud-round').textContent = 'Turniersieger!';
         document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
+
+        fitHudPlayerName();
+        requestAnimationFrame(() => {
+          fitHudPlayerName();
+          startWinnerLights();
+        });
       } else {
         for (let i = 0; i < 3; i++) {
           const el = document.getElementById('paddle-' + i);
@@ -3278,13 +3432,9 @@
         }
 
         document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
+        renderLiveBoard();
+        fitHudPlayerName();
       }
-
-      document.getElementById('play-actions').style.display = 'flex';
-      document.getElementById('abort-actions').style.display = 'none';
-      document.getElementById('btn-save-next').classList.add('is-pulsing');
-      renderLiveBoard();
-      fitHudPlayerName();
     }
 
     function retryRound() {
