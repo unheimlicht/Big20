@@ -650,7 +650,7 @@
       font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
     }
 
-    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER ---- */
+    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER (HALBE GESCHWINDIGKEIT) ---- */
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       display: none;
@@ -690,10 +690,10 @@
       transform: translateY(0%);
     }
     .roll-window.is-rolling .roll-slot-new {
-      animation: roll-in-top 0.28s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+      animation: roll-in-top 0.56s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
     }
     .roll-window.is-rolling .roll-slot-old {
-      animation: roll-out-bottom 0.28s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+      animation: roll-out-bottom 0.56s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
     }
     @keyframes roll-in-top {
       0%   { transform: translateY(-100%); }
@@ -976,7 +976,7 @@
         <div class="live-list" id="live-list"></div>
       </div>
 
-      <!-- Weiche, wolken-/flammenartige Sonnenkorona hinter dem Spieler-Icon -->
+      <!-- Weiche, wolken-/flammenartige Sonnenkorona hinter dem Spieler-Icon & Countdown -->
       <div id="start-glow" aria-hidden="true"></div>
 
       <!-- Runder Start-Button auf dem mittleren Porzellanteller -->
@@ -1943,6 +1943,12 @@
     function playTickSound(urgent) {
       playTone(urgent ? 920 : 660, 0, urgent ? 0.065 : 0.045, 'sine', urgent ? 0.13 : 0.08);
     }
+    function playSuccessSound() {
+      playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
+      playTone(659.25, 0.09, 0.14, 'triangle', 0.20);
+      playTone(783.99, 0.18, 0.16, 'triangle', 0.22);
+      playTone(1046.50, 0.28, 0.34, 'sine', 0.24);
+    }
     function playElimSound() {
       playTone(392, 0.00, 0.18, 'triangle', 0.15, 349.23);
       playTone(293.66, 0.18, 0.28, 'triangle', 0.15, 246.94);
@@ -2752,7 +2758,8 @@
       btn.classList.toggle('warn', mode === 'running' && remainingSec <= 10.0);
       btn.classList.toggle('finished-ok', mode === 'done-ok');
       btn.classList.toggle('finished-timeout', mode === 'done-timeout');
-      if (glowEl) glowEl.classList.toggle('is-visible', mode === 'idle' && Boolean(icon));
+      /* Glow bleibt beim Herunterzählen aktiv und stoppt erst bei FERTIG */
+      if (glowEl) glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running');
       if (arrowEl) arrowEl.classList.toggle('is-visible', mode === 'idle');
 
       if (mode === 'idle') {
@@ -2932,10 +2939,11 @@
       const orangeCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
       updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, orangeCount);
 
-      playStartSound();
       if (allHit) {
+        playSuccessSound();
         vibrate([40, 40, 110]);
       } else {
+        playStartSound();
         vibrate([180, 70, 180]);
       }
 
