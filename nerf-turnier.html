@@ -493,6 +493,31 @@
       100% { opacity: 0.96; }
     }
 
+    /* ---- GOLDENER SIEGERKRANZ UM DAS SPIELER-ICON ---- */
+    #winner-wreath {
+      position: absolute;
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.86);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1), visibility 0.35s ease;
+    }
+    #winner-wreath.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+    #winner-wreath svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter:
+        drop-shadow(0 5px 10px rgba(6, 16, 32, 0.55))
+        drop-shadow(0 0 8px rgba(255, 212, 72, 0.65));
+    }
+
     /* ---- GROSSER, LEERER START-PFEIL (OHNE AURA, MIT "Start", 50 % TRANSPARENZ) ---- */
     #start-arrow {
       position: absolute;
@@ -579,7 +604,7 @@
       50% { transform: scale(1.07); }
     }
 
-    /* Spieler-Icon im Startbutton (sichtbar bis START gedrückt wird) */
+    /* Spieler-Icon im Startbutton (sichtbar bis START gedrückt wird + bei Sieger-Anzeige) */
     .start-avatar-wrap {
       --av-size: 120px;
       position: absolute;
@@ -596,8 +621,18 @@
       opacity: 1;
       visibility: visible;
     }
+    .start-avatar-wrap.is-initial {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--av-size) * 0.46);
+      font-weight: 900;
+      color: #081c36;
+      background: rgba(255, 255, 255, 0.42);
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.96);
+    }
 
-    /* 60 Punkte außen um den Teller-Button (Porzellanblau -> Nerf-Orange) */
+    /* 60 Punkte außen um den Teller-Button (Porzellanblau -> Nerf-Orange, bei Sieger Grün/Orange-Lauflicht) */
     #start-dots-svg {
       position: absolute;
       top: 19.5%; left: 33%;
@@ -619,6 +654,10 @@
       fill: #ff4c0d;
       stroke: rgba(110, 24, 0, 0.50);
     }
+    .timer-dot.is-green {
+      fill: #22d66b;
+      stroke: rgba(220, 255, 232, 0.80);
+    }
 
     .start-label {
       position: relative; z-index: 2; pointer-events: none;
@@ -629,7 +668,7 @@
       font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
     }
 
-    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER (NOCHMALS 50 % LANGSAMER) ---- */
+    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER ---- */
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       display: none;
@@ -739,7 +778,7 @@
     .paddle.hit .paddle-stroke { stroke: rgba(216, 255, 228, 0.84); }
     .paddle.hit .paddle-inner { stroke: rgba(235, 255, 242, 0.42); }
 
-    /* Lauflicht-Special bei 3 Treffern innerhalb der Zeit (1 -> 2 -> 3) */
+    /* Lauflicht-Special bei 3 Treffern innerhalb der Zeit sowie bei Sieger-Anzeige (1 -> 2 -> 3) */
     .paddle.chase-win {
       animation: paddle-chase-scale 0.9s ease-in-out infinite;
     }
@@ -797,6 +836,36 @@
       position: relative; z-index: 2; pointer-events: none;
       color: #fff; font-weight: 900; font-size: 1.28rem; line-height: 1;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.70);
+    }
+
+    /* ---- ROTES LED-DISPLAY RECHTSBÜNDIG AUF DEM SCHWARZEN GERÄT ---- */
+    #device-display {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 4px;
+      font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-style: italic;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: right;
+      white-space: nowrap;
+      color: #ff4238;
+      text-shadow:
+        0 0 6px rgba(255, 48, 36, 0.95),
+        0 0 12px rgba(255, 36, 24, 0.65),
+        0 1px 1px rgba(0, 0, 0, 0.85);
+    }
+    #device-display.is-blinking {
+      animation: led-blink 0.72s steps(2, start) infinite;
+    }
+    @keyframes led-blink {
+      0%, 55% { opacity: 1; }
+      56%, 100% { opacity: 0.14; }
     }
 
     /* ---- UNTERER BEREICH: AKTIVER SPIELER (95 % Transparenz + starker Schatten) ---- */
@@ -1018,6 +1087,9 @@
         </div>
       </button>
 
+      <!-- Goldener Siegerkranz um das Spieler-Icon bei Turniersieg -->
+      <div id="winner-wreath" aria-hidden="true"></div>
+
       <!-- Großer, leerer Start-Pfeil (ohne Aura, mit "Start", 50 % Transparenz) -->
       <div id="start-arrow" aria-hidden="true">
         <div class="arrow-float-wrap">
@@ -1058,6 +1130,9 @@
         </svg>
         <span class="paddle-num">3</span>
       </button>
+
+      <!-- Rotes LED-Display rechtsbündig auf dem schwarzen Zielgerät -->
+      <div id="device-display" aria-live="polite">VORRUNDE</div>
 
       <!-- UNTEN: Vollbild-Button | Aktiver Spieler | Sound-Button -->
       <div class="bottom-dock">
@@ -1176,6 +1251,7 @@
     const DOT_COUNT = 60;
     const DOTS_SVG_SCALE = 1.18;
     const GLOW_SVG_SCALE = 1.95;
+    const WREATH_SVG_SCALE = 1.24;
     const DOT_RADIUS_SVG = 53.0;
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
@@ -1195,6 +1271,12 @@
         topY: 0.427,
         width: 0.085,
         height: 0.079
+      },
+      deviceDisplay: {
+        leftX: 0.448,
+        rightX: 0.625,
+        topY: 0.563,
+        height: 0.028
       }
     };
 
@@ -1220,6 +1302,9 @@
     let audioCtx = null;
 
     let timerInt = null;
+    let winnerLightsInt = null;
+    let winnerLightOffset = 0;
+    let celebratingWinner = null;
     let running = false;
     let roundFinished = false;
     let startTimeMs = 0;
@@ -1334,6 +1419,181 @@
           <path d="${bluePath}" fill="url(#cor-grad-blue)" filter="url(#cor-blur-blue)"></path>
         </svg>
       `;
+    }
+
+    /* ---- GOLDENER SIEGERKRANZ (LORBEERKRANZ) UM DEN TELLER ---- */
+    function initWinnerWreath() {
+      const wrap = document.getElementById('winner-wreath');
+      if (!wrap) return;
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 200 200');
+      svg.setAttribute('aria-hidden', 'true');
+
+      const defs = document.createElementNS(svgNS, 'defs');
+      defs.innerHTML = `
+        <linearGradient id="wreath-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b8" />
+          <stop offset="35%" stop-color="#f7c844" />
+          <stop offset="70%" stop-color="#d49318" />
+          <stop offset="100%" stop-color="#ffe27a" />
+        </linearGradient>
+      `;
+      svg.appendChild(defs);
+
+      const cx = 100, cy = 100, r = 82;
+
+      /* Zwei goldene Zweigbögen (links und rechts) */
+      const leftArc = document.createElementNS(svgNS, 'path');
+      leftArc.setAttribute('d', 'M 94,182 A 82,82 0 0,1 82,20');
+      leftArc.setAttribute('fill', 'none');
+      leftArc.setAttribute('stroke', 'url(#wreath-gold)');
+      leftArc.setAttribute('stroke-width', '3.2');
+      leftArc.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(leftArc);
+
+      const rightArc = document.createElementNS(svgNS, 'path');
+      rightArc.setAttribute('d', 'M 106,182 A 82,82 0 0,0 118,20');
+      rightArc.setAttribute('fill', 'none');
+      rightArc.setAttribute('stroke', 'url(#wreath-gold)');
+      rightArc.setAttribute('stroke-width', '3.2');
+      rightArc.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(rightArc);
+
+      /* Lorbeerblätter beidseitig entlang beider Bögen */
+      const addBranchLeaves = (startDeg, endDeg, count, side) => {
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const deg = startDeg + t * (endDeg - startDeg);
+          const rad = (deg * Math.PI) / 180;
+          const x = cx + r * Math.cos(rad);
+          const y = cy + r * Math.sin(rad);
+          const tangent = deg + (side === 'left' ? -90 : 90);
+          const sizeScale = 0.78 + Math.sin(t * Math.PI) * 0.34;
+
+          [-32, 32].forEach(offset => {
+            const leaf = document.createElementNS(svgNS, 'ellipse');
+            leaf.setAttribute('cx', '0');
+            leaf.setAttribute('cy', '0');
+            leaf.setAttribute('rx', (9.5 * sizeScale).toFixed(2));
+            leaf.setAttribute('ry', (4.0 * sizeScale).toFixed(2));
+            leaf.setAttribute('fill', 'url(#wreath-gold)');
+            leaf.setAttribute('stroke', 'rgba(122, 74, 4, 0.55)');
+            leaf.setAttribute('stroke-width', '0.7');
+            const ang = tangent + offset;
+            const lx = x + Math.cos((ang * Math.PI) / 180) * 6.5 * sizeScale;
+            const ly = y + Math.sin((ang * Math.PI) / 180) * 6.5 * sizeScale;
+            leaf.setAttribute('transform', `translate(${lx.toFixed(2)},${ly.toFixed(2)}) rotate(${ang.toFixed(1)})`);
+            svg.appendChild(leaf);
+          });
+        }
+      };
+
+      addBranchLeaves(102, 254, 11, 'left');
+      addBranchLeaves(78, -74, 11, 'right');
+
+      /* Kleiner Stern oben an der Kranzspitze */
+      const star = document.createElementNS(svgNS, 'path');
+      star.setAttribute('d', 'M 100,8 L 103,15 L 111,15.5 L 105,20.5 L 107,28 L 100,23.8 L 93,28 L 95,20.5 L 89,15.5 L 97,15 Z');
+      star.setAttribute('fill', 'url(#wreath-gold)');
+      star.setAttribute('stroke', 'rgba(122, 74, 4, 0.65)');
+      star.setAttribute('stroke-width', '0.9');
+      svg.appendChild(star);
+
+      /* Goldene Schleife unten */
+      const bow = document.createElementNS(svgNS, 'path');
+      bow.setAttribute('d', 'M 100,180 C 90,174 82,184 91,188 C 96,190 100,184 100,184 C 100,184 104,190 109,188 C 118,184 110,174 100,180 Z');
+      bow.setAttribute('fill', 'url(#wreath-gold)');
+      bow.setAttribute('stroke', 'rgba(122, 74, 4, 0.60)');
+      bow.setAttribute('stroke-width', '0.9');
+      svg.appendChild(bow);
+
+      wrap.innerHTML = '';
+      wrap.appendChild(svg);
+    }
+
+    /* ---- GERÄTE-DISPLAY (VORRUNDE / VIERTELFINALE / HALBFINALE / FINALE / SIEGER) ---- */
+    function getStageLabel() {
+      if (celebratingWinner) return 'SIEGER';
+      const n = state.activeIds.length;
+      if (n <= 2) return 'FINALE';
+      if (n === 3) return 'HALBFINALE';
+      if (n === 4) return 'VIERTELFINALE';
+      return 'VORRUNDE';
+    }
+
+    function updateDeviceDisplay() {
+      const el = document.getElementById('device-display');
+      if (!el) return;
+      el.textContent = getStageLabel();
+      el.classList.toggle('is-blinking', Boolean(celebratingWinner));
+    }
+
+    /* ---- SIEGER-LÄMPCHEN-LAUFLICHT (GRÜN & ORANGE) ---- */
+    function startWinnerLights() {
+      stopWinnerLights();
+      winnerLightOffset = 0;
+      const paint = () => {
+        for (let i = 0; i < timerDotEls.length; i++) {
+          const el = timerDotEls[i];
+          const phase = (i + winnerLightOffset) % 4;
+          el.classList.remove('is-blue', 'is-orange', 'is-green');
+          if (phase === 0 || phase === 1) {
+            el.classList.add('is-green');
+          } else {
+            el.classList.add('is-orange');
+          }
+        }
+        winnerLightOffset = (winnerLightOffset + 1) % 4;
+      };
+      paint();
+      winnerLightsInt = setInterval(paint, 140);
+    }
+
+    function stopWinnerLights() {
+      if (winnerLightsInt) {
+        clearInterval(winnerLightsInt);
+        winnerLightsInt = null;
+      }
+      lastDotStateKey = '';
+    }
+
+    /* ---- PRÜFEN, OB DIE GERADE BEENDETE RUNDE DEN TURNIERSIEGER FESTLEGT ---- */
+    function detectTournamentWinnerOnFinalTurn(res) {
+      if (!res) return null;
+      if (state.activeIds.length !== 2) return null;
+      if (state.queueIdx !== state.queue.length - 1) return null;
+
+      const currentItem = state.queue[state.queueIdx];
+      if (!currentItem) return null;
+
+      const simulated = state.activeIds
+        .map(id => state.players.find(p => p.id === id))
+        .filter(Boolean)
+        .map(p => {
+          if (p.id === currentItem.playerId) {
+            return {
+              id: p.id,
+              name: p.name,
+              hits: p.hits + res.hits,
+              time: Math.round((p.time + res.time) * 10) / 10
+            };
+          }
+          return { id: p.id, name: p.name, hits: p.hits, time: p.time };
+        });
+
+      if (simulated.length !== 2) return null;
+      simulated.sort((a, b) => {
+        if (b.hits !== a.hits) return b.hits - a.hits;
+        return a.time - b.time;
+      });
+
+      /* Bei exakt gleichem Ergebnis folgt ein Stechen -> noch kein Sieger */
+      if (simulated[0].hits === simulated[1].hits && simulated[0].time === simulated[1].time) {
+        return null;
+      }
+      return simulated[0];
     }
 
     /* ---- ZEITFORMATIERUNG (Minuten + Sekunden) ---- */
@@ -1807,6 +2067,7 @@
 
     function updateTimerDots(mode, orangeCount) {
       if (timerDotEls.length !== DOT_COUNT) return;
+      if (mode === 'winner') return;
       const clampedOrange = Math.max(0, Math.min(DOT_COUNT, orangeCount | 0));
       const key = mode === 'idle' ? 'idle' : `active_${clampedOrange}`;
       if (key === lastDotStateKey) return;
@@ -1814,6 +2075,7 @@
 
       for (let i = 0; i < DOT_COUNT; i++) {
         const el = timerDotEls[i];
+        el.classList.remove('is-green');
         if (mode === 'idle') {
           el.classList.remove('is-blue', 'is-orange');
         } else if (i < clampedOrange) {
@@ -2181,6 +2443,16 @@
         glowEl.style.top = (plateTop - glowOutset).toFixed(2) + 'px';
       }
 
+      const wreathEl = document.getElementById('winner-wreath');
+      if (wreathEl) {
+        const wreathSize = d * WREATH_SVG_SCALE;
+        const wreathOutset = (wreathSize - d) / 2;
+        wreathEl.style.width = wreathSize.toFixed(2) + 'px';
+        wreathEl.style.height = wreathSize.toFixed(2) + 'px';
+        wreathEl.style.left = (plateLeft - wreathOutset).toFixed(2) + 'px';
+        wreathEl.style.top = (plateTop - wreathOutset).toFixed(2) + 'px';
+      }
+
       const startBtn = document.getElementById('btn-start');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       if (startBtn) {
@@ -2252,6 +2524,21 @@
         el.style.top = pt.toFixed(2) + 'px';
         const num = el.querySelector('.paddle-num');
         if (num) num.style.fontSize = numSize;
+      }
+
+      /* LED-Display rechtsbündig auf dem schwarzen Gerät */
+      const devDisp = document.getElementById('device-display');
+      if (devDisp) {
+        const ddLeft = offsetX + HOTSPOTS.deviceDisplay.leftX * renderedW;
+        const ddWidth = (HOTSPOTS.deviceDisplay.rightX - HOTSPOTS.deviceDisplay.leftX) * renderedW;
+        const ddTop = offsetY + HOTSPOTS.deviceDisplay.topY * renderedH;
+        const ddHeight = HOTSPOTS.deviceDisplay.height * renderedH;
+        devDisp.style.left = ddLeft.toFixed(2) + 'px';
+        devDisp.style.top = ddTop.toFixed(2) + 'px';
+        devDisp.style.width = ddWidth.toFixed(2) + 'px';
+        devDisp.style.height = ddHeight.toFixed(2) + 'px';
+        const fontPx = Math.max(9, Math.min(ddHeight * 0.62, ddWidth / 9.4));
+        devDisp.style.fontSize = fontPx.toFixed(1) + 'px';
       }
 
       fitHudPlayerName();
@@ -2735,7 +3022,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL, ZAHLENROLLE & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, SIEGERKRANZ, PFEIL, ZAHLENROLLE & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -2753,6 +3040,7 @@
 
       const btn = document.getElementById('btn-start');
       const glowEl = document.getElementById('start-glow');
+      const wreathEl = document.getElementById('winner-wreath');
       const arrowEl = document.getElementById('start-arrow');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
@@ -2762,7 +3050,7 @@
       avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
       updateTimerDots(mode, lastDisplayRed);
 
-      const player = getActiveTurnPlayer();
+      const player = mode === 'winner' && celebratingWinner ? celebratingWinner : getActiveTurnPlayer();
       const icon = player ? getPlayerIcon(player.name) : null;
 
       /* Klassen per toggle() stabil halten, damit backdrop-filter sofort greift */
@@ -2770,11 +3058,18 @@
       btn.classList.toggle('warn', mode === 'running' && remainingSec <= 10.0);
       btn.classList.toggle('finished-ok', mode === 'done-ok');
       btn.classList.toggle('finished-timeout', mode === 'done-timeout');
-      /* Glow bleibt beim Herunterzählen aktiv und stoppt erst bei FERTIG */
-      if (glowEl) glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running');
+      if (glowEl) glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running' || mode === 'winner');
+      if (wreathEl) wreathEl.classList.toggle('is-visible', mode === 'winner');
       if (arrowEl) arrowEl.classList.toggle('is-visible', mode === 'idle');
 
-      if (mode === 'idle') {
+      if (mode === 'winner') {
+        labelEl.classList.remove('tiny');
+        labelEl.textContent = '';
+        timeEl.classList.remove('is-shown');
+        lastRollText = '';
+        populateAvatarMedia(avatarWrap, icon, player ? player.name : '?');
+        avatarWrap.classList.add('is-visible');
+      } else if (mode === 'idle') {
         labelEl.classList.remove('tiny');
         timeEl.classList.remove('is-shown');
         lastRollText = '';
@@ -2808,6 +3103,8 @@
     /* ---- SPIELABLAUF ---- */
     function prepareTurn() {
       stopTimer();
+      stopWinnerLights();
+      celebratingWinner = null;
       roundFinished = false;
       elapsedSec = 0;
       lastWholeSecLeft = 60;
@@ -2837,6 +3134,7 @@
       const mode = state.isTiebreak ? 'STECHEN' : `Phase ${state.phase}`;
       document.getElementById('hud-round').textContent = `${mode} · Runde ${item.round}/${state.roundsPerPhase}`;
 
+      updateDeviceDisplay();
       updateStartButtonDisplay('idle', ROUND_SECONDS, 0);
 
       for (let i = 0; i < 3; i++) {
@@ -2943,25 +3241,45 @@
       const timeRounded = Math.round(finalSec * 10) / 10;
       pendingResult = { hits, time: timeRounded };
 
-      for (let i = 0; i < 3; i++) {
-        const el = document.getElementById('paddle-' + i);
-        el.classList.add('disabled');
-        if (allHit) el.classList.add('chase-win');
-      }
+      const finalWinner = detectTournamentWinnerOnFinalTurn(pendingResult);
 
-      const left = Math.max(0, ROUND_SECONDS - timeRounded);
-      const orangeCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
-      updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, orangeCount);
+      if (finalWinner) {
+        celebratingWinner = finalWinner;
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById('paddle-' + i);
+          el.classList.add('disabled', 'hit', 'chase-win');
+        }
+        updateDeviceDisplay();
+        updateStartButtonDisplay('winner', 0, DOT_COUNT);
+        startWinnerLights();
+        playWinnerSound();
+        vibrate([60, 50, 60, 50, 150]);
 
-      if (allHit) {
-        playSuccessSound();
-        vibrate([40, 40, 110]);
+        document.getElementById('hud-player').textContent = finalWinner.name;
+        document.getElementById('hud-round').textContent = 'Turniersieger!';
+        document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       } else {
-        playStartSound();
-        vibrate([180, 70, 180]);
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById('paddle-' + i);
+          el.classList.add('disabled');
+          if (allHit) el.classList.add('chase-win');
+        }
+
+        const left = Math.max(0, ROUND_SECONDS - timeRounded);
+        const orangeCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
+        updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, orangeCount);
+
+        if (allHit) {
+          playSuccessSound();
+          vibrate([40, 40, 110]);
+        } else {
+          playStartSound();
+          vibrate([180, 70, 180]);
+        }
+
+        document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       }
 
-      document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       document.getElementById('play-actions').style.display = 'flex';
       document.getElementById('abort-actions').style.display = 'none';
       document.getElementById('btn-save-next').classList.add('is-pulsing');
@@ -2982,6 +3300,8 @@
       playClickSound();
       vibrate([35]);
 
+      stopWinnerLights();
+      celebratingWinner = null;
       document.getElementById('btn-save-next').classList.remove('is-pulsing');
       const res = pendingResult;
       pendingResult = null;
@@ -3219,6 +3539,8 @@
       }
       playClickSound();
       stopTimer();
+      stopWinnerLights();
+      celebratingWinner = null;
       state.players.forEach(p => { p.hits = 0; p.time = 0; p.rounds = []; });
       state.activeIds = [];
       state.eliminated = [];
@@ -3237,6 +3559,7 @@
     /* ---- INIT ---- */
     function init() {
       initStartGlow();
+      initWinnerWreath();
       initTimerDots();
       initEmojiGrid();
       initIconDrag();
