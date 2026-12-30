@@ -499,7 +499,7 @@
       100% { opacity: 0.96; }
     }
 
-    /* ---- GROSSER, TRANSPARENTER START-PFEIL MIT ORANGE-BLAU-AURA ---- */
+    /* ---- GROSSER, VOLLSTÄNDIG TRANSPARENTER START-PFEIL MIT ORANGE-BLAU-AURA ---- */
     #start-arrow {
       position: absolute;
       pointer-events: none;
@@ -760,6 +760,54 @@
     .paddle.hit .paddle-stroke { stroke: rgba(216, 255, 228, 0.84); }
     .paddle.hit .paddle-inner { stroke: rgba(235, 255, 242, 0.42); }
 
+    /* Lauflicht-Special bei 3 Treffern innerhalb der Zeit (1 -> 2 -> 3) */
+    .paddle.chase-win {
+      animation: paddle-chase-scale 0.9s ease-in-out infinite;
+    }
+    .paddle.chase-win .paddle-fill {
+      animation: paddle-chase-fill 0.9s ease-in-out infinite;
+    }
+    .paddle.chase-win .paddle-svg {
+      animation: paddle-chase-glow 0.9s ease-in-out infinite;
+    }
+    #paddle-0.chase-win,
+    #paddle-0.chase-win .paddle-fill,
+    #paddle-0.chase-win .paddle-svg { animation-delay: 0s; }
+    #paddle-1.chase-win,
+    #paddle-1.chase-win .paddle-fill,
+    #paddle-1.chase-win .paddle-svg { animation-delay: 0.3s; }
+    #paddle-2.chase-win,
+    #paddle-2.chase-win .paddle-fill,
+    #paddle-2.chase-win .paddle-svg { animation-delay: 0.6s; }
+
+    @keyframes paddle-chase-scale {
+      0%, 100% { transform: scale(1); }
+      18%      { transform: scale(1.11); }
+      46%      { transform: scale(1); }
+    }
+    @keyframes paddle-chase-fill {
+      0%, 100% { fill: rgba(22, 192, 86, 0.38); }
+      18%      { fill: rgba(110, 255, 162, 0.90); }
+      46%      { fill: rgba(22, 192, 86, 0.38); }
+    }
+    @keyframes paddle-chase-glow {
+      0%, 100% {
+        filter:
+          drop-shadow(0 8px 14px rgba(6, 16, 32, 0.58))
+          drop-shadow(0 3px 5px rgba(6, 16, 32, 0.38));
+      }
+      18% {
+        filter:
+          drop-shadow(0 0 18px rgba(86, 255, 148, 0.96))
+          drop-shadow(0 0 8px rgba(224, 255, 234, 0.92));
+      }
+      46% {
+        filter:
+          drop-shadow(0 8px 14px rgba(6, 16, 32, 0.58))
+          drop-shadow(0 3px 5px rgba(6, 16, 32, 0.38));
+      }
+    }
+
     @keyframes paddle-pop {
       0% { transform: scale(1); }
       45% { transform: scale(1.13); }
@@ -991,7 +1039,7 @@
         </div>
       </button>
 
-      <!-- Großer, transparenter Pfeil rechts neben dem Teller mit derselben Orange-Blau-Aura -->
+      <!-- Großer, vollständig transparenter Pfeil rechts neben dem Teller mit Orange-Blau-Aura -->
       <div id="start-arrow" aria-hidden="true">
         <div class="arrow-float-wrap">
           <svg class="arrow-aura-layer arrow-aura-orange" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
@@ -1011,7 +1059,7 @@
             <path d="M 18,46 L 52,18 Q 58,14 58,21 L 58,32 L 102,32 Q 108,32 108,39 L 108,52 Q 108,59 102,59 L 58,59 L 58,70 Q 58,77 52,73 Z" fill="rgba(72, 146, 232, 0.66)" filter="url(#arr-blur-b)"></path>
           </svg>
           <svg class="arrow-main-svg" viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg">
-            <path d="M 6,22 L 26,6 Q 29,4 29,8 L 29,15 L 55,15 Q 59,15 59,19 L 59,25 Q 59,29 55,29 L 29,29 L 29,36 Q 29,40 26,38 Z" fill="rgba(255, 76, 13, 0.22)" stroke="rgba(255, 255, 255, 0.60)" stroke-width="2.2" stroke-linejoin="round"></path>
+            <path d="M 6,22 L 26,6 Q 29,4 29,8 L 29,15 L 55,15 Q 59,15 59,19 L 59,25 Q 59,29 55,29 L 29,29 L 29,36 Q 29,40 26,38 Z" fill="transparent" stroke="rgba(255, 255, 255, 0.65)" stroke-width="2.2" stroke-linejoin="round"></path>
           </svg>
         </div>
       </div>
@@ -2829,7 +2877,7 @@
 
       for (let i = 0; i < 3; i++) {
         const el = document.getElementById('paddle-' + i);
-        el.classList.remove('hit');
+        el.classList.remove('hit', 'chase-win');
         el.classList.add('disabled', 'prestart');
       }
 
@@ -2855,7 +2903,7 @@
       updateStartButtonDisplay('running', ROUND_SECONDS, 0);
 
       for (let i = 0; i < 3; i++) {
-        document.getElementById('paddle-' + i).classList.remove('disabled', 'prestart');
+        document.getElementById('paddle-' + i).classList.remove('disabled', 'prestart', 'chase-win');
       }
       document.getElementById('status-line').textContent = 'Treffer live auf den Paddels antippen!';
       renderLiveBoard();
@@ -2932,7 +2980,9 @@
       pendingResult = { hits, time: timeRounded };
 
       for (let i = 0; i < 3; i++) {
-        document.getElementById('paddle-' + i).classList.add('disabled');
+        const el = document.getElementById('paddle-' + i);
+        el.classList.add('disabled');
+        if (allHit) el.classList.add('chase-win');
       }
 
       const left = Math.max(0, ROUND_SECONDS - timeRounded);
