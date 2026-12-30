@@ -407,7 +407,7 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE/WEISS) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (NERF-ORANGE/WEISS) ---- */
     #start-glow {
       position: absolute;
       top: 12%; left: 22%;
@@ -449,14 +449,14 @@
       to   { transform: rotate(0deg); }
     }
     @keyframes corona-breathe {
-      0%   { opacity: 0.78; }
-      50%  { opacity: 0.98; }
-      100% { opacity: 0.84; }
+      0%   { opacity: 0.80; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.86; }
     }
     @keyframes corona-breathe-alt {
-      0%   { opacity: 0.88; }
-      50%  { opacity: 0.68; }
-      100% { opacity: 0.95; }
+      0%   { opacity: 0.86; }
+      50%  { opacity: 0.66; }
+      100% { opacity: 0.94; }
     }
 
     /* ---- START-BUTTON (Porzellanteller, 99 % Transparenz) ---- */
@@ -1047,6 +1047,7 @@
     let startTimeMs = 0;
     let elapsedSec = 0;
     let lastWholeSecLeft = 60;
+    let lastLiveTenth = -1;
     let paddles = [false, false, false];
     let pendingResult = null;
     let phaseBtnAction = null;
@@ -1074,7 +1075,7 @@
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
     }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA IN ORANGE-TÖNEN (SVG) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA IN NERF-ORANGE (SVG) ---- */
     function buildSmoothClosedPath(cx, cy, radii, angleOffset) {
       const n = radii.length;
       const pts = [];
@@ -1104,7 +1105,7 @@
       const wrap = document.getElementById('start-glow');
       if (!wrap) return;
 
-      /* Drei unregelmäßige, weiche Korona-Konturen in Orange-/Weiß-Tönen */
+      /* Drei unregelmäßige, weiche Korona-Konturen im kräftigen Nerf-Orange (#ff4c0d) */
       const mistPath = buildSmoothClosedPath(120, 120, [94, 110, 84, 106, 88, 109, 83, 105, 89, 108], 0.2);
       const orangePath = buildSmoothClosedPath(120, 120, [86, 106, 79, 100, 108, 82, 98, 79, 107, 84, 102, 81, 99, 78], 0.0);
       const whitePath = buildSmoothClosedPath(120, 120, [101, 78, 96, 105, 77, 100, 82, 104, 79, 97, 103, 80], 0.45);
@@ -1113,9 +1114,9 @@
         <svg class="corona-svg corona-mist" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-mist" cx="50%" cy="50%" r="50%">
-              <stop offset="44%" stop-color="rgba(255, 118, 36, 0.54)" />
-              <stop offset="74%" stop-color="rgba(255, 162, 82, 0.24)" />
-              <stop offset="100%" stop-color="rgba(255, 178, 104, 0)" />
+              <stop offset="44%" stop-color="rgba(255, 76, 13, 0.62)" />
+              <stop offset="74%" stop-color="rgba(255, 92, 26, 0.30)" />
+              <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
             </radialGradient>
             <filter id="cor-blur-mist" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="11" />
@@ -1127,10 +1128,10 @@
         <svg class="corona-svg corona-orange" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-orange" cx="50%" cy="50%" r="50%">
-              <stop offset="42%" stop-color="rgba(255, 76, 13, 0.90)" />
-              <stop offset="66%" stop-color="rgba(255, 136, 42, 0.64)" />
-              <stop offset="88%" stop-color="rgba(255, 188, 104, 0.22)" />
-              <stop offset="100%" stop-color="rgba(255, 200, 125, 0)" />
+              <stop offset="42%" stop-color="rgba(255, 64, 6, 0.96)" />
+              <stop offset="66%" stop-color="rgba(255, 76, 13, 0.78)" />
+              <stop offset="88%" stop-color="rgba(255, 98, 32, 0.32)" />
+              <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
             </radialGradient>
             <filter id="cor-blur-orange" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="7.5" />
@@ -1142,10 +1143,10 @@
         <svg class="corona-svg corona-white" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-white" cx="50%" cy="50%" r="50%">
-              <stop offset="44%" stop-color="rgba(255, 255, 255, 0.92)" />
-              <stop offset="68%" stop-color="rgba(255, 232, 194, 0.58)" />
-              <stop offset="90%" stop-color="rgba(255, 210, 148, 0.16)" />
-              <stop offset="100%" stop-color="rgba(255, 210, 148, 0)" />
+              <stop offset="44%" stop-color="rgba(255, 255, 255, 0.86)" />
+              <stop offset="68%" stop-color="rgba(255, 190, 150, 0.52)" />
+              <stop offset="90%" stop-color="rgba(255, 105, 38, 0.20)" />
+              <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
             </radialGradient>
             <filter id="cor-blur-white" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="5.5" />
@@ -2365,6 +2366,7 @@
       const currentItem = state.queue[state.queueIdx] || null;
       const currentPlayerId = currentItem ? currentItem.playerId : null;
       const liveHits = running ? paddles.filter(Boolean).length : 0;
+      const liveElapsed = running ? Math.min(ROUND_SECONDS, elapsedSec) : 0;
 
       const rows = ids
         .map(id => state.players.find(p => p.id === id))
@@ -2381,9 +2383,12 @@
             time = Math.round((time + pendingResult.time) * 10) / 10;
             played += 1;
             deltaHits = pendingResult.hits;
-          } else if (isCurrent && running && liveHits > 0) {
-            hits += liveHits;
-            deltaHits = liveHits;
+          } else if (isCurrent && running) {
+            if (liveHits > 0) {
+              hits += liveHits;
+              deltaHits = liveHits;
+            }
+            time = Math.round((time + liveElapsed) * 10) / 10;
           }
 
           return {
@@ -2394,7 +2399,7 @@
             played,
             isCurrent,
             deltaHits,
-            hasScore: played > 0 || deltaHits > 0
+            hasScore: played > 0 || deltaHits > 0 || (isCurrent && running && liveElapsed > 0)
           };
         });
 
@@ -2540,6 +2545,7 @@
       roundFinished = false;
       elapsedSec = 0;
       lastWholeSecLeft = 60;
+      lastLiveTenth = -1;
       pendingResult = null;
       paddles = [false, false, false];
 
@@ -2586,6 +2592,7 @@
       running = true;
       startTimeMs = performance.now();
       lastWholeSecLeft = 60;
+      lastLiveTenth = 0;
 
       playStartSound();
       vibrate([60]);
@@ -2603,6 +2610,12 @@
         const left = Math.max(0, ROUND_SECONDS - elapsedSec);
         const orangeCount = Math.min(DOT_COUNT, Math.floor(elapsedSec));
         updateStartButtonDisplay('running', left, orangeCount);
+
+        const curTenth = Math.floor(Math.min(ROUND_SECONDS, elapsedSec) * 10);
+        if (curTenth !== lastLiveTenth) {
+          lastLiveTenth = curTenth;
+          renderLiveBoard();
+        }
 
         const wholeLeft = Math.ceil(left);
         if (wholeLeft < lastWholeSecLeft && wholeLeft > 0) {
