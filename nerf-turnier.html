@@ -531,7 +531,7 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.70);
     }
 
-    /* ---- UNTERER BEREICH: AKTIVER SPIELER + AKTIONEN ---- */
+    /* ---- UNTERER BEREICH: AKTIVER SPIELER (wächst flexibel nach oben) + AKTIONEN ---- */
     .bottom-dock {
       position: absolute;
       bottom: max(12px, env(safe-area-inset-bottom));
@@ -541,23 +541,30 @@
       z-index: 10;
     }
     .hud-player-bar {
-      padding: 8px 14px; display: flex; align-items: center;
-      justify-content: space-between; gap: 10px;
+      padding: 8px 10px;
+      min-height: 54px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 8px;
     }
     .hud-info {
       flex: 1; min-width: 0; text-align: center;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
     }
     .hud-player {
-      font-weight: 900; font-size: 1.55rem; line-height: 1.1; letter-spacing: 0.2px;
+      width: 100%; max-width: 100%;
+      font-weight: 900; font-size: 2rem; line-height: 1.04; letter-spacing: -0.01em;
+      padding: 2px 0 1px;
       color: #ff4c0d;
       text-shadow:
-        0 0 10px rgba(255, 255, 255, 0.96),
-        0 0 4px rgba(255, 255, 255, 0.98),
-        0 1px 2px rgba(8, 22, 42, 0.22);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        0 0 12px rgba(255, 255, 255, 0.96),
+        0 0 5px rgba(255, 255, 255, 0.98),
+        0 2px 4px rgba(8, 22, 42, 0.24);
+      white-space: nowrap;
+      overflow: visible;
     }
     .hud-round {
-      font-size: 0.84rem; font-weight: 800; color: rgba(8, 28, 54, 0.92); margin-top: 2px;
+      font-size: 0.84rem; font-weight: 800; color: rgba(8, 28, 54, 0.92); margin-top: 3px;
       text-shadow: 0 0 8px rgba(255, 255, 255, 0.94), 0 1px 2px rgba(255, 255, 255, 0.95);
     }
 
@@ -882,6 +889,9 @@
     const BG_POS_X = 0.52;
     const BG_POS_Y = 0.50;
 
+    /* Unterkante der unteren Regalträger im Foto (als Begrenzung für die maximale Höhe des Spieler-Containers) */
+    const SHELF_BOTTOM_Y = 0.722;
+
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
       plate: { cx: 0.501, cy: 0.297, diameterFactor: 0.202 },
@@ -932,6 +942,7 @@
     let timerDotEls = [];
     let lastDotStateKey = '';
     let settleTimers = [];
+    let lastShelfBottomPx = null;
 
     /* Icon-Editor Zustand */
     let editingPlayerName = '';
@@ -1533,6 +1544,111 @@
       playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
     }
 
+    /* ---- AKTIVEN SPIELERNAMEN OPTIMAL ZWISCHEN DEN BUTTONS SKALIEREN ---- */
+    function fitHudPlayerName() {
+      const playScreen = document.getElementById('screen-play');
+      if (!playScreen || !playScreen.classList.contains('active')) return;
+
+      const infoEl = document.querySelector('.hud-info');
+      const nameEl = document.getElementById('hud-player');
+      const roundEl = document.getElementById('hud-round');
+      const hudBottom = document.querySelector('.hud-bottom');
+      if (!infoEl || !nameEl) return;
+
+      const text = (nameEl.textContent || '').trim();
+      if (!text) return;
+
+      const infoWidth = infoEl.clientWidth;
+      if (infoWidth < 40) return;
+      const maxTextW = Math.max(60, infoWidth - 4);
+
+      /* Freie Höhe nach oben bis knapp unter die Holz-Regalträger bestimmen */
+      let availTextH = 88;
+      if (hudBottom && lastShelfBottomPx !== null) {
+        const bottomTop = hudBottom.getBoundingClientRect().top;
+        const roundH = roundEl ? roundEl.getBoundingClientRect().height : 18;
+        const availBarH = bottomTop - 8 - lastShelfBottomPx;
+        availTextH = Math.max(34, availBarH - roundH - 22);
+      }
+      const maxFont = Math.min(86, Math.max(28, Math.floor(availTextH / 1.06)));
+
+      /* 1) Maximale einzeilige Schriftgröße per Binärsuche */
+      nameEl.style.display = 'inline-block';
+      nameEl.style.width = 'auto';
+      nameEl.style.maxWidth = 'none';
+      nameEl.style.whiteSpace = 'nowrap';
+      nameEl.style.overflowWrap = 'normal';
+      nameEl.style.wordBreak = 'normal';
+      nameEl.style.lineHeight = '1.04';
+
+      let lo = 16;
+      let hi = maxFont;
+      let bestSingle = lo;
+      while (hi - lo > 0.4) {
+        const mid = (lo + hi) / 2;
+        nameEl.style.fontSize = mid.toFixed(2) + 'px';
+        if (nameEl.getBoundingClientRect().width <= maxTextW) {
+          bestSingle = mid;
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+
+      /* 2) Bei langen mehrteiligen Namen 2-zeiligen Umbruch prüfen, falls deutlich größer */
+      let useWrap = false;
+      let bestWrap = bestSingle;
+      if (bestSingle < 32 && /[\s-]/.test(text)) {
+        nameEl.style.display = 'block';
+        nameEl.style.width = maxTextW + 'px';
+        nameEl.style.maxWidth = '100%';
+        nameEl.style.whiteSpace = 'normal';
+        nameEl.style.overflowWrap = 'break-word';
+        nameEl.style.wordBreak = 'normal';
+        nameEl.style.lineHeight = '1.02';
+
+        const maxWrapH = Math.max(60, Math.floor(availTextH));
+        let wLo = 16;
+        let wHi = Math.min(maxFont, 48);
+        let foundWrap = 0;
+        while (wHi - wLo > 0.4) {
+          const mid = (wLo + wHi) / 2;
+          nameEl.style.fontSize = mid.toFixed(2) + 'px';
+          const rect = nameEl.getBoundingClientRect();
+          if (nameEl.scrollWidth <= maxTextW + 1 && rect.height <= maxWrapH) {
+            foundWrap = mid;
+            wLo = mid;
+          } else {
+            wHi = mid;
+          }
+        }
+        if (foundWrap > bestSingle * 1.15) {
+          useWrap = true;
+          bestWrap = foundWrap;
+        }
+      }
+
+      if (useWrap) {
+        nameEl.style.display = 'block';
+        nameEl.style.width = '100%';
+        nameEl.style.maxWidth = '100%';
+        nameEl.style.whiteSpace = 'normal';
+        nameEl.style.overflowWrap = 'break-word';
+        nameEl.style.wordBreak = 'normal';
+        nameEl.style.lineHeight = '1.02';
+        nameEl.style.fontSize = (Math.floor(bestWrap * 2) / 2) + 'px';
+      } else {
+        nameEl.style.display = 'block';
+        nameEl.style.width = '100%';
+        nameEl.style.maxWidth = '100%';
+        nameEl.style.whiteSpace = 'nowrap';
+        nameEl.style.overflowWrap = 'normal';
+        nameEl.style.wordBreak = 'normal';
+        nameEl.style.lineHeight = '1.04';
+        nameEl.style.fontSize = Math.max(16, Math.floor(bestSingle)) + 'px';
+      }
+    }
+
     /* ---- DYNAMISCHE POSITIONIERUNG AUF DEM HINTERGRUNDBILD (object-fit: cover + object-position) ---- */
     function positionHotspots() {
       const app = document.getElementById('app');
@@ -1549,6 +1665,8 @@
       const renderedH = img.naturalHeight * scale;
       const offsetX = (appW - renderedW) * BG_POS_X;
       const offsetY = (appH - renderedH) * BG_POS_Y;
+
+      lastShelfBottomPx = offsetY + SHELF_BOTTOM_Y * renderedH;
 
       const d = HOTSPOTS.plate.diameterFactor * renderedW;
       const plateLeft = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
@@ -1615,6 +1733,8 @@
         const num = el.querySelector('.paddle-num');
         if (num) num.style.fontSize = numSize;
       }
+
+      fitHudPlayerName();
     }
 
     /* ---- STATE NORMALISIERUNG & SPEICHER ---- */
@@ -2191,6 +2311,8 @@
       document.getElementById('play-actions').style.display = 'none';
       document.getElementById('abort-actions').style.display = 'flex';
       renderLiveBoard();
+      fitHudPlayerName();
+      requestAnimationFrame(fitHudPlayerName);
     }
 
     function toggleTimer() {
@@ -2209,6 +2331,7 @@
       }
       document.getElementById('status-line').textContent = 'Treffer live auf den Paddels antippen!';
       renderLiveBoard();
+      fitHudPlayerName();
 
       timerInt = setInterval(() => {
         elapsedSec = (performance.now() - startTimeMs) / 1000;
@@ -2294,6 +2417,7 @@
       document.getElementById('play-actions').style.display = 'flex';
       document.getElementById('abort-actions').style.display = 'none';
       renderLiveBoard();
+      fitHudPlayerName();
     }
 
     function retryRound() {
@@ -2556,6 +2680,9 @@
       window.addEventListener('orientationchange', schedulePositionHotspots);
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', schedulePositionHotspots);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitHudPlayerName).catch(() => {});
       }
 
       const onFsChange = () => {
