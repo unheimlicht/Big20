@@ -407,7 +407,7 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
 
-    /* ---- START-BUTTON (Porzellanteller, Mattglaseffekt bei laufender Zeit) ---- */
+    /* ---- START-BUTTON (Porzellanteller, 95 % Mattglas sofort bei laufender Zeit) ---- */
     #btn-start {
       position: absolute;
       top: 22.1%; left: 36%;
@@ -417,83 +417,111 @@
       background: rgba(255, 255, 255, 0.02);
       color: #081e3e; font-weight: 900;
       text-shadow:
-        0 0 12px rgba(255, 255, 255, 0.98),
-        0 0 5px rgba(255, 255, 255, 1),
-        0 1px 2px rgba(255, 255, 255, 1);
+        0 0 14px rgba(255, 255, 255, 0.98),
+        0 0 6px rgba(255, 255, 255, 1),
+        0 2px 4px rgba(255, 255, 255, 1);
       box-shadow:
         0 18px 36px rgba(6, 16, 32, 0.52),
         0 7px 16px rgba(6, 16, 32, 0.34),
         inset 0 1px 0 rgba(255, 255, 255, 0.42);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15;
-      transition: transform 0.12s, background 0.2s, border-color 0.2s, color 0.2s, backdrop-filter 0.2s;
+      transition: transform 0.12s, border-color 0.2s, color 0.2s;
     }
-    #btn-start::before {
+
+    /* Flammenartige blaue Aura (2 gegenläufige Ebenen, 40 % größer als das Icon) */
+    #btn-start::before,
+    #btn-start::after {
       content: "";
       position: absolute;
       inset: -20%; /* 140 % Durchmesser -> vergrößert das Icon optisch um 40 % */
-      border-radius: 50%;
       pointer-events: none;
       opacity: 0;
       z-index: 0;
-      background: radial-gradient(
-        circle,
-        rgba(46, 100, 163, 0.90) 48%,
-        rgba(86, 146, 218, 0.58) 74%,
-        rgba(46, 100, 163, 0) 100%
-      );
+      transition: opacity 0.22s ease;
+    }
+    #btn-start::before {
+      border-radius: 48% 52% 50% 50% / 54% 46% 52% 48%;
+      background:
+        radial-gradient(ellipse 68% 74% at 50% 42%, rgba(118, 178, 245, 0.85) 36%, rgba(46, 100, 163, 0.72) 64%, rgba(46, 100, 163, 0) 94%);
       filter: blur(7px);
-      transition: opacity 0.25s ease;
+    }
+    #btn-start::after {
+      inset: -22%;
+      border-radius: 52% 48% 46% 54% / 44% 56% 48% 52%;
+      background:
+        conic-gradient(
+          from 0deg,
+          rgba(46, 100, 163, 0.78),
+          rgba(140, 198, 255, 0.55),
+          rgba(28, 74, 134, 0.82),
+          rgba(95, 160, 232, 0.45),
+          rgba(46, 100, 163, 0.78)
+        );
+      -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 56%, transparent 94%);
+      mask-image: radial-gradient(circle, transparent 42%, #000 56%, transparent 94%);
+      filter: blur(6px);
     }
     #btn-start.has-avatar-glow::before {
       opacity: 1;
-      animation: avatar-glow-pulse 2.1s ease-in-out infinite;
+      animation: flame-outer 1.6s ease-in-out infinite alternate;
     }
-    @keyframes avatar-glow-pulse {
-      0%, 100% {
-        transform: scale(0.95);
-        opacity: 0.72;
-        filter: blur(6px);
+    #btn-start.has-avatar-glow::after {
+      opacity: 0.92;
+      animation: flame-flicker 2.4s linear infinite;
+    }
+
+    @keyframes flame-outer {
+      0% {
+        transform: translateY(1%) scale(0.96, 0.98) rotate(-4deg);
+        border-radius: 47% 53% 51% 49% / 55% 47% 51% 49%;
+        opacity: 0.78;
       }
-      50% {
-        transform: scale(1.05);
+      35% {
+        transform: translateY(-2.5%) scale(1.03, 1.07) rotate(3deg);
+        border-radius: 54% 46% 48% 52% / 46% 54% 50% 50%;
         opacity: 1;
-        filter: blur(9px);
+      }
+      70% {
+        transform: translateY(-1%) scale(0.99, 1.03) rotate(-2deg);
+        border-radius: 49% 51% 53% 47% / 53% 48% 49% 51%;
+        opacity: 0.86;
+      }
+      100% {
+        transform: translateY(-3%) scale(1.04, 1.08) rotate(5deg);
+        border-radius: 52% 48% 47% 53% / 48% 52% 53% 47%;
+        opacity: 0.98;
       }
     }
+    @keyframes flame-flicker {
+      0%   { transform: rotate(0deg) scale(0.98, 1.02); opacity: 0.75; }
+      25%  { transform: rotate(90deg) scale(1.04, 1.06); opacity: 0.98; }
+      50%  { transform: rotate(180deg) scale(0.97, 1.03); opacity: 0.82; }
+      75%  { transform: rotate(270deg) scale(1.05, 1.07); opacity: 1; }
+      100% { transform: rotate(360deg) scale(0.98, 1.02); opacity: 0.75; }
+    }
+
     #btn-start:active { transform: scale(0.95); }
 
-    /* Mattglaseffekt im Inneren des Tellers bei laufender Zeit (und bis Weiter) */
-    #btn-start.running {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px) saturate(120%);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
-      border-color: rgba(255, 255, 255, 0.56);
+    /* 95 % Transparenz (5 % Deckkraft) + sanftes Mattglas sofort ab Start */
+    #btn-start.running,
+    #btn-start.finished-ok {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(4px) saturate(110%);
+      -webkit-backdrop-filter: blur(4px) saturate(110%);
+      border-color: rgba(255, 255, 255, 0.50);
       color: #0a2d5c;
     }
-    #btn-start.running.warn {
-      background: rgba(255, 236, 228, 0.20);
-      backdrop-filter: blur(8px) saturate(120%);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
-      border-color: rgba(255, 190, 165, 0.62);
+    #btn-start.running.warn,
+    #btn-start.finished-timeout {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(4px) saturate(110%);
+      -webkit-backdrop-filter: blur(4px) saturate(110%);
+      border-color: rgba(255, 190, 165, 0.56);
       color: #8c2200;
     }
     #btn-start.running.warn .start-time {
       animation: start-warn-pulse 0.8s ease-in-out infinite;
-    }
-    #btn-start.finished-ok {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px) saturate(120%);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
-      border-color: rgba(255, 255, 255, 0.56);
-      color: #0a2d5c;
-    }
-    #btn-start.finished-timeout {
-      background: rgba(255, 236, 228, 0.20);
-      backdrop-filter: blur(8px) saturate(120%);
-      -webkit-backdrop-filter: blur(8px) saturate(120%);
-      border-color: rgba(255, 190, 165, 0.62);
-      color: #8c2200;
     }
     @keyframes start-warn-pulse {
       0%, 100% { transform: scale(1); }
@@ -559,7 +587,7 @@
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       font-variant-numeric: tabular-nums; font-weight: 900;
-      font-size: 2.1rem; line-height: 1.02; letter-spacing: -0.4px;
+      font-size: 3.2rem; line-height: 0.96; letter-spacing: -0.03em;
     }
     .start-time:empty, .start-label:empty { display: none; }
     .start-label.tiny {
@@ -1857,7 +1885,8 @@
           }
         }
         if (timeEl) {
-          timeEl.style.fontSize = Math.max(22, Math.round(d * 0.275)) + 'px';
+          const factor = lastDisplayMode === 'running' ? 0.46 : 0.36;
+          timeEl.style.fontSize = Math.max(26, Math.round(d * factor)) + 'px';
         }
       }
 
@@ -2394,9 +2423,6 @@
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
 
-      btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout', 'has-avatar-glow');
-      labelEl.classList.remove('tiny', 'is-pill');
-
       const d = btn.clientWidth || 120;
       avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
       updateTimerDots(mode, lastDisplayRed);
@@ -2404,35 +2430,42 @@
       const player = getActiveTurnPlayer();
       const icon = player ? getPlayerIcon(player.name) : null;
 
+      /* Klassen per toggle() stabil halten, damit backdrop-filter sofort greift */
+      btn.classList.toggle('running', mode === 'running');
+      btn.classList.toggle('warn', mode === 'running' && remainingSec <= 10.0);
+      btn.classList.toggle('finished-ok', mode === 'done-ok');
+      btn.classList.toggle('finished-timeout', mode === 'done-timeout');
+      btn.classList.toggle('has-avatar-glow', mode === 'idle' && Boolean(icon));
+
       if (mode === 'idle') {
+        labelEl.classList.remove('tiny');
         if (icon) {
           populateAvatarMedia(avatarWrap, icon, null);
           avatarWrap.classList.add('is-visible');
-          btn.classList.add('has-avatar-glow');
           labelEl.textContent = 'START';
           labelEl.classList.add('is-pill');
           labelEl.style.fontSize = Math.max(9, Math.round(d * 0.098)) + 'px';
         } else {
           avatarWrap.classList.remove('is-visible');
           labelEl.textContent = 'START';
+          labelEl.classList.remove('is-pill');
           labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
         }
         timeEl.textContent = '';
       } else if (mode === 'running') {
         avatarWrap.classList.remove('is-visible');
-        btn.classList.add('running');
-        if (remainingSec <= 10.0) btn.classList.add('warn');
+        labelEl.classList.remove('tiny', 'is-pill');
         labelEl.textContent = '';
-        timeEl.textContent = Math.ceil(remainingSec) + 's';
-        timeEl.style.fontSize = Math.max(22, Math.round(d * 0.275)) + 'px';
+        timeEl.textContent = String(Math.ceil(remainingSec));
+        timeEl.style.fontSize = Math.max(30, Math.round(d * 0.46)) + 'px';
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         avatarWrap.classList.remove('is-visible');
-        btn.classList.add(mode === 'done-ok' ? 'finished-ok' : 'finished-timeout');
-        labelEl.textContent = 'FERTIG';
+        labelEl.classList.remove('is-pill');
         labelEl.classList.add('tiny');
+        labelEl.textContent = 'FERTIG';
         labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
-        timeEl.textContent = Math.round(remainingSec) + 's';
-        timeEl.style.fontSize = Math.max(20, Math.round(d * 0.255)) + 'px';
+        timeEl.textContent = String(Math.round(remainingSec));
+        timeEl.style.fontSize = Math.max(26, Math.round(d * 0.36)) + 'px';
       }
     }
 
