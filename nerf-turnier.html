@@ -119,6 +119,27 @@
     .row.grow > button.ui-btn { flex: 1; }
     .mini-btn { min-height: 0 !important; padding: 4px 10px !important; font-size: 0.82rem !important; border-radius: 8px !important; }
 
+    /* Sanftes Auf- und Abschwellen des Weiter-Buttons nach Rundenende */
+    #btn-save-next.is-pulsing {
+      animation: next-btn-pulse 1.55s ease-in-out infinite;
+    }
+    @keyframes next-btn-pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow:
+          0 9px 20px rgba(6, 16, 32, 0.42),
+          0 3px 8px rgba(6, 16, 32, 0.26),
+          inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      }
+      50% {
+        transform: scale(1.045);
+        box-shadow:
+          0 12px 26px rgba(22, 148, 76, 0.62),
+          0 4px 12px rgba(6, 16, 32, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+    }
+
     .setup-msg {
       font-size: 0.85rem; font-weight: 700; text-align: center; padding: 6px 10px; border-radius: 10px;
       background: rgba(22, 152, 76, 0.14); border: 1px solid rgba(22, 138, 70, 0.42); color: #083d1e;
@@ -421,7 +442,7 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.68rem; }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (NERF-ORANGE/WEISS) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + BLAU) ---- */
     #start-glow {
       position: absolute;
       top: 12%; left: 22%;
@@ -450,7 +471,7 @@
     #start-glow.is-visible .corona-orange {
       animation: corona-spin-cw 18s linear infinite, corona-breathe 9s ease-in-out infinite alternate;
     }
-    #start-glow.is-visible .corona-white {
+    #start-glow.is-visible .corona-blue {
       animation: corona-spin-ccw 24s linear infinite, corona-breathe-alt 11s ease-in-out infinite alternate;
     }
 
@@ -468,9 +489,38 @@
       100% { opacity: 0.86; }
     }
     @keyframes corona-breathe-alt {
-      0%   { opacity: 0.86; }
-      50%  { opacity: 0.66; }
-      100% { opacity: 0.94; }
+      0%   { opacity: 0.90; }
+      50%  { opacity: 0.72; }
+      100% { opacity: 0.96; }
+    }
+
+    /* ---- SCHWEBENDER START-PFEIL RECHTS NEBEN DEM TELLER ---- */
+    #start-arrow {
+      position: absolute;
+      pointer-events: none;
+      z-index: 17;
+      opacity: 0;
+      visibility: hidden;
+    }
+    #start-arrow.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    #start-arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      filter:
+        drop-shadow(0 9px 11px rgba(6, 16, 32, 0.56))
+        drop-shadow(0 3px 4px rgba(6, 16, 32, 0.36));
+    }
+    #start-arrow.is-visible svg {
+      animation: arrow-float 1.35s ease-in-out infinite;
+    }
+    @keyframes arrow-float {
+      0%, 100% { transform: translateX(0); }
+      50%      { transform: translateX(10px); }
     }
 
     /* ---- START-BUTTON (Porzellanteller, 99 % Transparenz) ---- */
@@ -864,6 +914,13 @@
         <span class="start-time" id="start-time"></span>
       </button>
 
+      <!-- Schwebender Pfeil rechts neben dem Teller als Start-Hinweis -->
+      <div id="start-arrow" aria-hidden="true">
+        <svg viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 6,22 L 26,6 Q 29,4 29,8 L 29,15 L 55,15 Q 59,15 59,19 L 59,25 Q 59,29 55,29 L 29,29 L 29,36 Q 29,40 26,38 Z" fill="#ff4c0d" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
       <!-- 60 Sekunden-Punkte außen um den Teller-Button -->
       <svg id="start-dots-svg" viewBox="0 0 120 120" aria-hidden="true"></svg>
 
@@ -1089,7 +1146,7 @@
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
     }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA IN NERF-ORANGE (SVG) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + BLAU, KLAR GETRENNT) ---- */
     function buildSmoothClosedPath(cx, cy, radii, angleOffset) {
       const n = radii.length;
       const pts = [];
@@ -1119,21 +1176,21 @@
       const wrap = document.getElementById('start-glow');
       if (!wrap) return;
 
-      /* Drei unregelmäßige, weiche Korona-Konturen im kräftigen Nerf-Orange (#ff4c0d) */
-      const mistPath = buildSmoothClosedPath(120, 120, [94, 110, 84, 106, 88, 109, 83, 105, 89, 108], 0.2);
-      const orangePath = buildSmoothClosedPath(120, 120, [86, 106, 79, 100, 108, 82, 98, 79, 107, 84, 102, 81, 99, 78], 0.0);
-      const whitePath = buildSmoothClosedPath(120, 120, [101, 78, 96, 105, 77, 100, 82, 104, 79, 97, 103, 80], 0.45);
+      /* Versetzte, organische Ausläufer für klares Nerf-Orange und Porzellanblau */
+      const mistPath = buildSmoothClosedPath(120, 120, [92, 108, 82, 105, 86, 107, 81, 104, 87, 106], 0.25);
+      const orangePath = buildSmoothClosedPath(120, 120, [76, 108, 74, 102, 75, 109, 73, 104, 76, 107, 74, 101], 0.0);
+      const bluePath = buildSmoothClosedPath(120, 120, [106, 75, 103, 74, 108, 76, 101, 73, 107, 75, 102, 74], 0.28);
 
       wrap.innerHTML = `
         <svg class="corona-svg corona-mist" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-mist" cx="50%" cy="50%" r="50%">
-              <stop offset="44%" stop-color="rgba(255, 76, 13, 0.62)" />
-              <stop offset="74%" stop-color="rgba(255, 92, 26, 0.30)" />
-              <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
+              <stop offset="46%" stop-color="rgba(160, 206, 255, 0.34)" />
+              <stop offset="76%" stop-color="rgba(255, 118, 56, 0.16)" />
+              <stop offset="100%" stop-color="rgba(160, 206, 255, 0)" />
             </radialGradient>
             <filter id="cor-blur-mist" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="11" />
+              <feGaussianBlur stdDeviation="10" />
             </filter>
           </defs>
           <path d="${mistPath}" fill="url(#cor-grad-mist)" filter="url(#cor-blur-mist)"></path>
@@ -1142,31 +1199,31 @@
         <svg class="corona-svg corona-orange" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-orange" cx="50%" cy="50%" r="50%">
-              <stop offset="42%" stop-color="rgba(255, 64, 6, 0.96)" />
-              <stop offset="66%" stop-color="rgba(255, 76, 13, 0.78)" />
-              <stop offset="88%" stop-color="rgba(255, 98, 32, 0.32)" />
+              <stop offset="42%" stop-color="rgba(255, 76, 13, 0.94)" />
+              <stop offset="68%" stop-color="rgba(255, 92, 26, 0.72)" />
+              <stop offset="90%" stop-color="rgba(255, 118, 52, 0.22)" />
               <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
             </radialGradient>
             <filter id="cor-blur-orange" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="7.5" />
+              <feGaussianBlur stdDeviation="6.2" />
             </filter>
           </defs>
           <path d="${orangePath}" fill="url(#cor-grad-orange)" filter="url(#cor-blur-orange)"></path>
         </svg>
 
-        <svg class="corona-svg corona-white" viewBox="0 0 240 240" aria-hidden="true">
+        <svg class="corona-svg corona-blue" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
-            <radialGradient id="cor-grad-white" cx="50%" cy="50%" r="50%">
-              <stop offset="44%" stop-color="rgba(255, 255, 255, 0.86)" />
-              <stop offset="68%" stop-color="rgba(255, 190, 150, 0.52)" />
-              <stop offset="90%" stop-color="rgba(255, 105, 38, 0.20)" />
-              <stop offset="100%" stop-color="rgba(255, 76, 13, 0)" />
+            <radialGradient id="cor-grad-blue" cx="50%" cy="50%" r="50%">
+              <stop offset="42%" stop-color="rgba(46, 100, 163, 0.90)" />
+              <stop offset="68%" stop-color="rgba(94, 164, 242, 0.68)" />
+              <stop offset="90%" stop-color="rgba(166, 212, 255, 0.24)" />
+              <stop offset="100%" stop-color="rgba(94, 164, 242, 0)" />
             </radialGradient>
-            <filter id="cor-blur-white" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="5.5" />
+            <filter id="cor-blur-blue" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="6.2" />
             </filter>
           </defs>
-          <path d="${whitePath}" fill="url(#cor-grad-white)" filter="url(#cor-blur-white)"></path>
+          <path d="${bluePath}" fill="url(#cor-grad-blue)" filter="url(#cor-blur-blue)"></path>
         </svg>
       `;
     }
@@ -1973,6 +2030,18 @@
         }
       }
 
+      const arrowEl = document.getElementById('start-arrow');
+      if (arrowEl) {
+        const arrowW = Math.max(38, d * 0.38);
+        const arrowH = arrowW * (44 / 64);
+        const arrowLeft = plateLeft + d * 1.13;
+        const arrowTop = plateTop + (d - arrowH) / 2;
+        arrowEl.style.width = arrowW.toFixed(2) + 'px';
+        arrowEl.style.height = arrowH.toFixed(2) + 'px';
+        arrowEl.style.left = arrowLeft.toFixed(2) + 'px';
+        arrowEl.style.top = arrowTop.toFixed(2) + 'px';
+      }
+
       const dotsSvg = document.getElementById('start-dots-svg');
       const dotsSize = d * DOTS_SVG_SCALE;
       const dotsOutset = (dotsSize - d) / 2;
@@ -2490,7 +2559,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -2508,6 +2577,7 @@
 
       const btn = document.getElementById('btn-start');
       const glowEl = document.getElementById('start-glow');
+      const arrowEl = document.getElementById('start-arrow');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
@@ -2525,6 +2595,7 @@
       btn.classList.toggle('finished-ok', mode === 'done-ok');
       btn.classList.toggle('finished-timeout', mode === 'done-timeout');
       if (glowEl) glowEl.classList.toggle('is-visible', mode === 'idle' && Boolean(icon));
+      if (arrowEl) arrowEl.classList.toggle('is-visible', mode === 'idle');
 
       if (mode === 'idle') {
         labelEl.classList.remove('tiny');
@@ -2594,6 +2665,7 @@
       }
 
       document.getElementById('status-line').textContent = '';
+      document.getElementById('btn-save-next').classList.remove('is-pulsing');
       document.getElementById('play-actions').style.display = 'none';
       document.getElementById('abort-actions').style.display = 'flex';
       renderLiveBoard();
@@ -2709,6 +2781,7 @@
       document.getElementById('status-line').textContent = `Ergebnis: ${hits} Treffer in ${timeRounded.toFixed(1)} Sekunden`;
       document.getElementById('play-actions').style.display = 'flex';
       document.getElementById('abort-actions').style.display = 'none';
+      document.getElementById('btn-save-next').classList.add('is-pulsing');
       renderLiveBoard();
       fitHudPlayerName();
     }
@@ -2726,6 +2799,7 @@
       playClickSound();
       vibrate([35]);
 
+      document.getElementById('btn-save-next').classList.remove('is-pulsing');
       const res = pendingResult;
       pendingResult = null;
 
