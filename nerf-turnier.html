@@ -645,19 +645,120 @@
       position: relative; z-index: 2; pointer-events: none;
       font-size: 1.35rem; font-weight: 900; letter-spacing: 0.9px; line-height: 1;
     }
+    .start-label:empty { display: none; }
+    .start-label.tiny {
+      font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
+    }
+
+    /* ---- FLIP-CLOCK SEKUNDENANZEIGE IM TELLER ---- */
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
+      display: none;
+      align-items: center; justify-content: center;
       font-variant-numeric: tabular-nums; font-weight: 900;
-      font-size: 3.2rem; line-height: 0.96; letter-spacing: -0.03em;
+      font-size: 3.2rem; line-height: 1; letter-spacing: -0.03em;
+      color: #ff4c0d;
+    }
+    .start-time.is-shown { display: inline-flex; }
+
+    .flip-clock {
+      position: relative;
+      width: 2.05ch;
+      height: 1.12em;
+      perspective: 260px;
+      -webkit-perspective: 260px;
+    }
+    .flip-half {
+      position: absolute;
+      left: 0; right: 0;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-val {
+      position: absolute;
+      left: 0; right: 0;
+      height: 200%;
+      line-height: 1.12em;
+      text-align: center;
       color: #ff4c0d;
       text-shadow:
         0 5px 12px rgba(6, 16, 32, 0.58),
         0 2px 4px rgba(6, 16, 32, 0.42),
         0 0 6px rgba(255, 255, 255, 0.68);
     }
-    .start-time:empty, .start-label:empty { display: none; }
-    .start-label.tiny {
-      font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
+    .flip-top-new,
+    .flip-flap-top {
+      top: 0;
+    }
+    .flip-top-new .flip-val,
+    .flip-flap-top .flip-val {
+      top: 0;
+    }
+    .flip-bottom-old,
+    .flip-flap-bottom {
+      bottom: 0;
+    }
+    .flip-bottom-old .flip-val,
+    .flip-flap-bottom .flip-val {
+      top: -100%;
+    }
+
+    .flip-flap-top {
+      z-index: 3;
+      transform-origin: 50% 100%;
+      opacity: 0;
+    }
+    .flip-flap-bottom {
+      z-index: 4;
+      transform-origin: 50% 0%;
+      transform: rotateX(90deg);
+      opacity: 0;
+    }
+    .flip-divider {
+      position: absolute;
+      left: 6%; right: 6%;
+      top: 50%;
+      height: 1.5px;
+      margin-top: -0.75px;
+      background: linear-gradient(90deg, transparent, rgba(6, 16, 32, 0.28) 20%, rgba(6, 16, 32, 0.28) 80%, transparent);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .flip-clock.is-flipping .flip-top-new {
+      animation: flip-static-top-in 0.38s ease-out forwards;
+    }
+    .flip-clock.is-flipping .flip-bottom-old {
+      animation: flip-static-bottom-out 0.38s ease-in forwards;
+    }
+    .flip-clock.is-flipping .flip-flap-top {
+      animation: flip-fold-top 0.19s ease-in forwards;
+    }
+    .flip-clock.is-flipping .flip-flap-bottom {
+      animation: flip-unfold-bottom 0.19s 0.19s ease-out forwards;
+    }
+
+    @keyframes flip-fold-top {
+      0%   { transform: rotateX(0deg);   opacity: 1; }
+      90%  { opacity: 0.55; }
+      100% { transform: rotateX(-90deg); opacity: 0; }
+    }
+    @keyframes flip-unfold-bottom {
+      0%   { transform: rotateX(90deg);  opacity: 0; }
+      15%  { opacity: 0.65; }
+      100% { transform: rotateX(0deg);   opacity: 1; }
+    }
+    @keyframes flip-static-top-in {
+      0%   { opacity: 0; }
+      35%  { opacity: 0.85; }
+      100% { opacity: 1; }
+    }
+    @keyframes flip-static-bottom-out {
+      0%   { opacity: 1; }
+      52%  { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
@@ -939,7 +1040,15 @@
       <button type="button" id="btn-start" aria-label="Timer starten">
         <div class="start-avatar-wrap" id="start-avatar-wrap" aria-hidden="true"></div>
         <span class="start-label" id="start-label">START</span>
-        <span class="start-time" id="start-time"></span>
+        <div class="start-time" id="start-time">
+          <div class="flip-clock" id="flip-clock">
+            <div class="flip-half flip-top-new"><span class="flip-val" id="flip-top-new">60</span></div>
+            <div class="flip-half flip-bottom-old"><span class="flip-val" id="flip-bottom-old">60</span></div>
+            <div class="flip-half flip-flap-top"><span class="flip-val" id="flip-flap-top">60</span></div>
+            <div class="flip-half flip-flap-bottom"><span class="flip-val" id="flip-flap-bottom">60</span></div>
+            <div class="flip-divider"></div>
+          </div>
+        </div>
       </button>
 
       <!-- Großer, transparenter Pfeil rechts neben dem Teller mit derselben Orange-Blau-Aura -->
@@ -1165,6 +1274,7 @@
     let elapsedSec = 0;
     let lastWholeSecLeft = 60;
     let lastLiveTenth = -1;
+    let lastFlipText = '';
     let paddles = [false, false, false];
     let pendingResult = null;
     let phaseBtnAction = null;
@@ -1824,6 +1934,51 @@
       } catch (e) {}
     }
 
+    /* Kräftiges Stadion-/Turnier-Horn (Doppelstoß: kurz – lang) */
+    function playHornBlast(startOffset, duration, volume) {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const t0 = audioCtx.currentTime + (startOffset || 0);
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1100, t0);
+        filter.frequency.exponentialRampToValueAtTime(2400, t0 + 0.045);
+        filter.frequency.exponentialRampToValueAtTime(1450, t0 + duration);
+        filter.Q.value = 1.8;
+
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.0001, t0);
+        master.gain.linearRampToValueAtTime(volume || 0.26, t0 + 0.022);
+        master.gain.setValueAtTime((volume || 0.26) * 0.92, t0 + Math.max(0.03, duration - 0.05));
+        master.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+        filter.connect(master);
+        master.connect(audioCtx.destination);
+
+        /* Mehrstimmiger Horn-Akkord mit leichter Schwebung */
+        const voices = [
+          { freq: 349.23, type: 'sawtooth', gain: 0.42 }, /* F4 */
+          { freq: 351.40, type: 'sawtooth', gain: 0.34 }, /* F4 leicht verstimmt */
+          { freq: 523.25, type: 'sawtooth', gain: 0.36 }, /* C5 Quinte */
+          { freq: 174.61, type: 'triangle', gain: 0.45 }  /* F3 Bass-Fundament */
+        ];
+        voices.forEach(v => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = v.type;
+          osc.frequency.setValueAtTime(v.freq * 0.97, t0);
+          osc.frequency.exponentialRampToValueAtTime(v.freq, t0 + 0.035);
+          g.gain.value = v.gain;
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.03);
+        });
+      } catch (e) {}
+    }
+
     function vibrate(pattern) {
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -1834,8 +1989,8 @@
 
     function playClickSound() { playTone(540, 0, 0.045, 'triangle', 0.09, 460); }
     function playStartSound() {
-      playTone(520, 0, 0.08, 'triangle', 0.16);
-      playTone(988, 0.10, 0.22, 'sine', 0.24, 1046);
+      playHornBlast(0.00, 0.13, 0.24);
+      playHornBlast(0.16, 0.36, 0.28);
     }
     function playHitSound(hitCount) {
       const baseFreqs = [523.25, 659.25, 783.99];
@@ -1868,6 +2023,39 @@
       playTone(783.99, 0.24, 0.14, 'triangle', 0.22);
       playTone(1046.50, 0.38, 0.48, 'triangle', 0.26);
       playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
+    }
+
+    /* ---- FLIP-CLOCK UPDATE ---- */
+    function setFlipDisplay(newVal, animate) {
+      const clock = document.getElementById('flip-clock');
+      const topNew = document.getElementById('flip-top-new');
+      const botOld = document.getElementById('flip-bottom-old');
+      const flapTop = document.getElementById('flip-flap-top');
+      const flapBot = document.getElementById('flip-flap-bottom');
+      if (!clock || !topNew || !botOld || !flapTop || !flapBot) return;
+
+      const nextStr = String(newVal);
+      if (!animate || !lastFlipText || nextStr === lastFlipText) {
+        clock.classList.remove('is-flipping');
+        topNew.textContent = nextStr;
+        botOld.textContent = nextStr;
+        flapTop.textContent = nextStr;
+        flapBot.textContent = nextStr;
+        lastFlipText = nextStr;
+        return;
+      }
+
+      const prevStr = lastFlipText;
+      lastFlipText = nextStr;
+
+      clock.classList.remove('is-flipping');
+      topNew.textContent = nextStr;
+      botOld.textContent = prevStr;
+      flapTop.textContent = prevStr;
+      flapBot.textContent = nextStr;
+
+      void clock.offsetWidth;
+      clock.classList.add('is-flipping');
     }
 
     /* ---- ZWISCHENSTAND ZEILE 2 & 3 AUF VOLLE BREITE SKALIEREN ---- */
@@ -2605,7 +2793,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL, FLIP-CLOCK & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -2645,6 +2833,8 @@
 
       if (mode === 'idle') {
         labelEl.classList.remove('tiny');
+        timeEl.classList.remove('is-shown');
+        lastFlipText = '';
         if (icon) {
           populateAvatarMedia(avatarWrap, icon, null);
           avatarWrap.classList.add('is-visible');
@@ -2654,20 +2844,21 @@
           labelEl.textContent = 'START';
           labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
         }
-        timeEl.textContent = '';
       } else if (mode === 'running') {
         avatarWrap.classList.remove('is-visible');
         labelEl.classList.remove('tiny');
         labelEl.textContent = '';
-        timeEl.textContent = String(Math.ceil(remainingSec));
+        timeEl.classList.add('is-shown');
         timeEl.style.fontSize = Math.max(30, Math.round(d * 0.46)) + 'px';
+        setFlipDisplay(Math.ceil(remainingSec), Boolean(lastFlipText));
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         avatarWrap.classList.remove('is-visible');
         labelEl.classList.add('tiny');
         labelEl.textContent = 'FERTIG';
         labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
-        timeEl.textContent = String(Math.round(remainingSec));
+        timeEl.classList.add('is-shown');
         timeEl.style.fontSize = Math.max(26, Math.round(d * 0.36)) + 'px';
+        setFlipDisplay(Math.round(remainingSec), false);
       }
     }
 
@@ -2678,6 +2869,7 @@
       elapsedSec = 0;
       lastWholeSecLeft = 60;
       lastLiveTenth = -1;
+      lastFlipText = '';
       pendingResult = null;
       paddles = [false, false, false];
 
