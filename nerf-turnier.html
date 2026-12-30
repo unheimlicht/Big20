@@ -455,10 +455,10 @@
     #start-glow.is-visible {
       opacity: 1;
     }
-    /* Während des Countdowns ist die Aura im Inneren des Tellers zu 98 % transparent (2 % Deckkraft) */
+    /* Während des Countdowns ist das gesamte Innere bis an den inneren Tellerrand (51 % von closest-side) komplett freigelegt */
     #start-glow.is-running {
-      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.02) 25.4%, rgba(0, 0, 0, 1) 26.6%, rgba(0, 0, 0, 1) 100%);
-      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.02) 25.4%, rgba(0, 0, 0, 1) 26.6%, rgba(0, 0, 0, 1) 100%);
+      -webkit-mask-image: radial-gradient(circle closest-side, transparent 0%, transparent 51.0%, rgba(0, 0, 0, 1) 52.8%, rgba(0, 0, 0, 1) 100%);
+      mask-image: radial-gradient(circle closest-side, transparent 0%, transparent 51.0%, rgba(0, 0, 0, 1) 52.8%, rgba(0, 0, 0, 1) 100%);
     }
     .corona-svg {
       position: absolute;
@@ -636,25 +636,18 @@
     #btn-start.running,
     #btn-start.finished-ok {
       background: rgba(255, 255, 255, 0.01);
-      backdrop-filter: blur(1.5px) saturate(104%);
-      -webkit-backdrop-filter: blur(1.5px) saturate(104%);
+      backdrop-filter: blur(1.2px) saturate(104%);
+      -webkit-backdrop-filter: blur(1.2px) saturate(104%);
       border-color: rgba(255, 255, 255, 0.42);
       color: #2e64a3;
     }
     #btn-start.running.warn,
     #btn-start.finished-timeout {
       background: rgba(255, 255, 255, 0.01);
-      backdrop-filter: blur(1.5px) saturate(104%);
-      -webkit-backdrop-filter: blur(1.5px) saturate(104%);
+      backdrop-filter: blur(1.2px) saturate(104%);
+      -webkit-backdrop-filter: blur(1.2px) saturate(104%);
       border-color: rgba(255, 190, 165, 0.50);
       color: #2e64a3;
-    }
-    #btn-start.running.warn .start-time {
-      animation: start-warn-pulse 0.8s ease-in-out infinite;
-    }
-    @keyframes start-warn-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
     }
 
     /* Spieler-Icon im Startbutton (sichtbar bis START gedrückt wird + bei Sieger-Anzeige) */
@@ -718,61 +711,33 @@
     }
     .start-label:empty { display: none; }
     .start-label.tiny {
-      font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
+      font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 4px;
     }
 
-    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER ---- */
+    /* ---- RETRO 7-SEGMENT LED-ANZEIGE (RADIOWECKER-STIL, INAKTIVE SEGMENTE SICHTBAR) ---- */
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       display: none;
       align-items: center; justify-content: center;
-      font-variant-numeric: tabular-nums; font-weight: 900;
-      font-size: 3.2rem; line-height: 1; letter-spacing: -0.03em;
-      color: #ff4c0d;
     }
     .start-time.is-shown { display: inline-flex; }
 
-    .roll-window {
-      position: relative;
-      width: 2.15ch;
-      height: 1.18em;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+    #led-7seg {
+      display: block;
+      overflow: visible;
     }
-    .roll-slot {
-      position: absolute;
-      left: 0; right: 0; top: 0;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ff4c0d;
-      text-shadow:
-        0 5px 12px rgba(6, 16, 32, 0.58),
-        0 2px 4px rgba(6, 16, 32, 0.42),
-        0 0 6px rgba(255, 255, 255, 0.68);
-      will-change: transform;
+    .led-seg {
+      fill: rgba(70, 32, 16, 0.17);
+      stroke: rgba(255, 255, 255, 0.20);
+      stroke-width: 0.6;
     }
-    .roll-slot-new {
-      transform: translateY(-100%);
-    }
-    .roll-slot-old {
-      transform: translateY(0%);
-    }
-    .roll-window.is-rolling .roll-slot-new {
-      animation: roll-in-top 0.85s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
-    }
-    .roll-window.is-rolling .roll-slot-old {
-      animation: roll-out-bottom 0.85s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
-    }
-    @keyframes roll-in-top {
-      0%   { transform: translateY(-100%); }
-      100% { transform: translateY(0%); }
-    }
-    @keyframes roll-out-bottom {
-      0%   { transform: translateY(0%); }
-      100% { transform: translateY(100%); }
+    .led-seg.is-on {
+      fill: #ff550d;
+      stroke: rgba(255, 200, 150, 0.45);
+      stroke-width: 0.6;
+      filter:
+        drop-shadow(0 0 3.5px rgba(255, 82, 12, 0.92))
+        drop-shadow(0 2px 3px rgba(6, 16, 32, 0.48));
     }
 
     /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
@@ -891,7 +856,7 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.70);
     }
 
-    /* ---- ROTES LED-DISPLAY RECHTSBÜNDIG AUF DEM SCHWARZEN GERÄT ---- */
+    /* ---- ROTES LED-DISPLAY RECHTSBÜNDIG AUF DEM SCHWARZEN GERÄT (VERGRÖSSERT) ---- */
     #device-display {
       position: absolute;
       pointer-events: none;
@@ -903,14 +868,14 @@
       font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-style: italic;
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       text-align: right;
       white-space: nowrap;
       color: #ff4238;
       text-shadow:
-        0 0 6px rgba(255, 48, 36, 0.95),
-        0 0 12px rgba(255, 36, 24, 0.65),
+        0 0 7px rgba(255, 48, 36, 0.96),
+        0 0 14px rgba(255, 36, 24, 0.70),
         0 1px 1px rgba(0, 0, 0, 0.85);
     }
     #device-display.is-blinking {
@@ -1137,10 +1102,7 @@
         <div class="start-avatar-wrap" id="start-avatar-wrap" aria-hidden="true"></div>
         <span class="start-label" id="start-label">START</span>
         <div class="start-time" id="start-time">
-          <div class="roll-window" id="roll-window">
-            <span class="roll-slot roll-slot-new" id="roll-new">60</span>
-            <span class="roll-slot roll-slot-old" id="roll-old">60</span>
-          </div>
+          <svg id="led-7seg" viewBox="0 0 118 84" aria-hidden="true"></svg>
         </div>
       </button>
 
@@ -1345,15 +1307,38 @@
         height: 0.079
       },
       deviceDisplay: {
-        leftX: 0.448,
-        rightX: 0.625,
-        topY: 0.563,
-        height: 0.028
+        leftX: 0.420,
+        rightX: 0.642,
+        topY: 0.556,
+        height: 0.040
       }
     };
 
     const NAME_LIGHT_COLORS = ['#ffd60a', '#ff3b8d', '#00e5ff', '#52ff7a', '#ff6b1a'];
     const EDGE_LIGHT_COLORS = ['#ff3b30', '#ffd60a', '#2997ff', '#30d158', '#bf5af2', '#ff7a00'];
+
+    /* 7-Segment-Logik (a, b, c, d, e, f, g) */
+    const SEG_MAP = {
+      '0': [1, 1, 1, 1, 1, 1, 0],
+      '1': [0, 1, 1, 0, 0, 0, 0],
+      '2': [1, 1, 0, 1, 1, 0, 1],
+      '3': [1, 1, 1, 1, 0, 0, 1],
+      '4': [0, 1, 1, 0, 0, 1, 1],
+      '5': [1, 0, 1, 1, 0, 1, 1],
+      '6': [1, 0, 1, 1, 1, 1, 1],
+      '7': [1, 1, 1, 0, 0, 0, 0],
+      '8': [1, 1, 1, 1, 1, 1, 1],
+      '9': [1, 1, 1, 1, 0, 1, 1]
+    };
+    const SEG_POLYS = [
+      '10,4 42,4 37,11 15,11',   /* a: oben */
+      '44,6 48,10 48,38 44,41 39,36 39,13', /* b: oben rechts */
+      '44,43 48,46 48,74 44,78 39,71 39,48', /* c: unten rechts */
+      '15,73 37,73 42,80 10,80', /* d: unten */
+      '8,43 13,48 13,71 8,78 4,74 4,46', /* e: unten links */
+      '8,6 13,13 13,36 8,41 4,38 4,10', /* f: oben links */
+      '10,42 15,38 37,38 42,42 37,46 15,46' /* g: mitte */
+    ];
 
     function createDefaultState() {
       return {
@@ -1386,7 +1371,7 @@
     let elapsedSec = 0;
     let lastWholeSecLeft = 60;
     let lastLiveTenth = -1;
-    let lastRollText = '';
+    let lastLedText = '';
     let paddles = [false, false, false];
     let pendingResult = null;
     let phaseBtnAction = null;
@@ -1397,6 +1382,7 @@
     let lastDisplayRed = 0;
 
     let timerDotEls = [];
+    let ledDigitSegs = [[], []];
     let edgeLightEls = [];
     let nameLightEls = [];
     let lastDotStateKey = '';
@@ -1414,6 +1400,46 @@
     }
     function safeSetStorage(key, value) {
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    /* ---- RETRO 7-SEGMENT LED-ANZEIGE INITIALISIEREN & AKTUALISIEREN ---- */
+    function initLedDisplay() {
+      const svg = document.getElementById('led-7seg');
+      if (!svg) return;
+      svg.innerHTML = '';
+      ledDigitSegs = [[], []];
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const xOffsets = [4, 62]; /* Zwei Ziffern leicht kursiv wie beim Radiowecker */
+
+      for (let dIdx = 0; dIdx < 2; dIdx++) {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('transform', `translate(${xOffsets[dIdx]},0) skewX(-6)`);
+        for (let s = 0; s < 7; s++) {
+          const poly = document.createElementNS(svgNS, 'polygon');
+          poly.setAttribute('class', 'led-seg');
+          poly.setAttribute('points', SEG_POLYS[s]);
+          g.appendChild(poly);
+          ledDigitSegs[dIdx].push(poly);
+        }
+        svg.appendChild(g);
+      }
+      lastLedText = '';
+    }
+
+    function setLedDisplay(numVal) {
+      const clamped = Math.max(0, Math.min(99, Math.round(numVal)));
+      const str = String(clamped).padStart(2, '0');
+      if (str === lastLedText) return;
+      lastLedText = str;
+
+      for (let dIdx = 0; dIdx < 2; dIdx++) {
+        const bits = SEG_MAP[str[dIdx]] || SEG_MAP['0'];
+        const segs = ledDigitSegs[dIdx];
+        for (let s = 0; s < segs.length; s++) {
+          segs[s].classList.toggle('is-on', bits[s] === 1);
+        }
+      }
     }
 
     /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + BLAU, KLAR GETRENNT) ---- */
@@ -2399,33 +2425,6 @@
       playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
     }
 
-    /* ---- MECHANISCHE ZAHLENROLLE UPDATE ---- */
-    function setRollDisplay(newVal, animate) {
-      const win = document.getElementById('roll-window');
-      const newEl = document.getElementById('roll-new');
-      const oldEl = document.getElementById('roll-old');
-      if (!win || !newEl || !oldEl) return;
-
-      const nextStr = String(newVal);
-      if (!animate || !lastRollText || nextStr === lastRollText) {
-        win.classList.remove('is-rolling');
-        newEl.textContent = nextStr;
-        oldEl.textContent = nextStr;
-        lastRollText = nextStr;
-        return;
-      }
-
-      const prevStr = lastRollText;
-      lastRollText = nextStr;
-
-      win.classList.remove('is-rolling');
-      newEl.textContent = nextStr;
-      oldEl.textContent = prevStr;
-
-      void win.offsetWidth;
-      win.classList.add('is-rolling');
-    }
-
     /* ---- ZWISCHENSTAND ZEILE 2 & 3 AUF VOLLE BREITE SKALIEREN ---- */
     function fitSingleLineEl(el, maxW, minPx, maxPx) {
       if (!el || maxW < 40) return;
@@ -2628,7 +2627,7 @@
         if (avatarWrap) avatarWrap.style.setProperty('--av-size', d.toFixed(2) + 'px');
 
         const labelEl = document.getElementById('start-label');
-        const timeEl = document.getElementById('start-time');
+        const ledSvg = document.getElementById('led-7seg');
         if (labelEl) {
           if (labelEl.classList.contains('tiny')) {
             labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
@@ -2636,9 +2635,12 @@
             labelEl.style.fontSize = Math.max(16, Math.round(d * 0.175)) + 'px';
           }
         }
-        if (timeEl) {
-          const factor = lastDisplayMode === 'running' ? 0.46 : 0.36;
-          timeEl.style.fontSize = Math.max(26, Math.round(d * factor)) + 'px';
+        if (ledSvg) {
+          const factor = lastDisplayMode === 'running' ? 0.64 : 0.50;
+          const ledW = Math.max(54, Math.round(d * factor));
+          const ledH = Math.round(ledW * (84 / 118));
+          ledSvg.style.width = ledW + 'px';
+          ledSvg.style.height = ledH + 'px';
         }
       }
 
@@ -2700,7 +2702,7 @@
         if (num) num.style.fontSize = numSize;
       }
 
-      /* LED-Display rechtsbündig auf dem schwarzen Gerät */
+      /* Vergrößertes LED-Display rechtsbündig auf dem schwarzen Gerät */
       const devDisp = document.getElementById('device-display');
       if (devDisp) {
         const ddLeft = offsetX + HOTSPOTS.deviceDisplay.leftX * renderedW;
@@ -2711,7 +2713,7 @@
         devDisp.style.top = ddTop.toFixed(2) + 'px';
         devDisp.style.width = ddWidth.toFixed(2) + 'px';
         devDisp.style.height = ddHeight.toFixed(2) + 'px';
-        const fontPx = Math.max(9, Math.min(ddHeight * 0.62, ddWidth / 9.4));
+        const fontPx = Math.max(12, Math.min(ddHeight * 0.72, ddWidth / 7.8));
         devDisp.style.fontSize = fontPx.toFixed(1) + 'px';
       }
 
@@ -3199,7 +3201,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, SIEGERKRANZ, PFEILE, ZAHLENROLLE & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, SIEGERKRANZ, PFEILE, LED-ANZEIGE & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -3223,6 +3225,7 @@
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
+      const ledSvg = document.getElementById('led-7seg');
       const liveBoard = document.getElementById('live-board');
 
       const d = btn.clientWidth || 120;
@@ -3250,13 +3253,13 @@
         labelEl.classList.remove('tiny');
         labelEl.textContent = '';
         timeEl.classList.remove('is-shown');
-        lastRollText = '';
+        lastLedText = '';
         populateAvatarMedia(avatarWrap, icon, player ? player.name : '?');
         avatarWrap.classList.add('is-visible');
       } else if (mode === 'idle') {
         labelEl.classList.remove('tiny');
         timeEl.classList.remove('is-shown');
-        lastRollText = '';
+        lastLedText = '';
         if (icon) {
           populateAvatarMedia(avatarWrap, icon, null);
           avatarWrap.classList.add('is-visible');
@@ -3271,16 +3274,24 @@
         labelEl.classList.remove('tiny');
         labelEl.textContent = '';
         timeEl.classList.add('is-shown');
-        timeEl.style.fontSize = Math.max(30, Math.round(d * 0.46)) + 'px';
-        setRollDisplay(Math.ceil(remainingSec), Boolean(lastRollText));
+        if (ledSvg) {
+          const ledW = Math.max(54, Math.round(d * 0.64));
+          ledSvg.style.width = ledW + 'px';
+          ledSvg.style.height = Math.round(ledW * (84 / 118)) + 'px';
+        }
+        setLedDisplay(Math.ceil(remainingSec));
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         avatarWrap.classList.remove('is-visible');
         labelEl.classList.add('tiny');
         labelEl.textContent = 'FERTIG';
         labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
         timeEl.classList.add('is-shown');
-        timeEl.style.fontSize = Math.max(26, Math.round(d * 0.36)) + 'px';
-        setRollDisplay(Math.round(remainingSec), false);
+        if (ledSvg) {
+          const ledW = Math.max(46, Math.round(d * 0.50));
+          ledSvg.style.width = ledW + 'px';
+          ledSvg.style.height = Math.round(ledW * (84 / 118)) + 'px';
+        }
+        setLedDisplay(Math.round(remainingSec));
       }
     }
 
@@ -3293,7 +3304,7 @@
       elapsedSec = 0;
       lastWholeSecLeft = 60;
       lastLiveTenth = -1;
-      lastRollText = '';
+      lastLedText = '';
       pendingResult = null;
       paddles = [false, false, false];
 
@@ -3747,6 +3758,7 @@
 
     /* ---- INIT ---- */
     function init() {
+      initLedDisplay();
       initStartGlow();
       initWinnerWreath();
       initTimerDots();
