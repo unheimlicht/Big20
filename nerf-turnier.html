@@ -407,6 +407,58 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
 
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA HINTER DEM START-BUTTON ---- */
+    #start-glow {
+      position: absolute;
+      top: 15%; left: 26%;
+      width: 48%; aspect-ratio: 1 / 1;
+      pointer-events: none;
+      z-index: 14;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    #start-glow.is-visible {
+      opacity: 1;
+    }
+    .corona-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+    }
+    #start-glow.is-visible .corona-mist {
+      animation: corona-spin-cw 34s linear infinite;
+    }
+    #start-glow.is-visible .corona-blue {
+      animation: corona-spin-cw 18s linear infinite, corona-breathe 9s ease-in-out infinite alternate;
+    }
+    #start-glow.is-visible .corona-white {
+      animation: corona-spin-ccw 24s linear infinite, corona-breathe-alt 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes corona-spin-cw {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes corona-spin-ccw {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    @keyframes corona-breathe {
+      0%   { opacity: 0.78; }
+      50%  { opacity: 0.98; }
+      100% { opacity: 0.84; }
+    }
+    @keyframes corona-breathe-alt {
+      0%   { opacity: 0.88; }
+      50%  { opacity: 0.68; }
+      100% { opacity: 0.95; }
+    }
+
     /* ---- START-BUTTON (Porzellanteller, 97 % Mattglas sofort bei laufender Zeit) ---- */
     #btn-start {
       position: absolute;
@@ -427,86 +479,6 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; z-index: 15;
       transition: transform 0.12s, border-color 0.2s, color 0.2s;
-    }
-
-    /* Kräftigerer, ruhiger Glow: hellblau + weiß gemischt, gegenläufig (10 % Geschwindigkeit, 40 % größer) */
-    #btn-start::before,
-    #btn-start::after {
-      content: "";
-      position: absolute;
-      inset: -20%; /* 140 % Durchmesser -> vergrößert das Icon optisch um 40 % */
-      pointer-events: none;
-      opacity: 0;
-      z-index: 0;
-      transition: opacity 0.25s ease;
-    }
-    #btn-start::before {
-      border-radius: 48% 52% 50% 50% / 54% 46% 52% 48%;
-      background:
-        radial-gradient(
-          ellipse 70% 76% at 50% 44%,
-          rgba(255, 255, 255, 0.88) 28%,
-          rgba(148, 204, 255, 0.72) 56%,
-          rgba(66, 134, 212, 0.48) 76%,
-          rgba(66, 134, 212, 0) 96%
-        );
-      filter: blur(8px);
-    }
-    #btn-start::after {
-      inset: -22%;
-      border-radius: 52% 48% 46% 54% / 44% 56% 48% 52%;
-      background:
-        conic-gradient(
-          from 0deg,
-          rgba(255, 255, 255, 0.86),
-          rgba(76, 146, 224, 0.74),
-          rgba(255, 255, 255, 0.72),
-          rgba(46, 100, 163, 0.78),
-          rgba(220, 240, 255, 0.82),
-          rgba(110, 178, 245, 0.70),
-          rgba(255, 255, 255, 0.86)
-        );
-      -webkit-mask-image: radial-gradient(circle, transparent 40%, #000 54%, transparent 94%);
-      mask-image: radial-gradient(circle, transparent 40%, #000 54%, transparent 94%);
-      filter: blur(7px);
-    }
-    #btn-start.has-avatar-glow::before {
-      opacity: 0.90;
-      animation: flame-outer 16s ease-in-out infinite alternate;
-    }
-    #btn-start.has-avatar-glow::after {
-      opacity: 0.82;
-      animation: flame-flicker 24s linear infinite reverse;
-    }
-
-    @keyframes flame-outer {
-      0% {
-        transform: translateY(1%) scale(0.96, 0.98) rotate(-4deg);
-        border-radius: 47% 53% 51% 49% / 55% 47% 51% 49%;
-        opacity: 0.72;
-      }
-      35% {
-        transform: translateY(-2.5%) scale(1.03, 1.07) rotate(3deg);
-        border-radius: 54% 46% 48% 52% / 46% 54% 50% 50%;
-        opacity: 0.94;
-      }
-      70% {
-        transform: translateY(-1%) scale(0.99, 1.03) rotate(-2deg);
-        border-radius: 49% 51% 53% 47% / 53% 48% 49% 51%;
-        opacity: 0.80;
-      }
-      100% {
-        transform: translateY(-3%) scale(1.04, 1.08) rotate(5deg);
-        border-radius: 52% 48% 47% 53% / 48% 52% 53% 47%;
-        opacity: 0.92;
-      }
-    }
-    @keyframes flame-flicker {
-      0%   { transform: rotate(0deg) scale(0.98, 1.02); opacity: 0.68; }
-      25%  { transform: rotate(90deg) scale(1.04, 1.06); opacity: 0.88; }
-      50%  { transform: rotate(180deg) scale(0.97, 1.03); opacity: 0.74; }
-      75%  { transform: rotate(270deg) scale(1.05, 1.07); opacity: 0.90; }
-      100% { transform: rotate(360deg) scale(0.98, 1.02); opacity: 0.68; }
     }
 
     #btn-start:active { transform: scale(0.95); }
@@ -868,6 +840,9 @@
         <div class="live-list" id="live-list"></div>
       </div>
 
+      <!-- Weiche, wolken-/flammenartige Sonnenkorona hinter dem Spieler-Icon -->
+      <div id="start-glow" aria-hidden="true"></div>
+
       <!-- Runder Start-Button auf dem mittleren Porzellanteller -->
       <button type="button" id="btn-start" aria-label="Timer starten">
         <div class="start-avatar-wrap" id="start-avatar-wrap" aria-hidden="true"></div>
@@ -1022,6 +997,7 @@
     const ROUND_SECONDS = 60.0;
     const DOT_COUNT = 60;
     const DOTS_SVG_SCALE = 1.18;
+    const GLOW_SVG_SCALE = 1.68;
     const DOT_RADIUS_SVG = 53.0;
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
@@ -1096,6 +1072,88 @@
     }
     function safeSetStorage(key, value) {
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (SVG) ---- */
+    function buildSmoothClosedPath(cx, cy, radii, angleOffset) {
+      const n = radii.length;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (angleOffset || 0) + (i * 2 * Math.PI) / n;
+        pts.push({
+          x: cx + radii[i] * Math.cos(a),
+          y: cy + radii[i] * Math.sin(a)
+        });
+      }
+      let d = `M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i - 1 + n) % n];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % n];
+        const p3 = pts[(i + 2) % n];
+        const c1x = p1.x + (p2.x - p0.x) / 6;
+        const c1y = p1.y + (p2.y - p0.y) / 6;
+        const c2x = p2.x - (p3.x - p1.x) / 6;
+        const c2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+      }
+      return d + ' Z';
+    }
+
+    function initStartGlow() {
+      const wrap = document.getElementById('start-glow');
+      if (!wrap) return;
+
+      /* Drei unregelmäßige, weiche Korona-Konturen (Tellerradius ≈ 71.4 in 240x240 ViewBox) */
+      const mistPath = buildSmoothClosedPath(120, 120, [94, 108, 84, 104, 88, 107, 83, 103, 89, 106], 0.2);
+      const bluePath = buildSmoothClosedPath(120, 120, [86, 104, 80, 99, 106, 82, 97, 79, 105, 84, 101, 81, 98, 78], 0.0);
+      const whitePath = buildSmoothClosedPath(120, 120, [100, 78, 95, 104, 77, 99, 82, 103, 79, 96, 102, 80], 0.45);
+
+      wrap.innerHTML = `
+        <svg class="corona-svg corona-mist" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="cor-grad-mist" cx="50%" cy="50%" r="50%">
+              <stop offset="48%" stop-color="rgba(128, 190, 250, 0.56)" />
+              <stop offset="76%" stop-color="rgba(148, 204, 255, 0.24)" />
+              <stop offset="100%" stop-color="rgba(148, 204, 255, 0)" />
+            </radialGradient>
+            <filter id="cor-blur-mist" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="10.5" />
+            </filter>
+          </defs>
+          <path d="${mistPath}" fill="url(#cor-grad-mist)" filter="url(#cor-blur-mist)"></path>
+        </svg>
+
+        <svg class="corona-svg corona-blue" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="cor-grad-blue" cx="50%" cy="50%" r="50%">
+              <stop offset="46%" stop-color="rgba(46, 108, 182, 0.88)" />
+              <stop offset="68%" stop-color="rgba(104, 174, 244, 0.62)" />
+              <stop offset="88%" stop-color="rgba(155, 210, 255, 0.22)" />
+              <stop offset="100%" stop-color="rgba(155, 210, 255, 0)" />
+            </radialGradient>
+            <filter id="cor-blur-blue" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+          <path d="${bluePath}" fill="url(#cor-grad-blue)" filter="url(#cor-blur-blue)"></path>
+        </svg>
+
+        <svg class="corona-svg corona-white" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="cor-grad-white" cx="50%" cy="50%" r="50%">
+              <stop offset="48%" stop-color="rgba(255, 255, 255, 0.92)" />
+              <stop offset="70%" stop-color="rgba(224, 242, 255, 0.56)" />
+              <stop offset="90%" stop-color="rgba(255, 255, 255, 0.14)" />
+              <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
+            </radialGradient>
+            <filter id="cor-blur-white" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5.5" />
+            </filter>
+          </defs>
+          <path d="${whitePath}" fill="url(#cor-grad-white)" filter="url(#cor-blur-white)"></path>
+        </svg>
+      `;
     }
 
     /* ---- ZEITFORMATIERUNG (Minuten + Sekunden) ---- */
@@ -1865,6 +1923,16 @@
       const plateLeft = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
       const plateTop = offsetY + HOTSPOTS.plate.cy * renderedH - d / 2;
 
+      const glowEl = document.getElementById('start-glow');
+      if (glowEl) {
+        const glowSize = d * GLOW_SVG_SCALE;
+        const glowOutset = (glowSize - d) / 2;
+        glowEl.style.width = glowSize.toFixed(2) + 'px';
+        glowEl.style.height = glowSize.toFixed(2) + 'px';
+        glowEl.style.left = (plateLeft - glowOutset).toFixed(2) + 'px';
+        glowEl.style.top = (plateTop - glowOutset).toFixed(2) + 'px';
+      }
+
       const startBtn = document.getElementById('btn-start');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       if (startBtn) {
@@ -2402,7 +2470,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, LEUCHTEN & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -2419,6 +2487,7 @@
       lastDisplayRed = orangeCount || 0;
 
       const btn = document.getElementById('btn-start');
+      const glowEl = document.getElementById('start-glow');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
@@ -2435,7 +2504,7 @@
       btn.classList.toggle('warn', mode === 'running' && remainingSec <= 10.0);
       btn.classList.toggle('finished-ok', mode === 'done-ok');
       btn.classList.toggle('finished-timeout', mode === 'done-timeout');
-      btn.classList.toggle('has-avatar-glow', mode === 'idle' && Boolean(icon));
+      if (glowEl) glowEl.classList.toggle('is-visible', mode === 'idle' && Boolean(icon));
 
       if (mode === 'idle') {
         labelEl.classList.remove('tiny');
@@ -2882,6 +2951,7 @@
 
     /* ---- INIT ---- */
     function init() {
+      initStartGlow();
       initTimerDots();
       initEmojiGrid();
       initIconDrag();
