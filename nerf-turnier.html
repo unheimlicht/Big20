@@ -407,11 +407,11 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA HINTER DEM START-BUTTON ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE/WEISS) ---- */
     #start-glow {
       position: absolute;
-      top: 15%; left: 26%;
-      width: 48%; aspect-ratio: 1 / 1;
+      top: 12%; left: 22%;
+      width: 56%; aspect-ratio: 1 / 1;
       pointer-events: none;
       z-index: 14;
       opacity: 0;
@@ -433,7 +433,7 @@
     #start-glow.is-visible .corona-mist {
       animation: corona-spin-cw 34s linear infinite;
     }
-    #start-glow.is-visible .corona-blue {
+    #start-glow.is-visible .corona-orange {
       animation: corona-spin-cw 18s linear infinite, corona-breathe 9s ease-in-out infinite alternate;
     }
     #start-glow.is-visible .corona-white {
@@ -459,14 +459,14 @@
       100% { opacity: 0.95; }
     }
 
-    /* ---- START-BUTTON (Porzellanteller, 97 % Mattglas sofort bei laufender Zeit) ---- */
+    /* ---- START-BUTTON (Porzellanteller, 99 % Transparenz) ---- */
     #btn-start {
       position: absolute;
       top: 22.1%; left: 36%;
       width: 28%; aspect-ratio: 1 / 1;
       padding: 0; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.44);
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.01);
       color: #2e64a3; font-weight: 900;
       text-shadow:
         0 0 14px rgba(255, 255, 255, 0.98),
@@ -483,21 +483,21 @@
 
     #btn-start:active { transform: scale(0.95); }
 
-    /* 97 % Transparenz (3 % Deckkraft) + leichtes Mattglas sofort ab Start */
+    /* 99 % Transparenz (1 % Deckkraft) + hauchzartes Mattglas sofort ab Start */
     #btn-start.running,
     #btn-start.finished-ok {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(2.5px) saturate(108%);
-      -webkit-backdrop-filter: blur(2.5px) saturate(108%);
-      border-color: rgba(255, 255, 255, 0.46);
+      background: rgba(255, 255, 255, 0.01);
+      backdrop-filter: blur(1.5px) saturate(104%);
+      -webkit-backdrop-filter: blur(1.5px) saturate(104%);
+      border-color: rgba(255, 255, 255, 0.42);
       color: #2e64a3;
     }
     #btn-start.running.warn,
     #btn-start.finished-timeout {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(2.5px) saturate(108%);
-      -webkit-backdrop-filter: blur(2.5px) saturate(108%);
-      border-color: rgba(255, 190, 165, 0.54);
+      background: rgba(255, 255, 255, 0.01);
+      backdrop-filter: blur(1.5px) saturate(104%);
+      -webkit-backdrop-filter: blur(1.5px) saturate(104%);
+      border-color: rgba(255, 190, 165, 0.50);
       color: #2e64a3;
     }
     #btn-start.running.warn .start-time {
@@ -997,7 +997,7 @@
     const ROUND_SECONDS = 60.0;
     const DOT_COUNT = 60;
     const DOTS_SVG_SCALE = 1.18;
-    const GLOW_SVG_SCALE = 1.68;
+    const GLOW_SVG_SCALE = 1.95;
     const DOT_RADIUS_SVG = 53.0;
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
@@ -1074,7 +1074,7 @@
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
     }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (SVG) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA IN ORANGE-TÖNEN (SVG) ---- */
     function buildSmoothClosedPath(cx, cy, radii, angleOffset) {
       const n = radii.length;
       const pts = [];
@@ -1104,48 +1104,48 @@
       const wrap = document.getElementById('start-glow');
       if (!wrap) return;
 
-      /* Drei unregelmäßige, weiche Korona-Konturen (Tellerradius ≈ 71.4 in 240x240 ViewBox) */
-      const mistPath = buildSmoothClosedPath(120, 120, [94, 108, 84, 104, 88, 107, 83, 103, 89, 106], 0.2);
-      const bluePath = buildSmoothClosedPath(120, 120, [86, 104, 80, 99, 106, 82, 97, 79, 105, 84, 101, 81, 98, 78], 0.0);
-      const whitePath = buildSmoothClosedPath(120, 120, [100, 78, 95, 104, 77, 99, 82, 103, 79, 96, 102, 80], 0.45);
+      /* Drei unregelmäßige, weiche Korona-Konturen in Orange-/Weiß-Tönen */
+      const mistPath = buildSmoothClosedPath(120, 120, [94, 110, 84, 106, 88, 109, 83, 105, 89, 108], 0.2);
+      const orangePath = buildSmoothClosedPath(120, 120, [86, 106, 79, 100, 108, 82, 98, 79, 107, 84, 102, 81, 99, 78], 0.0);
+      const whitePath = buildSmoothClosedPath(120, 120, [101, 78, 96, 105, 77, 100, 82, 104, 79, 97, 103, 80], 0.45);
 
       wrap.innerHTML = `
         <svg class="corona-svg corona-mist" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-mist" cx="50%" cy="50%" r="50%">
-              <stop offset="48%" stop-color="rgba(128, 190, 250, 0.56)" />
-              <stop offset="76%" stop-color="rgba(148, 204, 255, 0.24)" />
-              <stop offset="100%" stop-color="rgba(148, 204, 255, 0)" />
+              <stop offset="44%" stop-color="rgba(255, 118, 36, 0.54)" />
+              <stop offset="74%" stop-color="rgba(255, 162, 82, 0.24)" />
+              <stop offset="100%" stop-color="rgba(255, 178, 104, 0)" />
             </radialGradient>
             <filter id="cor-blur-mist" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="10.5" />
+              <feGaussianBlur stdDeviation="11" />
             </filter>
           </defs>
           <path d="${mistPath}" fill="url(#cor-grad-mist)" filter="url(#cor-blur-mist)"></path>
         </svg>
 
-        <svg class="corona-svg corona-blue" viewBox="0 0 240 240" aria-hidden="true">
+        <svg class="corona-svg corona-orange" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
-            <radialGradient id="cor-grad-blue" cx="50%" cy="50%" r="50%">
-              <stop offset="46%" stop-color="rgba(46, 108, 182, 0.88)" />
-              <stop offset="68%" stop-color="rgba(104, 174, 244, 0.62)" />
-              <stop offset="88%" stop-color="rgba(155, 210, 255, 0.22)" />
-              <stop offset="100%" stop-color="rgba(155, 210, 255, 0)" />
+            <radialGradient id="cor-grad-orange" cx="50%" cy="50%" r="50%">
+              <stop offset="42%" stop-color="rgba(255, 76, 13, 0.90)" />
+              <stop offset="66%" stop-color="rgba(255, 136, 42, 0.64)" />
+              <stop offset="88%" stop-color="rgba(255, 188, 104, 0.22)" />
+              <stop offset="100%" stop-color="rgba(255, 200, 125, 0)" />
             </radialGradient>
-            <filter id="cor-blur-blue" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="7" />
+            <filter id="cor-blur-orange" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="7.5" />
             </filter>
           </defs>
-          <path d="${bluePath}" fill="url(#cor-grad-blue)" filter="url(#cor-blur-blue)"></path>
+          <path d="${orangePath}" fill="url(#cor-grad-orange)" filter="url(#cor-blur-orange)"></path>
         </svg>
 
         <svg class="corona-svg corona-white" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-white" cx="50%" cy="50%" r="50%">
-              <stop offset="48%" stop-color="rgba(255, 255, 255, 0.92)" />
-              <stop offset="70%" stop-color="rgba(224, 242, 255, 0.56)" />
-              <stop offset="90%" stop-color="rgba(255, 255, 255, 0.14)" />
-              <stop offset="100%" stop-color="rgba(255, 255, 255, 0)" />
+              <stop offset="44%" stop-color="rgba(255, 255, 255, 0.92)" />
+              <stop offset="68%" stop-color="rgba(255, 232, 194, 0.58)" />
+              <stop offset="90%" stop-color="rgba(255, 210, 148, 0.16)" />
+              <stop offset="100%" stop-color="rgba(255, 210, 148, 0)" />
             </radialGradient>
             <filter id="cor-blur-white" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="5.5" />
