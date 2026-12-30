@@ -119,13 +119,16 @@
     .row.grow > button.ui-btn { flex: 1; }
     .mini-btn { min-height: 0 !important; padding: 4px 10px !important; font-size: 0.82rem !important; border-radius: 8px !important; }
 
-    /* Sanftes Auf- und Abschwellen des Weiter-Buttons nach Rundenende */
+    /* Sanftes Auf- und Abschwellen + Auf- und Abtönen des Weiter-Buttons nach Rundenende */
     #btn-save-next.is-pulsing {
+      text-shadow: 0 1px 3px rgba(6, 38, 18, 0.48);
       animation: next-btn-pulse 1.55s ease-in-out infinite;
     }
     @keyframes next-btn-pulse {
       0%, 100% {
         transform: scale(1);
+        background: rgba(22, 148, 76, 0.78);
+        border-color: rgba(255, 255, 255, 0.52);
         box-shadow:
           0 9px 20px rgba(6, 16, 32, 0.42),
           0 3px 8px rgba(6, 16, 32, 0.26),
@@ -133,10 +136,12 @@
       }
       50% {
         transform: scale(1.045);
+        background: rgba(132, 240, 172, 0.90);
+        border-color: rgba(232, 255, 240, 0.92);
         box-shadow:
-          0 12px 26px rgba(22, 148, 76, 0.62),
-          0 4px 12px rgba(6, 16, 32, 0.32),
-          inset 0 1px 0 rgba(255, 255, 255, 0.55);
+          0 12px 28px rgba(96, 224, 144, 0.68),
+          0 4px 12px rgba(6, 16, 32, 0.30),
+          inset 0 1px 0 rgba(255, 255, 255, 0.72);
       }
     }
 
@@ -494,7 +499,7 @@
       100% { opacity: 0.96; }
     }
 
-    /* ---- SCHWEBENDER START-PFEIL RECHTS NEBEN DEM TELLER ---- */
+    /* ---- GROSSER, TRANSPARENTER START-PFEIL MIT ORANGE-BLAU-AURA ---- */
     #start-arrow {
       position: absolute;
       pointer-events: none;
@@ -506,17 +511,40 @@
       opacity: 1;
       visibility: visible;
     }
-    #start-arrow svg {
+    .arrow-float-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+    #start-arrow.is-visible .arrow-float-wrap {
+      animation: arrow-float 1.45s ease-in-out infinite;
+    }
+    .arrow-aura-layer {
+      position: absolute;
+      inset: -32%;
+      width: 164%;
+      height: 164%;
+      overflow: visible;
+      pointer-events: none;
+      transform-origin: 50% 50%;
+    }
+    #start-arrow.is-visible .arrow-aura-orange {
+      animation: corona-breathe 5.5s ease-in-out infinite alternate;
+    }
+    #start-arrow.is-visible .arrow-aura-blue {
+      animation: corona-breathe-alt 6.5s ease-in-out infinite alternate;
+    }
+    .arrow-main-svg {
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       display: block;
       overflow: visible;
       filter:
-        drop-shadow(0 9px 11px rgba(6, 16, 32, 0.56))
-        drop-shadow(0 3px 4px rgba(6, 16, 32, 0.36));
-    }
-    #start-arrow.is-visible svg {
-      animation: arrow-float 1.35s ease-in-out infinite;
+        drop-shadow(0 10px 12px rgba(6, 16, 32, 0.48))
+        drop-shadow(0 3px 5px rgba(6, 16, 32, 0.30));
     }
     @keyframes arrow-float {
       0%, 100% { transform: translateX(0); }
@@ -914,11 +942,29 @@
         <span class="start-time" id="start-time"></span>
       </button>
 
-      <!-- Schwebender Pfeil rechts neben dem Teller als Start-Hinweis -->
+      <!-- Großer, transparenter Pfeil rechts neben dem Teller mit derselben Orange-Blau-Aura -->
       <div id="start-arrow" aria-hidden="true">
-        <svg viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg">
-          <path d="M 6,22 L 26,6 Q 29,4 29,8 L 29,15 L 55,15 Q 59,15 59,19 L 59,25 Q 59,29 55,29 L 29,29 L 29,36 Q 29,40 26,38 Z" fill="#ff4c0d" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"></path>
-        </svg>
+        <div class="arrow-float-wrap">
+          <svg class="arrow-aura-layer arrow-aura-orange" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="arr-blur-o" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="6.5" />
+              </filter>
+            </defs>
+            <path d="M 16,45 L 50,15 Q 56,11 56,18 L 56,30 L 98,30 Q 105,30 105,37 L 105,53 Q 105,60 98,60 L 56,60 L 56,72 Q 56,79 50,75 Z" fill="rgba(255, 76, 13, 0.72)" filter="url(#arr-blur-o)"></path>
+          </svg>
+          <svg class="arrow-aura-layer arrow-aura-blue" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="arr-blur-b" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="8" />
+              </filter>
+            </defs>
+            <path d="M 18,46 L 52,18 Q 58,14 58,21 L 58,32 L 102,32 Q 108,32 108,39 L 108,52 Q 108,59 102,59 L 58,59 L 58,70 Q 58,77 52,73 Z" fill="rgba(72, 146, 232, 0.66)" filter="url(#arr-blur-b)"></path>
+          </svg>
+          <svg class="arrow-main-svg" viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 6,22 L 26,6 Q 29,4 29,8 L 29,15 L 55,15 Q 59,15 59,19 L 59,25 Q 59,29 55,29 L 29,29 L 29,36 Q 29,40 26,38 Z" fill="rgba(255, 76, 13, 0.22)" stroke="rgba(255, 255, 255, 0.60)" stroke-width="2.2" stroke-linejoin="round"></path>
+          </svg>
+        </div>
       </div>
 
       <!-- 60 Sekunden-Punkte außen um den Teller-Button -->
@@ -2032,9 +2078,9 @@
 
       const arrowEl = document.getElementById('start-arrow');
       if (arrowEl) {
-        const arrowW = Math.max(38, d * 0.38);
+        const arrowW = Math.max(54, d * 0.54);
         const arrowH = arrowW * (44 / 64);
-        const arrowLeft = plateLeft + d * 1.13;
+        const arrowLeft = Math.min(appW - arrowW - 12, plateLeft + d * 1.11);
         const arrowTop = plateTop + (d - arrowH) / 2;
         arrowEl.style.width = arrowW.toFixed(2) + 'px';
         arrowEl.style.height = arrowH.toFixed(2) + 'px';
