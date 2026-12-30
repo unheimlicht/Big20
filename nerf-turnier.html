@@ -455,6 +455,11 @@
     #start-glow.is-visible {
       opacity: 1;
     }
+    /* Während des Countdowns ist die Aura im Inneren des Tellers zu 98 % transparent (2 % Deckkraft) */
+    #start-glow.is-running {
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.02) 25.4%, rgba(0, 0, 0, 1) 26.6%, rgba(0, 0, 0, 1) 100%);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.02) 25.4%, rgba(0, 0, 0, 1) 26.6%, rgba(0, 0, 0, 1) 100%);
+    }
     .corona-svg {
       position: absolute;
       inset: 0;
@@ -559,15 +564,15 @@
       transition: fill 0.12s ease, opacity 0.12s ease;
     }
 
-    /* ---- GROSSER, LEERER START-PFEIL (OHNE AURA, MIT "Start", 50 % TRANSPARENZ) ---- */
-    #start-arrow {
+    /* ---- GROSSE, LEERE START-PFEILE LINKS & RECHTS (OHNE AURA, MIT "Start", 50 % TRANSPARENZ) ---- */
+    .start-arrow {
       position: absolute;
       pointer-events: none;
       z-index: 17;
       opacity: 0;
       visibility: hidden;
     }
-    #start-arrow.is-visible {
+    .start-arrow.is-visible {
       opacity: 0.5;
       visibility: visible;
     }
@@ -578,7 +583,10 @@
       will-change: transform;
     }
     #start-arrow.is-visible .arrow-float-wrap {
-      animation: arrow-float 1.45s ease-in-out infinite;
+      animation: arrow-float-right 1.45s ease-in-out infinite;
+    }
+    #start-arrow-left.is-visible .arrow-float-wrap {
+      animation: arrow-float-left 1.45s ease-in-out infinite;
     }
     .arrow-main-svg {
       position: relative;
@@ -591,9 +599,13 @@
         drop-shadow(0 8px 10px rgba(6, 16, 32, 0.45))
         drop-shadow(0 2px 4px rgba(6, 16, 32, 0.30));
     }
-    @keyframes arrow-float {
+    @keyframes arrow-float-right {
       0%, 100% { transform: translateX(0); }
       50%      { transform: translateX(10px); }
+    }
+    @keyframes arrow-float-left {
+      0%, 100% { transform: translateX(0); }
+      50%      { transform: translateX(-10px); }
     }
 
     /* ---- START-BUTTON (Porzellanteller, 99 % Transparenz) ---- */
@@ -1135,8 +1147,20 @@
       <!-- Goldener Siegerkranz um das Spieler-Icon bei Turniersieg -->
       <div id="winner-wreath" aria-hidden="true"></div>
 
-      <!-- Großer, leerer Start-Pfeil (ohne Aura, mit "Start", 50 % Transparenz) -->
-      <div id="start-arrow" aria-hidden="true">
+      <!-- Großer, leerer Start-Pfeil links (spiegelverkehrt, "Start" normal lesbar, 50 % Transparenz) -->
+      <div id="start-arrow-left" class="start-arrow" aria-hidden="true">
+        <div class="arrow-float-wrap">
+          <svg class="arrow-main-svg" viewBox="0 0 80 48" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(80,0) scale(-1,1)">
+              <path d="M 6,24 L 28,6 Q 31,4 31,8 L 31,15 L 71,15 Q 76,15 76,20 L 76,28 Q 76,33 71,33 L 31,33 L 31,40 Q 31,44 28,42 Z" fill="transparent" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path>
+            </g>
+            <text x="32" y="24.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.4">Start</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Großer, leerer Start-Pfeil rechts (ohne Aura, mit "Start", 50 % Transparenz) -->
+      <div id="start-arrow" class="start-arrow" aria-hidden="true">
         <div class="arrow-float-wrap">
           <svg class="arrow-main-svg" viewBox="0 0 80 48" xmlns="http://www.w3.org/2000/svg">
             <path d="M 6,24 L 28,6 Q 31,4 31,8 L 31,15 L 71,15 Q 76,15 76,20 L 76,28 Q 76,33 71,33 L 31,33 L 31,40 Q 31,44 28,42 Z" fill="transparent" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path>
@@ -2618,16 +2642,26 @@
         }
       }
 
+      const arrowW = Math.max(70, d * 0.68);
+      const arrowH = arrowW * (48 / 80);
+      const arrowTop = plateTop + (d - arrowH) / 2;
+
       const arrowEl = document.getElementById('start-arrow');
       if (arrowEl) {
-        const arrowW = Math.max(70, d * 0.68);
-        const arrowH = arrowW * (48 / 80);
         const arrowLeft = Math.min(appW - arrowW - 10, plateLeft + d * 1.10);
-        const arrowTop = plateTop + (d - arrowH) / 2;
         arrowEl.style.width = arrowW.toFixed(2) + 'px';
         arrowEl.style.height = arrowH.toFixed(2) + 'px';
         arrowEl.style.left = arrowLeft.toFixed(2) + 'px';
         arrowEl.style.top = arrowTop.toFixed(2) + 'px';
+      }
+
+      const arrowLeftEl = document.getElementById('start-arrow-left');
+      if (arrowLeftEl) {
+        const arrowLeftPos = Math.max(10, plateLeft - d * 0.10 - arrowW);
+        arrowLeftEl.style.width = arrowW.toFixed(2) + 'px';
+        arrowLeftEl.style.height = arrowH.toFixed(2) + 'px';
+        arrowLeftEl.style.left = arrowLeftPos.toFixed(2) + 'px';
+        arrowLeftEl.style.top = arrowTop.toFixed(2) + 'px';
       }
 
       const dotsSvg = document.getElementById('start-dots-svg');
@@ -3165,7 +3199,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, SIEGERKRANZ, PFEIL, ZAHLENROLLE & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, SIEGERKRANZ, PFEILE, ZAHLENROLLE & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -3185,6 +3219,7 @@
       const glowEl = document.getElementById('start-glow');
       const wreathEl = document.getElementById('winner-wreath');
       const arrowEl = document.getElementById('start-arrow');
+      const arrowLeftEl = document.getElementById('start-arrow-left');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       const labelEl = document.getElementById('start-label');
       const timeEl = document.getElementById('start-time');
@@ -3202,9 +3237,13 @@
       btn.classList.toggle('warn', mode === 'running' && remainingSec <= 10.0);
       btn.classList.toggle('finished-ok', mode === 'done-ok');
       btn.classList.toggle('finished-timeout', mode === 'done-timeout');
-      if (glowEl) glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running' || mode === 'winner');
+      if (glowEl) {
+        glowEl.classList.toggle('is-visible', (mode === 'idle' && Boolean(icon)) || mode === 'running' || mode === 'winner');
+        glowEl.classList.toggle('is-running', mode === 'running');
+      }
       if (wreathEl) wreathEl.classList.toggle('is-visible', mode === 'winner');
       if (arrowEl) arrowEl.classList.toggle('is-visible', mode === 'idle');
+      if (arrowLeftEl) arrowLeftEl.classList.toggle('is-visible', mode === 'idle');
       if (liveBoard) liveBoard.classList.toggle('is-hidden', mode === 'winner');
 
       if (mode === 'winner') {
