@@ -650,7 +650,7 @@
       font-size: 0.72rem; letter-spacing: 1px; opacity: 0.94; margin-bottom: 2px;
     }
 
-    /* ---- FLIP-CLOCK SEKUNDENANZEIGE IM TELLER ---- */
+    /* ---- MECHANISCHE ZAHLENROLLE IM SICHTFENSTER ---- */
     .start-time {
       position: relative; z-index: 2; pointer-events: none;
       display: none;
@@ -661,104 +661,47 @@
     }
     .start-time.is-shown { display: inline-flex; }
 
-    .flip-clock {
+    .roll-window {
       position: relative;
-      width: 2.05ch;
-      height: 1.12em;
-      perspective: 260px;
-      -webkit-perspective: 260px;
-    }
-    .flip-half {
-      position: absolute;
-      left: 0; right: 0;
-      height: 50%;
+      width: 2.15ch;
+      height: 1.18em;
       overflow: hidden;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
     }
-    .flip-val {
+    .roll-slot {
       position: absolute;
-      left: 0; right: 0;
-      height: 200%;
-      line-height: 1.12em;
-      text-align: center;
+      left: 0; right: 0; top: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: #ff4c0d;
       text-shadow:
         0 5px 12px rgba(6, 16, 32, 0.58),
         0 2px 4px rgba(6, 16, 32, 0.42),
         0 0 6px rgba(255, 255, 255, 0.68);
+      will-change: transform;
     }
-    .flip-top-new,
-    .flip-flap-top {
-      top: 0;
+    .roll-slot-new {
+      transform: translateY(-100%);
     }
-    .flip-top-new .flip-val,
-    .flip-flap-top .flip-val {
-      top: 0;
+    .roll-slot-old {
+      transform: translateY(0%);
     }
-    .flip-bottom-old,
-    .flip-flap-bottom {
-      bottom: 0;
+    .roll-window.is-rolling .roll-slot-new {
+      animation: roll-in-top 0.28s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
     }
-    .flip-bottom-old .flip-val,
-    .flip-flap-bottom .flip-val {
-      top: -100%;
+    .roll-window.is-rolling .roll-slot-old {
+      animation: roll-out-bottom 0.28s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
     }
-
-    .flip-flap-top {
-      z-index: 3;
-      transform-origin: 50% 100%;
-      opacity: 0;
+    @keyframes roll-in-top {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(0%); }
     }
-    .flip-flap-bottom {
-      z-index: 4;
-      transform-origin: 50% 0%;
-      transform: rotateX(90deg);
-      opacity: 0;
-    }
-    .flip-divider {
-      position: absolute;
-      left: 6%; right: 6%;
-      top: 50%;
-      height: 1.5px;
-      margin-top: -0.75px;
-      background: linear-gradient(90deg, transparent, rgba(6, 16, 32, 0.28) 20%, rgba(6, 16, 32, 0.28) 80%, transparent);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .flip-clock.is-flipping .flip-top-new {
-      animation: flip-static-top-in 0.38s ease-out forwards;
-    }
-    .flip-clock.is-flipping .flip-bottom-old {
-      animation: flip-static-bottom-out 0.38s ease-in forwards;
-    }
-    .flip-clock.is-flipping .flip-flap-top {
-      animation: flip-fold-top 0.19s ease-in forwards;
-    }
-    .flip-clock.is-flipping .flip-flap-bottom {
-      animation: flip-unfold-bottom 0.19s 0.19s ease-out forwards;
-    }
-
-    @keyframes flip-fold-top {
-      0%   { transform: rotateX(0deg);   opacity: 1; }
-      90%  { opacity: 0.55; }
-      100% { transform: rotateX(-90deg); opacity: 0; }
-    }
-    @keyframes flip-unfold-bottom {
-      0%   { transform: rotateX(90deg);  opacity: 0; }
-      15%  { opacity: 0.65; }
-      100% { transform: rotateX(0deg);   opacity: 1; }
-    }
-    @keyframes flip-static-top-in {
-      0%   { opacity: 0; }
-      35%  { opacity: 0.85; }
-      100% { opacity: 1; }
-    }
-    @keyframes flip-static-bottom-out {
-      0%   { opacity: 1; }
-      52%  { opacity: 1; }
-      100% { opacity: 0; }
+    @keyframes roll-out-bottom {
+      0%   { transform: translateY(0%); }
+      100% { transform: translateY(100%); }
     }
 
     /* ---- 3 ACHTECKIGE NERF-PADDEL-BUTTONS ---- */
@@ -1041,12 +984,9 @@
         <div class="start-avatar-wrap" id="start-avatar-wrap" aria-hidden="true"></div>
         <span class="start-label" id="start-label">START</span>
         <div class="start-time" id="start-time">
-          <div class="flip-clock" id="flip-clock">
-            <div class="flip-half flip-top-new"><span class="flip-val" id="flip-top-new">60</span></div>
-            <div class="flip-half flip-bottom-old"><span class="flip-val" id="flip-bottom-old">60</span></div>
-            <div class="flip-half flip-flap-top"><span class="flip-val" id="flip-flap-top">60</span></div>
-            <div class="flip-half flip-flap-bottom"><span class="flip-val" id="flip-flap-bottom">60</span></div>
-            <div class="flip-divider"></div>
+          <div class="roll-window" id="roll-window">
+            <span class="roll-slot roll-slot-new" id="roll-new">60</span>
+            <span class="roll-slot roll-slot-old" id="roll-old">60</span>
           </div>
         </div>
       </button>
@@ -1274,7 +1214,7 @@
     let elapsedSec = 0;
     let lastWholeSecLeft = 60;
     let lastLiveTenth = -1;
-    let lastFlipText = '';
+    let lastRollText = '';
     let paddles = [false, false, false];
     let pendingResult = null;
     let phaseBtnAction = null;
@@ -2003,16 +1943,6 @@
     function playTickSound(urgent) {
       playTone(urgent ? 920 : 660, 0, urgent ? 0.065 : 0.045, 'sine', urgent ? 0.13 : 0.08);
     }
-    function playSuccessSound() {
-      playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
-      playTone(659.25, 0.09, 0.14, 'triangle', 0.20);
-      playTone(783.99, 0.18, 0.16, 'triangle', 0.22);
-      playTone(1046.50, 0.28, 0.34, 'sine', 0.24);
-    }
-    function playTimeUpSound() {
-      playTone(220, 0.00, 0.22, 'sawtooth', 0.13, 185);
-      playTone(190, 0.26, 0.32, 'sawtooth', 0.14, 150);
-    }
     function playElimSound() {
       playTone(392, 0.00, 0.18, 'triangle', 0.15, 349.23);
       playTone(293.66, 0.18, 0.28, 'triangle', 0.15, 246.94);
@@ -2025,37 +1955,31 @@
       playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
     }
 
-    /* ---- FLIP-CLOCK UPDATE ---- */
-    function setFlipDisplay(newVal, animate) {
-      const clock = document.getElementById('flip-clock');
-      const topNew = document.getElementById('flip-top-new');
-      const botOld = document.getElementById('flip-bottom-old');
-      const flapTop = document.getElementById('flip-flap-top');
-      const flapBot = document.getElementById('flip-flap-bottom');
-      if (!clock || !topNew || !botOld || !flapTop || !flapBot) return;
+    /* ---- MECHANISCHE ZAHLENROLLE UPDATE ---- */
+    function setRollDisplay(newVal, animate) {
+      const win = document.getElementById('roll-window');
+      const newEl = document.getElementById('roll-new');
+      const oldEl = document.getElementById('roll-old');
+      if (!win || !newEl || !oldEl) return;
 
       const nextStr = String(newVal);
-      if (!animate || !lastFlipText || nextStr === lastFlipText) {
-        clock.classList.remove('is-flipping');
-        topNew.textContent = nextStr;
-        botOld.textContent = nextStr;
-        flapTop.textContent = nextStr;
-        flapBot.textContent = nextStr;
-        lastFlipText = nextStr;
+      if (!animate || !lastRollText || nextStr === lastRollText) {
+        win.classList.remove('is-rolling');
+        newEl.textContent = nextStr;
+        oldEl.textContent = nextStr;
+        lastRollText = nextStr;
         return;
       }
 
-      const prevStr = lastFlipText;
-      lastFlipText = nextStr;
+      const prevStr = lastRollText;
+      lastRollText = nextStr;
 
-      clock.classList.remove('is-flipping');
-      topNew.textContent = nextStr;
-      botOld.textContent = prevStr;
-      flapTop.textContent = prevStr;
-      flapBot.textContent = nextStr;
+      win.classList.remove('is-rolling');
+      newEl.textContent = nextStr;
+      oldEl.textContent = prevStr;
 
-      void clock.offsetWidth;
-      clock.classList.add('is-flipping');
+      void win.offsetWidth;
+      win.classList.add('is-rolling');
     }
 
     /* ---- ZWISCHENSTAND ZEILE 2 & 3 AUF VOLLE BREITE SKALIEREN ---- */
@@ -2793,7 +2717,7 @@
       });
     }
 
-    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL, FLIP-CLOCK & 60 PUNKTE ---- */
+    /* ---- START-BUTTON ANZEIGE, ICON, KORONA, PFEIL, ZAHLENROLLE & 60 PUNKTE ---- */
     function getActiveTurnPlayer() {
       const item = state.queue[state.queueIdx];
       if (!item) return null;
@@ -2834,7 +2758,7 @@
       if (mode === 'idle') {
         labelEl.classList.remove('tiny');
         timeEl.classList.remove('is-shown');
-        lastFlipText = '';
+        lastRollText = '';
         if (icon) {
           populateAvatarMedia(avatarWrap, icon, null);
           avatarWrap.classList.add('is-visible');
@@ -2850,7 +2774,7 @@
         labelEl.textContent = '';
         timeEl.classList.add('is-shown');
         timeEl.style.fontSize = Math.max(30, Math.round(d * 0.46)) + 'px';
-        setFlipDisplay(Math.ceil(remainingSec), Boolean(lastFlipText));
+        setRollDisplay(Math.ceil(remainingSec), Boolean(lastRollText));
       } else if (mode === 'done-ok' || mode === 'done-timeout') {
         avatarWrap.classList.remove('is-visible');
         labelEl.classList.add('tiny');
@@ -2858,7 +2782,7 @@
         labelEl.style.fontSize = Math.max(10, Math.round(d * 0.11)) + 'px';
         timeEl.classList.add('is-shown');
         timeEl.style.fontSize = Math.max(26, Math.round(d * 0.36)) + 'px';
-        setFlipDisplay(Math.round(remainingSec), false);
+        setRollDisplay(Math.round(remainingSec), false);
       }
     }
 
@@ -2869,7 +2793,7 @@
       elapsedSec = 0;
       lastWholeSecLeft = 60;
       lastLiveTenth = -1;
-      lastFlipText = '';
+      lastRollText = '';
       pendingResult = null;
       paddles = [false, false, false];
 
@@ -3008,11 +2932,10 @@
       const orangeCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
       updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, orangeCount);
 
+      playStartSound();
       if (allHit) {
-        playSuccessSound();
         vibrate([40, 40, 110]);
       } else {
-        playTimeUpSound();
         vibrate([180, 70, 180]);
       }
 
