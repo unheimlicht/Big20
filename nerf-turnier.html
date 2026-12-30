@@ -16,10 +16,14 @@
 
     /* Hintergrund-Container */
     #app {
-      position: relative; width: 100vw; height: 100dvh;
+      position: relative; width: 100vw; height: 100vh; height: 100dvh;
       max-width: 500px; margin: 0 auto; overflow: hidden;
       background: #e9edf2;
       box-shadow: 0 0 30px rgba(0,0,0,0.45);
+    }
+    html:fullscreen #app,
+    html:-webkit-full-screen #app {
+      height: 100%; height: 100dvh;
     }
 
     #bg-img {
@@ -336,8 +340,8 @@
     /* ---- START-BUTTON (Porzellanteller, 98 % transparent nach Ausblenden des Bildes) ---- */
     #btn-start {
       position: absolute;
-      top: 21.3%; left: 34%;
-      width: 32%; aspect-ratio: 1 / 1;
+      top: 21.6%; left: 36%;
+      width: 28%; aspect-ratio: 1 / 1;
       padding: 0; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.44);
       background: rgba(255, 255, 255, 0.02);
@@ -355,27 +359,27 @@
     }
     #btn-start:active { transform: scale(0.95); }
     #btn-start.running {
-      background: rgba(22, 152, 78, 0.02);
+      background: rgba(46, 100, 163, 0.02);
       border-color: rgba(255, 255, 255, 0.44);
-      color: #053318;
+      color: #0a2d5c;
     }
     #btn-start.running.warn {
-      background: rgba(212, 38, 38, 0.02);
+      background: rgba(255, 76, 13, 0.02);
       border-color: rgba(255, 255, 255, 0.44);
-      color: #6b0808;
+      color: #8c2200;
     }
     #btn-start.running.warn .start-time {
       animation: start-warn-pulse 0.8s ease-in-out infinite;
     }
     #btn-start.finished-ok {
-      background: rgba(22, 152, 78, 0.02);
+      background: rgba(46, 100, 163, 0.02);
       border-color: rgba(255, 255, 255, 0.44);
-      color: #053318;
+      color: #0a2d5c;
     }
     #btn-start.finished-timeout {
-      background: rgba(195, 42, 42, 0.02);
+      background: rgba(255, 76, 13, 0.02);
       border-color: rgba(255, 255, 255, 0.44);
-      color: #6b0808;
+      color: #8c2200;
     }
     @keyframes start-warn-pulse {
       0%, 100% { transform: scale(1); }
@@ -384,7 +388,7 @@
 
     /* Spieler-Icon im Startbutton (sichtbar bis START gedrückt wird) */
     .start-avatar-wrap {
-      --av-size: 130px;
+      --av-size: 120px;
       position: absolute;
       inset: 0;
       border-radius: 50%;
@@ -400,11 +404,11 @@
       visibility: visible;
     }
 
-    /* 60 Punkte außen um den Teller-Button (eigenes SVG ohne Clipping) */
+    /* 60 Punkte außen um den Teller-Button (Porzellanblau -> Nerf-Orange) */
     #start-dots-svg {
       position: absolute;
-      top: 18.6%; left: 30.8%;
-      width: 38.4%; aspect-ratio: 1 / 1;
+      top: 19%; left: 33%;
+      width: 34%; aspect-ratio: 1 / 1;
       pointer-events: none; overflow: visible; z-index: 16;
       filter: drop-shadow(0 1px 2.2px rgba(8, 22, 42, 0.36));
     }
@@ -414,13 +418,13 @@
       stroke-width: 0.45;
       transition: fill 0.14s ease, stroke 0.14s ease;
     }
-    .timer-dot.is-green {
-      fill: #18cc60;
-      stroke: rgba(6, 54, 24, 0.46);
+    .timer-dot.is-blue {
+      fill: #2e64a3;
+      stroke: rgba(235, 244, 255, 0.68);
     }
-    .timer-dot.is-red {
-      fill: #eb2f2f;
-      stroke: rgba(82, 8, 8, 0.50);
+    .timer-dot.is-orange {
+      fill: #ff4c0d;
+      stroke: rgba(110, 24, 0, 0.50);
     }
 
     .start-label {
@@ -457,9 +461,9 @@
       cursor: pointer; z-index: 15;
       transition: transform 0.1s ease;
     }
-    #paddle-0 { left: 29.5%; }
+    #paddle-0 { left: 28.5%; }
     #paddle-1 { left: 44.0%; }
-    #paddle-2 { left: 58.5%; }
+    #paddle-2 { left: 59.5%; }
 
     .paddle:active { transform: scale(0.90); }
     .paddle.disabled { pointer-events: none; }
@@ -516,7 +520,6 @@
     }
     .hud-info {
       flex: 1; min-width: 0; text-align: center;
-      padding-left: 38px;
     }
     .hud-player {
       font-weight: 900; font-size: 1.55rem; line-height: 1.1; letter-spacing: 0.2px;
@@ -528,18 +531,26 @@
       font-size: 0.84rem; font-weight: 800; color: rgba(8, 28, 54, 0.92); margin-top: 2px;
       text-shadow: 0 0 8px rgba(255, 255, 255, 0.94), 0 1px 2px rgba(255, 255, 255, 0.95);
     }
-    .sound-btn {
+
+    /* Gemeinsames Design für Vollbild- und Sound-Button */
+    .hud-icon-btn {
       flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.48);
       background: rgba(255, 255, 255, 0.06); color: #081c36;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      cursor: pointer; transition: transform 0.1s, opacity 0.2s, background 0.2s, border-color 0.2s;
       box-shadow: 0 4px 12px rgba(8, 22, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.48);
     }
-    .sound-btn svg { width: 20px; height: 20px; display: block; filter: drop-shadow(0 0 2px rgba(255,255,255,0.85)); }
-    .sound-btn:active { transform: scale(0.92); }
-    .sound-btn.muted {
+    .hud-icon-btn svg {
+      width: 20px; height: 20px; display: block;
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.85));
+    }
+    .hud-icon-btn:active { transform: scale(0.92); }
+    .hud-icon-btn.muted {
       background: rgba(205, 45, 45, 0.14); border-color: rgba(195, 42, 42, 0.45); color: #7a1212;
+    }
+    .hud-icon-btn.is-active {
+      background: rgba(46, 100, 163, 0.18); border-color: rgba(46, 100, 163, 0.52); color: #0a2d5c;
     }
 
     .hud-bottom {
@@ -550,6 +561,7 @@
       font-variant-numeric: tabular-nums; color: #081c36;
       text-shadow: 0 0 8px rgba(255, 255, 255, 0.94), 0 0 3px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.95);
     }
+    .status-line:empty { display: none; }
     .hud-actions { display: flex; gap: 8px; align-items: stretch; }
     .hud-actions button { flex: 1; }
 
@@ -713,14 +725,30 @@
         <span class="paddle-num">3</span>
       </button>
 
-      <!-- UNTEN: Aktiver Spieler direkt über der Aktionsleiste -->
+      <!-- UNTEN: Vollbild-Button | Aktiver Spieler | Sound-Button -->
       <div class="bottom-dock">
         <div class="glass hud-player-bar">
+          <button type="button" class="hud-icon-btn" id="btn-fullscreen" aria-label="Vollbild ein/aus">
+            <svg id="icon-fs-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+            <svg id="icon-fs-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+              <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+              <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+              <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+            </svg>
+          </button>
+
           <div class="hud-info">
             <div class="hud-player" id="hud-player">Spieler</div>
             <div class="hud-round" id="hud-round">Phase 1 · Runde 1/3</div>
           </div>
-          <button type="button" class="sound-btn" id="btn-sound" aria-label="Sound ein/aus">
+
+          <button type="button" class="hud-icon-btn" id="btn-sound" aria-label="Sound ein/aus">
             <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
               <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
@@ -735,7 +763,7 @@
         </div>
 
         <div class="glass hud-bottom">
-          <div class="status-line" id="status-line">Tippe auf den Teller zum Starten</div>
+          <div class="status-line" id="status-line"></div>
           <div class="hud-actions" id="play-actions" style="display:none;">
             <button type="button" class="ui-btn secondary" id="btn-retry">Nochmal</button>
             <button type="button" class="ui-btn success" id="btn-save-next">Weiter</button>
@@ -812,14 +840,16 @@
     const SOUND_KEY = 'nerf_target_sound_v1';
     const ROUND_SECONDS = 60.0;
     const DOT_COUNT = 60;
-    const DOTS_SVG_SCALE = 1.20;
+    const DOTS_SVG_SCALE = 1.18;
+    const DOT_RADIUS_SVG = 53.0;
+    const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
 
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.500, cy: 0.294, diameterFactor: 0.218 },
+      plate: { cx: 0.504, cy: 0.292, diameterFactor: 0.202 },
       paddles: {
-        centersX: [0.398, 0.500, 0.602],
+        centersX: [0.390, 0.500, 0.610],
         topY: 0.427,
         width: 0.085,
         height: 0.079
@@ -843,7 +873,7 @@
 
     let state = createDefaultState();
     let savedPlayers = [];
-    let playerIcons = {}; // { [nameLower]: { type: 'image'|'emoji', src?, fit?, emoji?, scale, ox, oy } }
+    let playerIcons = {};
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -864,10 +894,11 @@
 
     let timerDotEls = [];
     let lastDotStateKey = '';
+    let settleTimers = [];
 
     /* Icon-Editor Zustand */
     let editingPlayerName = '';
-    let editorDraft = null; // null oder { type, src?, fit?, emoji?, scale, ox, oy }
+    let editorDraft = null;
     let editorDrag = null;
 
     /* ---- SAFE STORAGE ---- */
@@ -876,6 +907,97 @@
     }
     function safeSetStorage(key, value) {
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    /* ---- VOLLBILD-STEUERUNG ---- */
+    function getFullscreenElement() {
+      return document.fullscreenElement
+        || document.webkitFullscreenElement
+        || document.mozFullScreenElement
+        || document.msFullscreenElement
+        || null;
+    }
+
+    function updateFullscreenButton() {
+      const btn = document.getElementById('btn-fullscreen');
+      const onIcon = document.getElementById('icon-fs-on');
+      const offIcon = document.getElementById('icon-fs-off');
+      if (!btn || !onIcon || !offIcon) return;
+
+      const isFs = Boolean(getFullscreenElement());
+      onIcon.style.display = isFs ? 'none' : 'block';
+      offIcon.style.display = isFs ? 'block' : 'none';
+      btn.classList.toggle('is-active', isFs);
+      btn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+      btn.setAttribute('aria-label', isFs ? 'Vollbild beenden' : 'Vollbild aktivieren');
+    }
+
+    function schedulePositionHotspots() {
+      settleTimers.forEach(t => clearTimeout(t));
+      settleTimers = [];
+      positionHotspots();
+      requestAnimationFrame(positionHotspots);
+      [80, 220, 450].forEach(ms => {
+        settleTimers.push(setTimeout(positionHotspots, ms));
+      });
+    }
+
+    function toggleFullscreen() {
+      unlockAudio();
+      playClickSound();
+      vibrate([20]);
+
+      const docEl = document.documentElement;
+      if (getFullscreenElement()) {
+        const exitFn = document.exitFullscreen
+          || document.webkitExitFullscreen
+          || document.mozCancelFullScreen
+          || document.msExitFullscreen;
+        if (exitFn) {
+          try {
+            const p = exitFn.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }
+        schedulePositionHotspots();
+        return;
+      }
+
+      const reqFn = docEl.requestFullscreen
+        || docEl.webkitRequestFullscreen
+        || docEl.mozRequestFullScreen
+        || docEl.msRequestFullscreen;
+
+      if (!reqFn) {
+        const statusEl = document.getElementById('status-line');
+        if (statusEl && !running && !roundFinished) {
+          statusEl.textContent = 'Vollbild wird von diesem Browser nicht unterstützt.';
+          setTimeout(() => {
+            if (!running && !roundFinished && statusEl.textContent === 'Vollbild wird von diesem Browser nicht unterstützt.') {
+              statusEl.textContent = '';
+            }
+          }, 2600);
+        }
+        return;
+      }
+
+      try {
+        const p = reqFn.call(docEl, { navigationUI: 'hide' });
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            try {
+              const p2 = reqFn.call(docEl);
+              if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+            } catch (e2) {}
+          });
+        }
+      } catch (e) {
+        try {
+          const p2 = reqFn.call(docEl);
+          if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+        } catch (e2) {}
+      }
+      schedulePositionHotspots();
     }
 
     /* ---- SPIELER-ICONS LADEN / SPEICHERN / RENDERN ---- */
@@ -1231,40 +1353,39 @@
       const svgNS = 'http://www.w3.org/2000/svg';
       const cx = 60;
       const cy = 60;
-      const radius = 53.2;
 
       for (let i = 0; i < DOT_COUNT; i++) {
         const angle = -Math.PI / 2 + (i * 2 * Math.PI) / DOT_COUNT;
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
+        const x = cx + DOT_RADIUS_SVG * Math.cos(angle);
+        const y = cy + DOT_RADIUS_SVG * Math.sin(angle);
         const c = document.createElementNS(svgNS, 'circle');
         c.setAttribute('class', 'timer-dot');
         c.setAttribute('cx', x.toFixed(2));
         c.setAttribute('cy', y.toFixed(2));
-        c.setAttribute('r', '1.85');
+        c.setAttribute('r', String(DOT_CIRCLE_R));
         svg.appendChild(c);
         timerDotEls.push(c);
       }
       lastDotStateKey = '';
     }
 
-    function updateTimerDots(mode, redCount) {
+    function updateTimerDots(mode, orangeCount) {
       if (timerDotEls.length !== DOT_COUNT) return;
-      const clampedRed = Math.max(0, Math.min(DOT_COUNT, redCount | 0));
-      const key = mode === 'idle' ? 'idle' : `active_${clampedRed}`;
+      const clampedOrange = Math.max(0, Math.min(DOT_COUNT, orangeCount | 0));
+      const key = mode === 'idle' ? 'idle' : `active_${clampedOrange}`;
       if (key === lastDotStateKey) return;
       lastDotStateKey = key;
 
       for (let i = 0; i < DOT_COUNT; i++) {
         const el = timerDotEls[i];
         if (mode === 'idle') {
-          el.classList.remove('is-green', 'is-red');
-        } else if (i < clampedRed) {
-          el.classList.remove('is-green');
-          el.classList.add('is-red');
+          el.classList.remove('is-blue', 'is-orange');
+        } else if (i < clampedOrange) {
+          el.classList.remove('is-blue');
+          el.classList.add('is-orange');
         } else {
-          el.classList.remove('is-red');
-          el.classList.add('is-green');
+          el.classList.remove('is-orange');
+          el.classList.add('is-blue');
         }
       }
     }
@@ -1381,8 +1502,9 @@
       const img = document.getElementById('bg-img');
       if (!app || !img || !img.naturalWidth || !img.naturalHeight) return;
 
-      const appW = app.clientWidth;
-      const appH = app.clientHeight;
+      const rect = app.getBoundingClientRect();
+      const appW = rect.width;
+      const appH = rect.height;
       if (!appW || !appH) return;
 
       const scale = Math.max(appW / img.naturalWidth, appH / img.naturalHeight);
@@ -1398,12 +1520,12 @@
       const startBtn = document.getElementById('btn-start');
       const avatarWrap = document.getElementById('start-avatar-wrap');
       if (startBtn) {
-        startBtn.style.width = d.toFixed(1) + 'px';
-        startBtn.style.height = d.toFixed(1) + 'px';
-        startBtn.style.left = plateLeft.toFixed(1) + 'px';
-        startBtn.style.top = plateTop.toFixed(1) + 'px';
+        startBtn.style.width = d.toFixed(2) + 'px';
+        startBtn.style.height = d.toFixed(2) + 'px';
+        startBtn.style.left = plateLeft.toFixed(2) + 'px';
+        startBtn.style.top = plateTop.toFixed(2) + 'px';
 
-        if (avatarWrap) avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
+        if (avatarWrap) avatarWrap.style.setProperty('--av-size', d.toFixed(2) + 'px');
 
         const labelEl = document.getElementById('start-label');
         const timeEl = document.getElementById('start-time');
@@ -1425,16 +1547,17 @@
       const dotsSize = d * DOTS_SVG_SCALE;
       const dotsOutset = (dotsSize - d) / 2;
       if (dotsSvg) {
-        dotsSvg.style.width = dotsSize.toFixed(1) + 'px';
-        dotsSvg.style.height = dotsSize.toFixed(1) + 'px';
-        dotsSvg.style.left = (plateLeft - dotsOutset).toFixed(1) + 'px';
-        dotsSvg.style.top = (plateTop - dotsOutset).toFixed(1) + 'px';
+        dotsSvg.style.width = dotsSize.toFixed(2) + 'px';
+        dotsSvg.style.height = dotsSize.toFixed(2) + 'px';
+        dotsSvg.style.left = (plateLeft - dotsOutset).toFixed(2) + 'px';
+        dotsSvg.style.top = (plateTop - dotsOutset).toFixed(2) + 'px';
       }
 
       const liveBoard = document.getElementById('live-board');
       if (liveBoard) {
-        const dotTopPx = plateTop - dotsOutset * 0.55;
-        const maxH = Math.max(72, Math.floor(dotTopPx - 14));
+        const dotOuterFactor = ((DOT_RADIUS_SVG + DOT_CIRCLE_R) / 120) * DOTS_SVG_SCALE;
+        const dotOuterTopPx = plateTop - (dotOuterFactor - 0.5) * d;
+        const maxH = Math.max(72, Math.floor(dotOuterTopPx - 12));
         liveBoard.style.maxHeight = maxH + 'px';
       }
 
@@ -1447,10 +1570,10 @@
         const el = document.getElementById('paddle-' + i);
         if (!el) continue;
         const pl = offsetX + HOTSPOTS.paddles.centersX[i] * renderedW - pw / 2;
-        el.style.width = pw.toFixed(1) + 'px';
-        el.style.height = ph.toFixed(1) + 'px';
-        el.style.left = pl.toFixed(1) + 'px';
-        el.style.top = pt.toFixed(1) + 'px';
+        el.style.width = pw.toFixed(2) + 'px';
+        el.style.height = ph.toFixed(2) + 'px';
+        el.style.left = pl.toFixed(2) + 'px';
+        el.style.top = pt.toFixed(2) + 'px';
         const num = el.querySelector('.paddle-num');
         if (num) num.style.fontSize = numSize;
       }
@@ -1533,7 +1656,7 @@
       if (target) target.classList.add('active');
       if (id === 'play') {
         isOverviewOpen = false;
-        requestAnimationFrame(positionHotspots);
+        schedulePositionHotspots();
       } else if (id === 'setup') {
         isOverviewOpen = false;
       }
@@ -1643,8 +1766,7 @@
           toggleBtn.type = 'button';
           toggleBtn.className = 'chip-toggle';
           toggleBtn.appendChild(createAvatarEl(name, 'av-sm'));
-          const textNode = document.createTextNode((selected ? '✓ ' : '+ ') + name);
-          toggleBtn.appendChild(textNode);
+          toggleBtn.appendChild(document.createTextNode((selected ? '✓ ' : '+ ') + name));
           toggleBtn.addEventListener('click', () => toggleSavedPlayer(name));
 
           const editBtn = document.createElement('button');
@@ -1938,10 +2060,10 @@
       updateStartButtonDisplay(lastDisplayMode, lastDisplayRem, lastDisplayRed);
     }
 
-    function updateStartButtonDisplay(mode, remainingSec, redCount) {
+    function updateStartButtonDisplay(mode, remainingSec, orangeCount) {
       lastDisplayMode = mode;
       lastDisplayRem = remainingSec;
-      lastDisplayRed = redCount || 0;
+      lastDisplayRed = orangeCount || 0;
 
       const btn = document.getElementById('btn-start');
       const avatarWrap = document.getElementById('start-avatar-wrap');
@@ -1951,7 +2073,7 @@
       btn.classList.remove('running', 'warn', 'finished-ok', 'finished-timeout');
       labelEl.classList.remove('tiny', 'is-pill');
 
-      const d = btn.clientWidth || 130;
+      const d = btn.clientWidth || 120;
       avatarWrap.style.setProperty('--av-size', d.toFixed(1) + 'px');
       updateTimerDots(mode, lastDisplayRed);
 
@@ -2027,7 +2149,7 @@
         el.classList.add('disabled');
       }
 
-      document.getElementById('status-line').textContent = 'Tippe auf den Teller zum Starten';
+      document.getElementById('status-line').textContent = '';
       document.getElementById('play-actions').style.display = 'none';
       document.getElementById('abort-actions').style.display = 'flex';
       renderLiveBoard();
@@ -2053,8 +2175,8 @@
       timerInt = setInterval(() => {
         elapsedSec = (performance.now() - startTimeMs) / 1000;
         const left = Math.max(0, ROUND_SECONDS - elapsedSec);
-        const redCount = Math.min(DOT_COUNT, Math.floor(elapsedSec));
-        updateStartButtonDisplay('running', left, redCount);
+        const orangeCount = Math.min(DOT_COUNT, Math.floor(elapsedSec));
+        updateStartButtonDisplay('running', left, orangeCount);
 
         const wholeLeft = Math.ceil(left);
         if (wholeLeft < lastWholeSecLeft && wholeLeft > 0) {
@@ -2119,8 +2241,8 @@
       }
 
       const left = Math.max(0, ROUND_SECONDS - timeRounded);
-      const redCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
-      updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, redCount);
+      const orangeCount = allHit ? Math.min(DOT_COUNT, Math.floor(finalSec)) : DOT_COUNT;
+      updateStartButtonDisplay(allHit ? 'done-ok' : 'done-timeout', left, orangeCount);
 
       if (allHit) {
         playSuccessSound();
@@ -2381,15 +2503,30 @@
       initEmojiGrid();
       initIconDrag();
 
+      const appEl = document.getElementById('app');
       const bgImg = document.getElementById('bg-img');
       if (bgImg) {
-        bgImg.addEventListener('load', positionHotspots);
-        if (bgImg.complete) positionHotspots();
+        bgImg.addEventListener('load', schedulePositionHotspots);
+        if (bgImg.complete) schedulePositionHotspots();
       }
-      window.addEventListener('resize', positionHotspots);
+      if (typeof ResizeObserver === 'function' && appEl) {
+        const ro = new ResizeObserver(() => positionHotspots());
+        ro.observe(appEl);
+      }
+      window.addEventListener('resize', schedulePositionHotspots);
+      window.addEventListener('orientationchange', schedulePositionHotspots);
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', positionHotspots);
+        window.visualViewport.addEventListener('resize', schedulePositionHotspots);
       }
+
+      const onFsChange = () => {
+        updateFullscreenButton();
+        schedulePositionHotspots();
+      };
+      document.addEventListener('fullscreenchange', onFsChange);
+      document.addEventListener('webkitfullscreenchange', onFsChange);
+      document.addEventListener('mozfullscreenchange', onFsChange);
+      document.addEventListener('MSFullscreenChange', onFsChange);
 
       document.getElementById('add-player-form').addEventListener('submit', handleAddPlayerForm);
       document.getElementById('btn-clear-current').addEventListener('click', clearCurrentPlayers);
@@ -2406,6 +2543,7 @@
         }
       });
 
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
       document.getElementById('btn-sound').addEventListener('click', toggleSound);
       document.getElementById('btn-start').addEventListener('click', toggleTimer);
       for (let i = 0; i < 3; i++) {
@@ -2440,6 +2578,7 @@
         if (e.target.id === 'icon-modal') closeIconEditor();
       });
 
+      updateFullscreenButton();
       loadSoundPref();
       loadSavedPlayers();
       loadPlayerIcons();
