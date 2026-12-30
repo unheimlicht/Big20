@@ -158,6 +158,7 @@
     .player-avatar.av-sm  { --av-size: 22px; }
     .player-avatar.av-md  { --av-size: 28px; }
     .player-avatar.av-lg  { --av-size: 34px; }
+    .player-avatar.av-ov  { --av-size: 52px; border-width: 1.5px; box-shadow: 0 3px 8px rgba(8, 22, 42, 0.22); }
     .player-avatar.av-xl  { --av-size: 148px; border-width: 2px; box-shadow: 0 6px 20px rgba(8, 22, 42, 0.24); }
     .player-avatar.has-media { background: rgba(255, 255, 255, 0.08); }
     .player-avatar.is-initial {
@@ -226,6 +227,44 @@
     .rank-item.eliminated { background: rgba(210, 48, 48, 0.14); border-color: rgba(198, 42, 42, 0.45); color: #520a0a; }
     .rank-item.winner { background: rgba(235, 185, 32, 0.20); border-color: rgba(198, 142, 12, 0.58); color: #3d2600; }
     .rank-meta { font-size: 0.85rem; opacity: 0.96; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+    /* Zweizeilige Zwischenstand-Karten für bessere Lesbarkeit */
+    .rank-item.overview-item {
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+    }
+    .overview-rank {
+      flex-shrink: 0;
+      min-width: 24px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .overview-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .overview-name {
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .overview-stats {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.28;
+      opacity: 0.95;
+      font-variant-numeric: tabular-nums;
+      white-space: normal;
+    }
 
     /* Gespeicherte Spieler (Schnellauswahl-Chips) */
     .saved-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -955,6 +994,15 @@
     }
     function safeSetStorage(key, value) {
       try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+    }
+
+    /* ---- ZEITFORMATIERUNG (Minuten + Sekunden) ---- */
+    function formatTimeMinSec(totalSec) {
+      const tenths = Math.round(Math.max(0, Number(totalSec) || 0) * 10);
+      const mins = Math.floor(tenths / 600);
+      const secs = ((tenths % 600) / 10).toFixed(1);
+      const minLabel = mins === 1 ? 'Minute' : 'Minuten';
+      return `${mins} ${minLabel} ${secs} Sekunden`;
     }
 
     /* ---- VOLLBILD-STEUERUNG ---- */
@@ -2462,7 +2510,7 @@
         });
     }
 
-    function makeRankLi(prefixText, playerName, metaText, extraClass, allowIconEdit) {
+    function makeRankLi(prefixText, playerName, metaText, extraClass) {
       const li = document.createElement('li');
       li.className = 'rank-item' + (extraClass ? ' ' + extraClass : '');
 
@@ -2473,22 +2521,7 @@
       prefixSpan.className = 'rank-prefix';
       prefixSpan.textContent = prefixText;
       left.appendChild(prefixSpan);
-
-      if (allowIconEdit) {
-        const avBtn = document.createElement('button');
-        avBtn.type = 'button';
-        avBtn.className = 'avatar-edit-btn';
-        avBtn.setAttribute('aria-label', `Icon für ${playerName} bearbeiten`);
-        avBtn.appendChild(createAvatarEl(playerName, 'av-md'));
-        const badge = document.createElement('span');
-        badge.className = 'avatar-edit-badge';
-        badge.textContent = '✎';
-        avBtn.appendChild(badge);
-        avBtn.addEventListener('click', () => openIconEditor(playerName));
-        left.appendChild(avBtn);
-      } else {
-        left.appendChild(createAvatarEl(playerName, 'av-md'));
-      }
+      left.appendChild(createAvatarEl(playerName, 'av-md'));
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'player-name-text';
@@ -2501,6 +2534,36 @@
 
       li.appendChild(left);
       li.appendChild(metaSpan);
+      return li;
+    }
+
+    function makeOverviewLi(rankText, playerName, statsText) {
+      const li = document.createElement('li');
+      li.className = 'rank-item overview-item';
+
+      const rankSpan = document.createElement('span');
+      rankSpan.className = 'overview-rank';
+      rankSpan.textContent = rankText;
+
+      const avatarEl = createAvatarEl(playerName, 'av-ov');
+
+      const body = document.createElement('div');
+      body.className = 'overview-body';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'overview-name';
+      nameEl.textContent = playerName;
+
+      const statsEl = document.createElement('div');
+      statsEl.className = 'overview-stats';
+      statsEl.textContent = statsText;
+
+      body.appendChild(nameEl);
+      body.appendChild(statsEl);
+
+      li.appendChild(rankSpan);
+      li.appendChild(avatarEl);
+      li.appendChild(body);
       return li;
     }
 
@@ -2572,7 +2635,7 @@
         subEl.textContent = 'Die letzten Spieler spielen 1 Stechrunde.';
         res.ranked.forEach((p, i) => {
           const isTied = res.tiedIds.includes(p.id);
-          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, isTied ? 'eliminated' : '', false));
+          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, isTied ? 'eliminated' : ''));
         });
         btn.textContent = '1-Runden-Stechen starten';
         phaseBtnAction = () => {
@@ -2588,7 +2651,7 @@
         finalOrder.forEach((p, i) => {
           const prefix = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           const meta = i === 0 ? 'Turniersieger' : `Raus in Phase ${p.phase}`;
-          ul.appendChild(makeRankLi(prefix, p.name, meta, i === 0 ? 'winner' : '', false));
+          ul.appendChild(makeRankLi(prefix, p.name, meta, i === 0 ? 'winner' : ''));
         });
         btn.textContent = 'Neues Turnier starten';
         phaseBtnAction = () => {
@@ -2599,7 +2662,7 @@
         titleEl.textContent = `Phase ${res.phase} beendet`;
         subEl.textContent = `${res.lastName} scheidet aus.`;
         res.ranked.forEach((p, i) => {
-          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, p.id === res.lastId ? 'eliminated' : '', false));
+          ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s`, p.id === res.lastId ? 'eliminated' : ''));
         });
         btn.textContent = `Phase ${state.phase + 1} starten (${state.activeIds.length} Spieler)`;
         phaseBtnAction = () => {
@@ -2614,15 +2677,18 @@
     function renderOverviewList() {
       const ids = getCurrentPhaseIds();
       const ranked = sortActive(ids);
+      const maxHitsPhase = state.roundsPerPhase * 3;
+
       document.getElementById('phase-title').textContent = state.isTiebreak ? 'Zwischenstand · Stechen' : 'Zwischenstand';
       document.getElementById('phase-sub').textContent = state.isTiebreak
-        ? `${ids.length} Spieler im Stechen · Tippe auf ein Icon zum Ändern`
-        : `Phase ${state.phase} · Noch ${state.activeIds.length} aktiv · Icon antippbar`;
+        ? `${ids.length} Spieler im Stechen · Gesamt noch ${state.activeIds.length} aktiv`
+        : `Phase ${state.phase} · Noch ${state.activeIds.length} Spieler aktiv`;
 
       const ul = document.getElementById('phase-list');
       ul.innerHTML = '';
       ranked.forEach((p, i) => {
-        ul.appendChild(makeRankLi(`${i + 1}.`, p.name, `${p.hits} T · ${p.time.toFixed(1)}s (${p.rounds.length}/${state.roundsPerPhase} R.)`, '', true));
+        const statsText = `Runde ${p.rounds.length} von ${state.roundsPerPhase}, Treffer ${p.hits} von ${maxHitsPhase}, Zeit ${formatTimeMinSec(p.time)}`;
+        ul.appendChild(makeOverviewLi(`${i + 1}.`, p.name, statsText));
       });
     }
 
