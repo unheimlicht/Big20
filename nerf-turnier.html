@@ -159,10 +159,10 @@
       border: 1px solid rgba(255, 255, 255, 0.58);
       box-shadow: 0 3px 8px rgba(6, 16, 32, 0.28);
     }
-    .player-avatar.av-xxs { --av-size: 15px; border-width: 1px; }
-    .player-avatar.av-xs  { --av-size: 18px; }
-    .player-avatar.av-sm  { --av-size: 22px; }
-    .player-avatar.av-md  { --av-size: 28px; }
+    .player-avatar.av-xxs { --av-size: 16px; border-width: 1px; }
+    .player-avatar.av-xs  { --av-size: 20px; }
+    .player-avatar.av-sm  { --av-size: 23px; }
+    .player-avatar.av-md  { --av-size: 27px; }
     .player-avatar.av-lg  { --av-size: 34px; }
     .player-avatar.av-ov  { --av-size: 58px; border-width: 1.5px; box-shadow: 0 5px 12px rgba(6, 16, 32, 0.34); }
     .player-avatar.av-xl  { --av-size: 148px; border-width: 2px; box-shadow: 0 8px 24px rgba(6, 16, 32, 0.32); }
@@ -311,34 +311,38 @@
     .chip-del { font-size: 0.95rem; padding: 6px 8px; }
     .chip-toggle:active, .chip-edit:active, .chip-del:active { opacity: 0.65; }
 
-    /* ---- KOMPAKTE LIVE-TABELLE OBEN (ohne Kopfzeilen, ohne Scrollen) ---- */
+    /* ---- LIVE-TABELLE GANZ OBEN (bis ins Kameraloch, vergrößerte Schrift) ---- */
     .live-board {
       position: absolute;
-      top: max(8px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
-      right: max(12px, env(safe-area-inset-right));
+      top: 6px;
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
       padding: 5px 7px; z-index: 10; cursor: pointer;
       overflow-y: auto; scrollbar-width: none;
     }
     .live-board::-webkit-scrollbar { display: none; }
 
     .live-list {
-      display: flex; flex-direction: column; gap: 3px;
+      display: flex; flex-direction: column; gap: 4px;
       font-variant-numeric: tabular-nums;
     }
     .live-row {
-      display: flex; align-items: center; gap: 5px;
-      padding: 3px 7px; border-radius: 10px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 8px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow: 0 3px 8px rgba(6, 16, 32, 0.18);
-      color: #081c36; font-size: 0.84rem; line-height: 1.15;
+      color: #081c36; font-size: 1.00rem; font-weight: 500; line-height: 1.15;
       text-shadow: 0 0 8px rgba(255, 255, 255, 0.94), 0 0 3px rgba(255, 255, 255, 0.96), 0 1px 1px rgba(255, 255, 255, 0.96);
     }
     .live-row.is-active {
       background: rgba(34, 108, 210, 0.14);
       border-color: rgba(34, 108, 210, 0.48);
-      color: #051833;
+      color: #ff4c0d;
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, 0.96),
+        0 0 3px rgba(255, 255, 255, 0.98),
+        0 1px 2px rgba(6, 16, 32, 0.26);
     }
     .live-row.is-last:not(.is-active) {
       background: rgba(210, 48, 48, 0.14);
@@ -348,64 +352,74 @@
     .live-row.is-last.is-active {
       background: rgba(155, 65, 130, 0.15);
       border-color: rgba(170, 62, 130, 0.46);
-      color: #360b2b;
+      color: #ff4c0d;
     }
 
     .lr-rank {
-      flex-shrink: 0; width: 17px; font-weight: 800; text-align: center; opacity: 0.92;
+      flex-shrink: 0; width: 20px; font-weight: 500; text-align: center; opacity: 0.94;
     }
     .lr-name {
-      flex: 1; min-width: 0; font-weight: 800;
+      flex: 1; min-width: 0; font-weight: 500;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .lr-round {
-      flex-shrink: 0; width: 38px; text-align: right;
-      font-size: 0.78rem; font-weight: 700; opacity: 0.92; white-space: nowrap;
+      flex-shrink: 0; width: 45px; text-align: right;
+      font-size: 0.90rem; font-weight: 500; opacity: 0.94; white-space: nowrap;
     }
     .lr-hits {
-      flex-shrink: 0; width: 42px; text-align: right;
-      font-weight: 900; white-space: nowrap;
+      flex-shrink: 0; width: 50px; text-align: right;
+      font-weight: 500; white-space: nowrap;
     }
     .lr-delta {
-      display: none; flex-shrink: 0; width: 24px;
+      display: none; flex-shrink: 0; width: 26px;
       align-items: center; justify-content: center;
     }
     .live-list.has-delta .lr-delta { display: inline-flex; }
     .live-badge {
-      display: inline-block; padding: 1px 4px; border-radius: 5px;
-      font-size: 0.65rem; font-weight: 800; line-height: 1.1;
+      display: inline-block; padding: 1px 5px; border-radius: 5px;
+      font-size: 0.72rem; font-weight: 800; line-height: 1.1;
       background: rgba(22, 158, 78, 0.90); color: #fff; text-shadow: none;
     }
     .lr-time {
-      flex-shrink: 0; width: 44px; text-align: right;
-      font-size: 0.80rem; font-weight: 800; opacity: 0.94; white-space: nowrap;
+      flex-shrink: 0; width: 52px; text-align: right;
+      font-size: 0.94rem; font-weight: 500; opacity: 0.96; white-space: nowrap;
     }
 
-    /* 5–6 Spieler: kompakter, damit alles ohne Scrollen über den Teller passt */
-    .live-list.compact { gap: 2px; }
-    .live-list.compact .live-row {
-      padding: 2px 6px; border-radius: 8px; font-size: 0.73rem; gap: 4px;
+    /* Erstplatzierter durchgehend fett */
+    .live-row.is-leader,
+    .live-row.is-leader .lr-rank,
+    .live-row.is-leader .lr-name,
+    .live-row.is-leader .lr-round,
+    .live-row.is-leader .lr-hits,
+    .live-row.is-leader .lr-time {
+      font-weight: 900;
     }
-    .live-list.compact .lr-rank { width: 15px; }
-    .live-list.compact .lr-round { width: 31px; font-size: 0.69rem; }
-    .live-list.compact .lr-hits { width: 35px; }
-    .live-list.compact .lr-time { width: 38px; font-size: 0.71rem; }
-    .live-list.compact .lr-delta { width: 20px; }
-    .live-list.compact .live-badge { font-size: 0.58rem; padding: 1px 3px; }
+
+    /* 5–6 Spieler: vergrößert & kompakt, damit alles ohne Scrollen über den Teller passt */
+    .live-list.compact { gap: 3px; }
+    .live-list.compact .live-row {
+      padding: 3px 7px; border-radius: 9px; font-size: 0.88rem; gap: 5px;
+    }
+    .live-list.compact .lr-rank { width: 18px; }
+    .live-list.compact .lr-round { width: 40px; font-size: 0.80rem; }
+    .live-list.compact .lr-hits { width: 45px; }
+    .live-list.compact .lr-time { width: 46px; font-size: 0.84rem; }
+    .live-list.compact .lr-delta { width: 22px; }
+    .live-list.compact .live-badge { font-size: 0.64rem; padding: 1px 4px; }
 
     /* 7+ Spieler: 2-spaltig ohne Scrollen */
     .live-list.grid-2 {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 2px 4px;
+      gap: 3px 5px;
     }
     .live-list.grid-2 .live-row {
-      padding: 2px 4px; border-radius: 7px; font-size: 0.66rem; gap: 3px;
+      padding: 3px 5px; border-radius: 7px; font-size: 0.75rem; gap: 3px;
     }
-    .live-list.grid-2 .lr-rank { width: 13px; font-size: 0.62rem; }
-    .live-list.grid-2 .lr-round { width: auto; font-size: 0.59rem; }
+    .live-list.grid-2 .lr-rank { width: 15px; font-size: 0.70rem; }
+    .live-list.grid-2 .lr-round { width: auto; font-size: 0.66rem; }
     .live-list.grid-2 .lr-hits { width: auto; }
     .live-list.grid-2 .lr-delta { display: none !important; }
-    .live-list.grid-2 .lr-time { width: auto; font-size: 0.59rem; }
+    .live-list.grid-2 .lr-time { width: auto; font-size: 0.68rem; }
 
     /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (NERF-ORANGE/WEISS) ---- */
     #start-glow {
@@ -1973,7 +1987,7 @@
       if (liveBoard) {
         const dotOuterFactor = ((DOT_RADIUS_SVG + DOT_CIRCLE_R) / 120) * DOTS_SVG_SCALE;
         const dotOuterTopPx = plateTop - (dotOuterFactor - 0.5) * d;
-        const liveTopPx = parseFloat(getComputedStyle(liveBoard).top) || 8;
+        const liveTopPx = parseFloat(getComputedStyle(liveBoard).top) || 6;
         const maxH = Math.max(72, Math.floor(dotOuterTopPx - liveTopPx - 8));
         liveBoard.style.maxHeight = maxH + 'px';
       }
@@ -2412,7 +2426,7 @@
       const isGrid2 = rows.length >= 7;
       const isCompact = rows.length >= 5 && rows.length < 7;
       const hasDelta = !isGrid2 && rows.some(r => r.deltaHits > 0);
-      const avatarSizeClass = isGrid2 ? 'av-xxs' : (isCompact ? 'av-xs' : 'av-sm');
+      const avatarSizeClass = isGrid2 ? 'av-xxs' : (isCompact ? 'av-sm' : 'av-md');
 
       list.classList.toggle('grid-2', isGrid2);
       list.classList.toggle('compact', isCompact);
@@ -2426,6 +2440,7 @@
       rows.forEach((r, idx) => {
         const rowEl = document.createElement('div');
         rowEl.className = 'live-row';
+        if (idx === 0) rowEl.classList.add('is-leader');
         if (r.isCurrent) rowEl.classList.add('is-active');
         if (allPlayedOne && lastRow && r.hits === lastRow.hits && r.time === lastRow.time) {
           rowEl.classList.add('is-last');
