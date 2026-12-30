@@ -878,13 +878,13 @@
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
 
-    /* Hintergrundbild-Ausrichtung (0.5 = mittig, > 0.5 schiebt das Foto nach links, < 0.5 nach rechts) */
+    /* Hintergrundbild-Ausrichtung (0.5 = mittig, > 0.5 schiebt das Foto + Overlays nach links, < 0.5 nach rechts) */
     const BG_POS_X = 0.52;
     const BG_POS_Y = 0.50;
 
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.493, cy: 0.297, diameterFactor: 0.202 },
+      plate: { cx: 0.501, cy: 0.297, diameterFactor: 0.202 },
       paddles: {
         centersX: [0.390, 0.500, 0.610],
         topY: 0.427,
