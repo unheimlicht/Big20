@@ -32,7 +32,7 @@
 
     #bg-img {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: center center;
+      object-fit: cover; object-position: 47% 50%;
       pointer-events: none; z-index: 0;
     }
 
@@ -353,7 +353,7 @@
     /* ---- START-BUTTON (Porzellanteller, 98 % transparent nach Ausblenden des Bildes) ---- */
     #btn-start {
       position: absolute;
-      top: 22.1%; left: 35.4%;
+      top: 22.1%; left: 36%;
       width: 28%; aspect-ratio: 1 / 1;
       padding: 0; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.44);
@@ -420,7 +420,7 @@
     /* 60 Punkte außen um den Teller-Button (Porzellanblau -> Nerf-Orange) */
     #start-dots-svg {
       position: absolute;
-      top: 19.5%; left: 32.4%;
+      top: 19.5%; left: 33%;
       width: 34%; aspect-ratio: 1 / 1;
       pointer-events: none; overflow: visible; z-index: 16;
       filter: drop-shadow(0 1px 2.2px rgba(8, 22, 42, 0.36));
@@ -878,11 +878,15 @@
     const DOT_CIRCLE_R = 1.85;
     const PRESET_EMOJIS = ['🎯', '🚀', '👑', '⚡', '🔥', '😎', '🦊', '🐱', '🐶', '🐼', '⭐', '🏆'];
 
+    /* Hintergrundbild-Ausrichtung (0.5 = mittig, < 0.5 schiebt das Foto nach rechts, > 0.5 nach links) */
+    const BG_POS_X = 0.47;
+    const BG_POS_Y = 0.50;
+
     /* Positionen in normierten Koordinaten (0..1) des Originalfotos */
     const HOTSPOTS = {
-      plate: { cx: 0.498, cy: 0.297, diameterFactor: 0.202 },
+      plate: { cx: 0.488, cy: 0.297, diameterFactor: 0.202 },
       paddles: {
-        centersX: [0.390, 0.500, 0.610],
+        centersX: [0.380, 0.490, 0.600],
         topY: 0.427,
         width: 0.085,
         height: 0.079
@@ -1529,7 +1533,7 @@
       playTone(1318.51, 0.38, 0.48, 'sine', 0.10);
     }
 
-    /* ---- DYNAMISCHE POSITIONIERUNG AUF DEM HINTERGRUNDBILD (object-fit: cover) ---- */
+    /* ---- DYNAMISCHE POSITIONIERUNG AUF DEM HINTERGRUNDBILD (object-fit: cover + object-position) ---- */
     function positionHotspots() {
       const app = document.getElementById('app');
       const img = document.getElementById('bg-img');
@@ -1543,8 +1547,8 @@
       const scale = Math.max(appW / img.naturalWidth, appH / img.naturalHeight);
       const renderedW = img.naturalWidth * scale;
       const renderedH = img.naturalHeight * scale;
-      const offsetX = (appW - renderedW) / 2;
-      const offsetY = (appH - renderedH) / 2;
+      const offsetX = (appW - renderedW) * BG_POS_X;
+      const offsetY = (appH - renderedH) * BG_POS_Y;
 
       const d = HOTSPOTS.plate.diameterFactor * renderedW;
       const plateLeft = offsetX + HOTSPOTS.plate.cx * renderedW - d / 2;
@@ -2540,6 +2544,7 @@
       const appEl = document.getElementById('app');
       const bgImg = document.getElementById('bg-img');
       if (bgImg) {
+        bgImg.style.objectPosition = `${BG_POS_X * 100}% ${BG_POS_Y * 100}%`;
         bgImg.addEventListener('load', schedulePositionHotspots);
         if (bgImg.complete) schedulePositionHotspots();
       }
