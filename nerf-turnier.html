@@ -429,7 +429,7 @@
       transition: transform 0.12s, border-color 0.2s, color 0.2s;
     }
 
-    /* Sehr sanfte, langsame, hellblaue flammenartige Aura (10 % Geschwindigkeit, 40 % größer) */
+    /* Kräftigerer, ruhiger Glow: hellblau + weiß gemischt, gegenläufig (10 % Geschwindigkeit, 40 % größer) */
     #btn-start::before,
     #btn-start::after {
       content: "";
@@ -443,7 +443,13 @@
     #btn-start::before {
       border-radius: 48% 52% 50% 50% / 54% 46% 52% 48%;
       background:
-        radial-gradient(ellipse 68% 74% at 50% 42%, rgba(168, 214, 255, 0.42) 34%, rgba(124, 188, 248, 0.28) 64%, rgba(124, 188, 248, 0) 94%);
+        radial-gradient(
+          ellipse 70% 76% at 50% 44%,
+          rgba(255, 255, 255, 0.88) 28%,
+          rgba(148, 204, 255, 0.72) 56%,
+          rgba(66, 134, 212, 0.48) 76%,
+          rgba(66, 134, 212, 0) 96%
+        );
       filter: blur(8px);
     }
     #btn-start::after {
@@ -452,53 +458,55 @@
       background:
         conic-gradient(
           from 0deg,
-          rgba(142, 202, 255, 0.34),
-          rgba(192, 228, 255, 0.20),
-          rgba(110, 178, 245, 0.36),
-          rgba(176, 220, 255, 0.18),
-          rgba(142, 202, 255, 0.34)
+          rgba(255, 255, 255, 0.86),
+          rgba(76, 146, 224, 0.74),
+          rgba(255, 255, 255, 0.72),
+          rgba(46, 100, 163, 0.78),
+          rgba(220, 240, 255, 0.82),
+          rgba(110, 178, 245, 0.70),
+          rgba(255, 255, 255, 0.86)
         );
-      -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 56%, transparent 94%);
-      mask-image: radial-gradient(circle, transparent 42%, #000 56%, transparent 94%);
+      -webkit-mask-image: radial-gradient(circle, transparent 40%, #000 54%, transparent 94%);
+      mask-image: radial-gradient(circle, transparent 40%, #000 54%, transparent 94%);
       filter: blur(7px);
     }
     #btn-start.has-avatar-glow::before {
-      opacity: 0.65;
+      opacity: 0.90;
       animation: flame-outer 16s ease-in-out infinite alternate;
     }
     #btn-start.has-avatar-glow::after {
-      opacity: 0.55;
-      animation: flame-flicker 24s linear infinite;
+      opacity: 0.82;
+      animation: flame-flicker 24s linear infinite reverse;
     }
 
     @keyframes flame-outer {
       0% {
         transform: translateY(1%) scale(0.96, 0.98) rotate(-4deg);
         border-radius: 47% 53% 51% 49% / 55% 47% 51% 49%;
-        opacity: 0.48;
+        opacity: 0.72;
       }
       35% {
         transform: translateY(-2.5%) scale(1.03, 1.07) rotate(3deg);
         border-radius: 54% 46% 48% 52% / 46% 54% 50% 50%;
-        opacity: 0.68;
+        opacity: 0.94;
       }
       70% {
         transform: translateY(-1%) scale(0.99, 1.03) rotate(-2deg);
         border-radius: 49% 51% 53% 47% / 53% 48% 49% 51%;
-        opacity: 0.56;
+        opacity: 0.80;
       }
       100% {
         transform: translateY(-3%) scale(1.04, 1.08) rotate(5deg);
         border-radius: 52% 48% 47% 53% / 48% 52% 53% 47%;
-        opacity: 0.66;
+        opacity: 0.92;
       }
     }
     @keyframes flame-flicker {
-      0%   { transform: rotate(0deg) scale(0.98, 1.02); opacity: 0.44; }
-      25%  { transform: rotate(90deg) scale(1.04, 1.06); opacity: 0.60; }
-      50%  { transform: rotate(180deg) scale(0.97, 1.03); opacity: 0.48; }
-      75%  { transform: rotate(270deg) scale(1.05, 1.07); opacity: 0.62; }
-      100% { transform: rotate(360deg) scale(0.98, 1.02); opacity: 0.44; }
+      0%   { transform: rotate(0deg) scale(0.98, 1.02); opacity: 0.68; }
+      25%  { transform: rotate(90deg) scale(1.04, 1.06); opacity: 0.88; }
+      50%  { transform: rotate(180deg) scale(0.97, 1.03); opacity: 0.74; }
+      75%  { transform: rotate(270deg) scale(1.05, 1.07); opacity: 0.90; }
+      100% { transform: rotate(360deg) scale(0.98, 1.02); opacity: 0.68; }
     }
 
     #btn-start:active { transform: scale(0.95); }
@@ -577,11 +585,11 @@
       position: relative; z-index: 2; pointer-events: none;
       font-variant-numeric: tabular-nums; font-weight: 900;
       font-size: 3.2rem; line-height: 0.96; letter-spacing: -0.03em;
-      color: #2e64a3;
+      color: #ff4c0d;
       text-shadow:
         0 5px 12px rgba(6, 16, 32, 0.58),
         0 2px 4px rgba(6, 16, 32, 0.42),
-        0 0 6px rgba(255, 255, 255, 0.65);
+        0 0 6px rgba(255, 255, 255, 0.68);
     }
     .start-time:empty, .start-label:empty { display: none; }
     .start-label.tiny {
