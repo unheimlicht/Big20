@@ -884,7 +884,7 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.70);
     }
 
-    /* ---- ROTES LED-DISPLAY RECHTSBÜNDIG AUF DEM SCHWARZEN GERÄT (VERGRÖSSERT) ---- */
+    /* ---- ROTES LED-DISPLAY AM UNTEREN RAND DES SCHWARZEN GERÄTS ---- */
     #device-display {
       position: absolute;
       pointer-events: none;
@@ -1192,7 +1192,7 @@
         <span class="paddle-num">3</span>
       </button>
 
-      <!-- Rotes LED-Display rechtsbündig auf dem schwarzen Zielgerät -->
+      <!-- Rotes LED-Display am unteren Rand des schwarzen Zielgeräts -->
       <div id="device-display" aria-live="polite">VORRUNDE</div>
 
       <!-- UNTEN: Vollbild-Button | Aktiver Spieler | Sound-Button -->
@@ -1337,10 +1337,10 @@
         height: 0.079
       },
       deviceDisplay: {
-        leftX: 0.420,
-        rightX: 0.642,
-        topY: 0.556,
-        height: 0.040
+        leftX: 0.360,
+        rightX: 0.645,
+        topY: 0.584,
+        height: 0.026
       }
     };
 
@@ -2482,7 +2482,11 @@
     }
     function playUndoSound() { playTone(380, 0, 0.10, 'triangle', 0.13, 250); }
     function playTickSound(urgent) {
-      playTone(urgent ? 920 : 660, 0, urgent ? 0.065 : 0.045, 'sine', urgent ? 0.13 : 0.08);
+      if (urgent) {
+        playTone(1040, 0, 0.095, 'square', 0.16, 980);
+      } else {
+        playTone(840, 0, 0.085, 'triangle', 0.20, 780);
+      }
     }
     function playSuccessSound() {
       playTone(523.25, 0.00, 0.14, 'triangle', 0.20);
@@ -2779,7 +2783,7 @@
         if (num) num.style.fontSize = numSize;
       }
 
-      /* Vergrößertes LED-Display rechtsbündig auf dem schwarzen Gerät */
+      /* LED-Display am unteren Rand des schwarzen Geräts (frei unter dem 0.0-Display) */
       const devDisp = document.getElementById('device-display');
       if (devDisp) {
         const ddLeft = offsetX + HOTSPOTS.deviceDisplay.leftX * renderedW;
@@ -2790,7 +2794,7 @@
         devDisp.style.top = ddTop.toFixed(2) + 'px';
         devDisp.style.width = ddWidth.toFixed(2) + 'px';
         devDisp.style.height = ddHeight.toFixed(2) + 'px';
-        const fontPx = Math.max(12, Math.min(ddHeight * 0.72, ddWidth / 7.8));
+        const fontPx = Math.max(10, Math.min(ddHeight * 0.84, ddWidth / 9.2));
         devDisp.style.fontSize = fontPx.toFixed(1) + 'px';
       }
 
@@ -3475,12 +3479,9 @@
         const wholeLeft = Math.ceil(left);
         if (wholeLeft < lastWholeSecLeft && wholeLeft > 0) {
           lastWholeSecLeft = wholeLeft;
-          if (wholeLeft === 10) {
-            playTickSound(false);
-            vibrate([35]);
-          } else if (wholeLeft <= 5) {
-            playTickSound(true);
-            vibrate([28]);
+          if (wholeLeft <= 10) {
+            playTickSound(wholeLeft <= 3);
+            vibrate([wholeLeft <= 3 ? 40 : 28]);
           }
         }
 
