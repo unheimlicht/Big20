@@ -442,7 +442,7 @@
     .live-list.grid-2 .lr-delta { display: none !important; }
     .live-list.grid-2 .lr-time { width: auto; font-size: 0.68rem; }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + BLAU) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + GRÜN) ---- */
     #start-glow {
       position: absolute;
       top: 12%; left: 22%;
@@ -476,7 +476,7 @@
     #start-glow.is-visible .corona-orange {
       animation: corona-spin-cw 18s linear infinite, corona-breathe 9s ease-in-out infinite alternate;
     }
-    #start-glow.is-visible .corona-blue {
+    #start-glow.is-visible .corona-green {
       animation: corona-spin-ccw 24s linear infinite, corona-breathe-alt 11s ease-in-out infinite alternate;
     }
 
@@ -1504,7 +1504,7 @@
       arrowRightBulbEls = populateArrowBulbs('arrow-path-right', 'arrow-bulbs-right', 18);
     }
 
-    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + BLAU, KLAR GETRENNT) ---- */
+    /* ---- WEICHE, WOLKEN-/FLAMMENARTIGE SONNENKORONA (ORANGE + GRÜN, KLAR GETRENNT) ---- */
     function buildSmoothClosedPath(cx, cy, radii, angleOffset) {
       const n = radii.length;
       const pts = [];
@@ -1534,18 +1534,18 @@
       const wrap = document.getElementById('start-glow');
       if (!wrap) return;
 
-      /* Versetzte, organische Ausläufer für klares Nerf-Orange und Porzellanblau */
+      /* Versetzte, organische Ausläufer für klares Nerf-Orange und Grün */
       const mistPath = buildSmoothClosedPath(120, 120, [92, 108, 82, 105, 86, 107, 81, 104, 87, 106], 0.25);
       const orangePath = buildSmoothClosedPath(120, 120, [76, 108, 74, 102, 75, 109, 73, 104, 76, 107, 74, 101], 0.0);
-      const bluePath = buildSmoothClosedPath(120, 120, [106, 75, 103, 74, 108, 76, 101, 73, 107, 75, 102, 74], 0.28);
+      const greenPath = buildSmoothClosedPath(120, 120, [106, 75, 103, 74, 108, 76, 101, 73, 107, 75, 102, 74], 0.28);
 
       wrap.innerHTML = `
         <svg class="corona-svg corona-mist" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="cor-grad-mist" cx="50%" cy="50%" r="50%">
-              <stop offset="46%" stop-color="rgba(160, 206, 255, 0.34)" />
+              <stop offset="46%" stop-color="rgba(110, 238, 156, 0.34)" />
               <stop offset="76%" stop-color="rgba(255, 118, 56, 0.16)" />
-              <stop offset="100%" stop-color="rgba(160, 206, 255, 0)" />
+              <stop offset="100%" stop-color="rgba(110, 238, 156, 0)" />
             </radialGradient>
             <filter id="cor-blur-mist" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="10" />
@@ -1569,19 +1569,19 @@
           <path d="${orangePath}" fill="url(#cor-grad-orange)" filter="url(#cor-blur-orange)"></path>
         </svg>
 
-        <svg class="corona-svg corona-blue" viewBox="0 0 240 240" aria-hidden="true">
+        <svg class="corona-svg corona-green" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
-            <radialGradient id="cor-grad-blue" cx="50%" cy="50%" r="50%">
-              <stop offset="42%" stop-color="rgba(46, 100, 163, 0.90)" />
-              <stop offset="68%" stop-color="rgba(94, 164, 242, 0.68)" />
-              <stop offset="90%" stop-color="rgba(166, 212, 255, 0.24)" />
-              <stop offset="100%" stop-color="rgba(94, 164, 242, 0)" />
+            <radialGradient id="cor-grad-green" cx="50%" cy="50%" r="50%">
+              <stop offset="42%" stop-color="rgba(22, 178, 82, 0.92)" />
+              <stop offset="68%" stop-color="rgba(56, 224, 118, 0.70)" />
+              <stop offset="90%" stop-color="rgba(148, 250, 182, 0.24)" />
+              <stop offset="100%" stop-color="rgba(56, 224, 118, 0)" />
             </radialGradient>
-            <filter id="cor-blur-blue" x="-30%" y="-30%" width="160%" height="160%">
+            <filter id="cor-blur-green" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="6.2" />
             </filter>
           </defs>
-          <path d="${bluePath}" fill="url(#cor-grad-blue)" filter="url(#cor-blur-blue)"></path>
+          <path d="${greenPath}" fill="url(#cor-grad-green)" filter="url(#cor-blur-green)"></path>
         </svg>
       `;
     }
